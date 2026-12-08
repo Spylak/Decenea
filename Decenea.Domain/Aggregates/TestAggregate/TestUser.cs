@@ -23,6 +23,9 @@ public class TestUser : AuditableEntity
     /// <summary>Starts an attempt now; it ends after <paramref name="minutesToComplete"/> (no limit when zero or less).</summary>
     public static TestUser Start(string userId, string testId, DateTime startTimeUtc, int minutesToComplete)
     {
+        // PostgreSQL keeps microseconds; truncate so the deadline in the first response equals the stored one.
+        startTimeUtc = new DateTime(startTimeUtc.Ticks - startTimeUtc.Ticks % TimeSpan.TicksPerMicrosecond, startTimeUtc.Kind);
+
         return new TestUser
         {
             UserId = userId,

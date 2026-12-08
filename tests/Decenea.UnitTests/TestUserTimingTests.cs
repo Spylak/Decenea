@@ -46,4 +46,15 @@ public sealed class TestUserTimingTests
         attempt.SecondsRemainingAt(Start.AddSeconds(20)).ShouldBe(40);
         attempt.SecondsRemainingAt(Start.AddMinutes(5)).ShouldBe(0);
     }
+
+    [Fact]
+    public void Start_time_is_truncated_to_database_precision()
+    {
+        var precise = Start.AddTicks(7); // 700 ns, finer than PostgreSQL's microseconds
+
+        var attempt = TestUser.Start("u", "t", precise, 10);
+
+        attempt.StartTime.ShouldBe(Start);
+        attempt.EndTime.ShouldBe(Start.AddMinutes(10));
+    }
 }
