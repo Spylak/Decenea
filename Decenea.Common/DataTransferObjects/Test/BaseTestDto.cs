@@ -1,3 +1,4 @@
+using Decenea.Common.Enums;
 using Decenea.Common.Common;
 using Decenea.Common.DataTransferObjects.Question;
 
@@ -9,6 +10,8 @@ public class BaseTestDto : VersionedDto
     public required string Title { get; set; }
     public required string Description { get; set; }
     public required int MinutesToComplete { get; set; }
+    public ResultsVisibility ResultsVisibility { get; set; }
+    public DateTime? ResultsReleaseAt { get; set; }
     public DateTime? StartingTime { get; set; }
     public string UserName { get; set; }
     public string UserId { get; set; }

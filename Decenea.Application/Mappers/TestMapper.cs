@@ -1,3 +1,4 @@
+using Decenea.Common.DataTransferObjects.Question;
 using Decenea.Common.DataTransferObjects.Answer;
 using Decenea.Common.DataTransferObjects.Group;
 using Decenea.Common.DataTransferObjects.Test;
@@ -30,9 +31,11 @@ public static class TestMapper
             };
         }
         testDto.Id = test.Id;
+        testDto.ResultsVisibility = test.ResultsVisibility;
+        testDto.ResultsReleaseAt = test.ResultsReleaseAt;
         testDto.Questions = includeQuestions ? test.TestQuestions
             .Where(i => i.Question != null)
-            .Select(i => i.Question!.QuestionToQuestionDto())
+            .Select(i => i.Question!.QuestionToQuestionDto().WithPlacement(i))
             .ToList() : [];
 
         testDto.TestUsers = includeTestUsers
@@ -82,18 +85,19 @@ public static class TestMapper
         activeTestDto.Id = test.Id;
         activeTestDto.Questions = test.TestQuestions
             .Where(i => i.Question != null)
-            .Select(i => i.Question!.QuestionToQuestionDto())
+            .Select(i => i.Question!.QuestionToQuestionDto().WithPlacement(i))
             .ToList();
 
-        var attempt = test.TestUsers.FirstOrDefault(i => i.UserId == userId);
+        var attempt = test.TestUsers.Where(i => i.UserId == userId).MaxBy(i => i.AttemptNumber);
+        activeTestDto.AttemptNumber = attempt?.AttemptNumber ?? 0;
+        activeTestDto.AttemptsUsed = test.TestUsers.Count(i => i.UserId == userId);
         activeTestDto.StartingTime = attempt?.StartTime;
         activeTestDto.EndTime = attempt is { HasTimeLimit: true } ? attempt.EndTime : null;
-        activeTestDto.SecondsRemaining = attempt?.SecondsRemainingAt(nowUtc);
+        activeTestDto.SecondsRemaining = attempt is { IsOpen: true } ? attempt.SecondsRemainingAt(nowUtc) : attempt is null ? null : 0;
+        activeTestDto.Status = attempt?.Status ?? Common.Enums.AttemptStatus.NotStarted;
+        activeTestDto.FinishedAt = attempt?.FinishedAt;
 
-        activeTestDto.TestAnswers = test
-            .TestUsers
-            .Where(i => i.UserId == userId)
-            .SelectMany(i => i.TestAnswers)
+        activeTestDto.TestAnswers = (attempt?.TestAnswers ?? [])
             .Select(i => new TestAnswerDto
             {
                 QuestionId = i.QuestionId,
@@ -105,4 +109,21 @@ public static class TestMapper
 
         return activeTestDto;
     }
+
+    public static QuestionDto WithPlacement(this QuestionDto dto, TestQuestion testQuestion)
+    {
+        dto.Weight = testQuestion.Weight;
+        dto.Order = testQuestion.Order;
+        return dto;
+    }
+
+    public static TestAttemptDto ToAttemptDto(this TestUser attempt) => new()
+    {
+        Id = attempt.Id,
+        TestId = attempt.TestId,
+        Status = attempt.Status,
+        StartTime = attempt.StartTime,
+        EndTime = attempt.HasTimeLimit ? attempt.EndTime : null,
+        FinishedAt = attempt.FinishedAt
+    };
 }

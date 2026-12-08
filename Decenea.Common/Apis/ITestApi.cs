@@ -27,6 +27,19 @@ public interface ITestApi
     Task<ApiResponseResult<object>> AddQuestions([Body] AddTestQuestionsRequest request);
     [Put(RouteConstants.TestsRemoveQuestions)]
     Task<ApiResponseResult<object>> RemoveQuestions([Body] RemoveTestQuestionsRequest request);
+    [Post(RouteConstants.TestsStartAttempt)]
+    Task<ApiResponseResult<ActiveTestDto>> StartAttempt([Body] StartAttemptRequest request);
+    [Get(RouteConstants.TestsAssigned)]
+    Task<ApiResponseResult<List<AssignedTestDto>>> GetAssigned();
+    [Get(RouteConstants.TestsResults)]
+    Task<ApiResponseResult<AttemptResultDto>> GetResults(GetResultsRequest request);
+    [Get(RouteConstants.TestsGradebook)]
+    Task<ApiResponseResult<GradebookDto>> GetGradebook(GetTestRequest request);
+    /// <summary>CSV text of the gradebook.</summary>
+    [Get(RouteConstants.TestsGradebookExport)]
+    Task<string> ExportGradebook(GetTestRequest request);
+    [Post(RouteConstants.TestsSubmit)]
+    Task<ApiResponseResult<TestAttemptDto>> Submit([Body] SubmitTestRequest request);
     [Post(RouteConstants.AnswersUpsert)]
     Task<ApiResponseResult<List<TestAnswerDto>>> UpsertTestAnswers([Body] UpsertAnswersRequest request);
 }

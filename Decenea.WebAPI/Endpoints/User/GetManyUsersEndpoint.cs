@@ -13,7 +13,7 @@ public class GetManyUsersEndpoint : Endpoint<EmptyRequest, ApiResponseResult<Lis
     public override void Configure()
     {
         Get(RouteConstants.UsersGetMany);
-        Roles(nameof(UserRole.Admin));
+        Roles(nameof(UserRole.Admin), nameof(UserRole.SuperAdmin));
     }
 
     public override async Task<ApiResponseResult<List<UserDto>>> ExecuteAsync(EmptyRequest req, CancellationToken ct)

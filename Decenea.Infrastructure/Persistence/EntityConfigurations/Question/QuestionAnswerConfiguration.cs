@@ -11,5 +11,6 @@ public class QuestionAnswerConfiguration : AuditableEntityConfiguration<Question
     {
         base.Configure(builder);
         builder.ToTable(name: "QuestionAnswers");
+        builder.Property(a => a.SerializedAnsweredContent).HasColumnType("jsonb");
     }
 }

@@ -1,19 +1,24 @@
-using System.Security.Claims;
 using Decenea.Application.Abstractions.Persistance;
 using Decenea.Application.Helpers;
-using Decenea.Common.DataTransferObjects.Auth;
-using Decenea.Common.Extensions;
-using Decenea.Domain.Helpers;
-using FastEndpoints;
-using FastEndpoints.Security;
-using Microsoft.EntityFrameworkCore;
 using Decenea.Application.Options;
+using Decenea.Common.DataTransferObjects.Auth;
+using Decenea.Domain.Aggregates.UserAggregate;
+using FastEndpoints;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Serilog;
 
 namespace Decenea.Application.Features.User.Commands.RegenerateAuthTokens;
 
+/// <summary>
+/// Rotates a refresh token: the presented token is revoked and a new one issued in the same session family.
+/// Presenting a token that was already revoked means it was copied, so the whole session is revoked.
+/// </summary>
 public class RegenerateAuthTokensCommandHandler : ICommandHandler<RegenerateAuthTokensCommand, ErrorOr<AuthTokensResponse>>
 {
+    public static readonly Error InvalidRefreshToken =
+        Error.Unauthorized(code: "Auth.InvalidRefreshToken", description: "Invalid refresh token.");
+
     private readonly IDeceneaDbContext _dbContext;
     private readonly AuthOptions _authOptions;
 
@@ -26,54 +31,55 @@ public class RegenerateAuthTokensCommandHandler : ICommandHandler<RegenerateAuth
     public async Task<ErrorOr<AuthTokensResponse>> ExecuteAsync(RegenerateAuthTokensCommand command,
         CancellationToken cancellationToken)
     {
-        var claims = command.AccessToken.GetTokenClaimJwts();
+        if (string.IsNullOrWhiteSpace(command.RefreshToken))
+            return InvalidRefreshToken;
 
-        if (claims.IsError)
-        {
-            return claims.Errors;
-        }
+        var now = DateTime.UtcNow;
+        var hash = RefreshToken.Hash(command.RefreshToken);
+        var current = await _dbContext.Set<RefreshToken>()
+            .Include(t => t.User)
+            .FirstOrDefaultAsync(t => t.TokenHash == hash, cancellationToken);
 
-        var email = claims.Value?.GetEmailClaimValue();
-
-        if (email is null)
-        {
-            return Error.NotFound(description: "Email not found.");
-        }
-
-        var user = await _dbContext.Set<Domain.Aggregates.UserAggregate.User>()
-            .FirstOrDefaultAsync(i => i.Email == email, cancellationToken);
-
-        if (user is null)
-            return Error.NotFound(description: "User not found.");
-
-        if (user.IsLockedOut(DateTime.UtcNow))
-            return Error.Forbidden(description: "User is locked.");
-
-        if (user.RefreshToken != command.RefreshToken)
-            return Error.Unauthorized(description: "Invalid refresh token.");
-
-        if (user.RefreshTokenExpiryTime < DateTime.UtcNow)
-            return Error.Failure(description: "Expired refresh token.");
+        if (current?.User is null)
+            return InvalidRefreshToken;
 
         // Refresh is anonymous (the access token may have expired), so no middleware sets the modifier.
-        _dbContext.ModifiedBy = user.Id;
+        _dbContext.ModifiedBy = current.UserId;
+
+        if (current.RevokedAt is not null)
+        {
+            Log.Warning("Refresh token reuse for user {UserId}; revoking session {FamilyId}", current.UserId, current.FamilyId);
+            var family = await _dbContext.Set<RefreshToken>()
+                .Where(t => t.FamilyId == current.FamilyId && t.RevokedAt == null)
+                .ToListAsync(cancellationToken);
+            foreach (var token in family)
+                token.Revoke(now, "Reuse detected");
+            await _dbContext.SaveChangesAsync(cancellationToken);
+            return InvalidRefreshToken;
+        }
+
+        if (!current.IsActiveAt(now))
+            return InvalidRefreshToken;
+
+        var user = current.User;
+        if (user.IsLockedOut(now))
+            return Error.Forbidden(description: "User is locked.");
 
         var (jwtToken, accessTokenExpiryTime) = AccessTokenFactory.Create(user, _authOptions.JWTSigningKey);
+        var (next, nextToken) = RefreshToken.Issue(user.Id, command.Device ?? current.Device, now, current.FamilyId);
+        current.Revoke(now, "Rotated", next.Id);
+        await _dbContext.Set<RefreshToken>().AddAsync(next, cancellationToken);
 
-        var refreshToken = AuthTokenHelper.GenerateRefreshToken();
-        user.RefreshToken = refreshToken.RefreshToken;
-        user.RefreshTokenExpiryTime = refreshToken.RefreshTokenExpiryTime;
-
+        // A concurrent refresh with the same token loses on the version check and gets a conflict.
         var result = await _dbContext.SaveChangesAsync(cancellationToken);
-
         if (result.IsError)
             return result.Errors;
 
-        return new AuthTokensResponse()
+        return new AuthTokensResponse
         {
             AccessToken = jwtToken,
-            RefreshToken = refreshToken.RefreshToken,
-            RefreshTokenExpiryTime = refreshToken.RefreshTokenExpiryTime,
+            RefreshToken = nextToken,
+            RefreshTokenExpiryTime = next.ExpiresAt,
             AccessTokenExpiryTime = accessTokenExpiryTime
         };
     }

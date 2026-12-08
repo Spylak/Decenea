@@ -13,6 +13,8 @@ public static class TestModelMapper
             Title = model.Title,
             Description = model.Description,
             MinutesToComplete = model.MinutesToComplete,
+            ResultsVisibility = model.ResultsVisibility,
+            ResultsReleaseAt = model.ResultsReleaseAt,
             Version = model.Version,
             UserName = userName,
             StartingTime = model.StartingTime,
@@ -29,6 +31,8 @@ public static class TestModelMapper
             Title = dto.Title,
             Description = dto.Description,
             MinutesToComplete = dto.MinutesToComplete,
+            ResultsVisibility = dto.ResultsVisibility,
+            ResultsReleaseAt = dto.ResultsReleaseAt,
             Version = dto.Version,
             StartingTime = dto.StartingTime,
             GenericQuestionModels = dto
@@ -52,6 +56,10 @@ public static class TestModelMapper
             StartingTime = dto.StartingTime,
             EndTime = dto.EndTime,
             SecondsRemaining = dto.SecondsRemaining,
+            AttemptStatus = dto.Status,
+            AttemptNumber = dto.AttemptNumber,
+            MaxAttempts = dto.MaxAttempts,
+            CanStartNewAttempt = dto.CanStartNewAttempt,
             GenericQuestionModels = dto
                 .Questions
                 .Select(q => q.ToGenericQuestionModel())

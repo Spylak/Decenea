@@ -16,6 +16,9 @@ public static class UserMapper
         userDto.LastName = user.LastName;
         userDto.MiddleName = user.MiddleName;
         userDto.PhoneNumber = user.PhoneNumber;
+        userDto.Role = user.Role;
+        userDto.EmailConfirmed = user.EmailConfirmed;
+        userDto.Version = user.Version;
         return userDto;
     }
 }

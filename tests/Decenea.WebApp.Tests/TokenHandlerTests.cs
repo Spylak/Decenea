@@ -63,7 +63,11 @@ public sealed class TokenHandlerTests
     {
         public List<RegenerateAuthTokensRequest> Requests { get; } = [];
         public Task<ApiResponseResult<LoginUserResponse>> Login(LoginUserRequest request) => throw new NotSupportedException();
-        public Task Logout() => throw new NotSupportedException();
+        public Task<ApiResponseResult<object>> Logout(LogoutRequest request) => throw new NotSupportedException();
+        public Task<ApiResponseResult<object>> VerifyEmail(VerifyEmailRequest request) => throw new NotSupportedException();
+        public Task<ApiResponseResult<object>> ResendVerification(EmailRequest request) => throw new NotSupportedException();
+        public Task<ApiResponseResult<object>> ForgotPassword(EmailRequest request) => throw new NotSupportedException();
+        public Task<ApiResponseResult<object>> ResetPassword(ResetPasswordRequest request) => throw new NotSupportedException();
 
         public Task<ApiResponseResult<AuthTokensResponse>> RefreshToken(RegenerateAuthTokensRequest request)
         {

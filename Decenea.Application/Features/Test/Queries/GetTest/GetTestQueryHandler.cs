@@ -54,7 +54,7 @@ public class GetTestQueryHandler : ICommandHandler<GetTestQuery, ErrorOr<TestDto
                 .ThenInclude(i => i!.TestQuestions)
                 .ThenInclude(i => i.Question)
                 .AsSplitQuery()
-                .FirstOrDefaultAsync(i => i.TestId.Equals(query.Id) && i.EndTime >= DateTime.UtcNow &&
+                .FirstOrDefaultAsync(i => i.TestId.Equals(query.Id) && (i.ClosesAt == null || i.ClosesAt >= DateTime.UtcNow) &&
                     i.Group!.GroupMembers.Select(j => j.GroupUserEmail).Contains(query.UserEmail), cancellationToken);
 
             test = testGroup?.Test;

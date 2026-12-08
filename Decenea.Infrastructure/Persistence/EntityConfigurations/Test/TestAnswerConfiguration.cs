@@ -11,7 +11,7 @@ public class TestAnswerConfiguration : AuditableEntityConfiguration<Domain.Aggre
         base.Configure(builder);
         builder.ToTable(name: "TestAnswers");
 
-        builder.Property(q => q.SerializedQuestionContent);
+        builder.Property(q => q.SerializedQuestionContent).HasColumnType("jsonb");
 
         builder.HasIndex(a => new { a.TestUserId, a.QuestionId })
                 .IsUnique();

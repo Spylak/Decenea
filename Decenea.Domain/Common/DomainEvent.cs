@@ -1,8 +1,7 @@
 namespace Decenea.Domain.Common;
 
-public abstract record DomainEvent(string Id) : IDomainEvent
+public abstract record DomainEvent : IDomainEvent
 {
-    protected DomainEvent() : this(Ulid.NewUlid().ToString())
-    {
-    }
+    public string Id { get; init; } = Ulid.NewUlid().ToString();
+    public DateTime OccurredOnUtc { get; init; } = DateTime.UtcNow;
 }

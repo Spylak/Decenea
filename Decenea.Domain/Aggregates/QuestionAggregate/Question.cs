@@ -1,3 +1,4 @@
+using Decenea.Common.DataTransferObjects.Question.QuestionTypes;
 using Decenea.Common.Enums;
 using Decenea.Domain.Aggregates.TestAggregate;
 using Decenea.Domain.Common;
@@ -14,7 +15,10 @@ public class Question : AuditableAggregateRoot
     public required string Description { get; set; }
     public required string Title { get; set; }
     public required QuestionType QuestionType { get; set; }
+    /// <summary>What takers see: the content with every answer removed (jsonb).</summary>
     public required string SerializedUnAnsweredContent { get; set; }
+
+    public QuestionBase UnansweredContent => QuestionContent.Parse(QuestionType, SerializedUnAnsweredContent).Value;
 
     public static Question Create(string description,
         string title,

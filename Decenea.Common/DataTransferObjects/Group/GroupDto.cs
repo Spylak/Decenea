@@ -9,4 +9,5 @@ public class GroupDto : VersionedDto
     public required string Name { get; set; }
     public List<GroupMemberDto> GroupMembers { get; set; } = [];
     public List<TestDto> TestDtos { get; set; } = [];
+    public List<TestAssignmentDto> TestAssignments { get; set; } = [];
 }

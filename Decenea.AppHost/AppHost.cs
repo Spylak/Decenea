@@ -15,15 +15,28 @@ var jwtSigningKey = builder.AddParameter("auth-jwt-signing-key",
 var pepper = builder.AddParameter("auth-pepper",
     new GenerateParameterDefault { MinLength = 44, Special = false }, secret: true, persist: true);
 
+// Catches outgoing email (verification, password reset); its web UI shows every message.
+var mailpit = builder.AddContainer("mailpit", "axllent/mailpit", "v1.34.1")
+    .WithHttpEndpoint(port: 8025, targetPort: 8025, name: "http")
+    .WithEndpoint(targetPort: 1025, name: "smtp", scheme: "tcp");
+var smtp = mailpit.GetEndpoint("smtp");
+
 var api = builder.AddProject<Projects.Decenea_WebAPI>("webapi", launchProfileName: "Dev")
     .WithReference(database, connectionName: "DeceneaDbConnectionString")
     .WithEnvironment("Auth__JWTSigningKey", jwtSigningKey)
     .WithEnvironment("Auth__Pepper", pepper)
+    .WithEnvironment("Email__Host", smtp.Property(EndpointProperty.Host))
+    .WithEnvironment("Email__Port", smtp.Property(EndpointProperty.Port))
+    .WithEnvironment("Email__UseTls", "false")
     .WithHttpHealthCheck("/health")
-    .WaitFor(database);
+    .WaitFor(database)
+    .WaitFor(mailpit);
 
 // The web app calls the API at the URL in wwwroot/appsettings.Development.json (http://localhost:5080/api).
-builder.AddProject<Projects.Decenea_WebApp>("webapp")
+var webApp = builder.AddProject<Projects.Decenea_WebApp>("webapp")
     .WaitFor(api);
+
+// Links in emails point at the web app.
+api.WithEnvironment("Accounts__WebAppBaseUrl", webApp.GetEndpoint("http"));
 
 builder.Build().Run();

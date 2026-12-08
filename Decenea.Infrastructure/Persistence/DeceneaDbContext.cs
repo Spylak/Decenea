@@ -30,7 +30,6 @@ file static class AuditLogJsonSerializerOptions
 internal class DeceneaDbContext : DbContext, IDeceneaDbContext
 {
     public string? ModifiedBy { get; set; }
-    private Queue<IDomainEvent>? DomainEvents { get; set; }
 
     public DeceneaDbContext(DbContextOptions<DeceneaDbContext> options) : base(options)
     {
@@ -67,82 +66,35 @@ internal class DeceneaDbContext : DbContext, IDeceneaDbContext
         if (modifiedBy is null)
             return Error.Failure(description: "Unable to save changes.");
 
-        DomainEvents ??= GetDomainEvents();
+        await ProcessAuditableEntities(modifiedBy);
+        AddDomainEventsToOutbox(modifiedBy);
 
-        if (DomainEvents.Count == 0)
-        {
-            await ProcessAuditableEntities(modifiedBy);
-            try
-            {
-                await base.SaveChangesAsync(cancellationToken);
-            }
-            catch (DbUpdateConcurrencyException ex)
-            {
-                //Handle concurrency exception
-                return Error.Conflict(description: "Unable to save changes due to invalid data.");
-            }
-        }
-
-        return await HandleDomainEvents(DomainEvents, modifiedBy, cancellationToken);
-    }
-
-    private async Task<ErrorOr<object>> HandleDomainEvents(Queue<IDomainEvent> domainEvents, string userId,
-        CancellationToken cancellationToken = default)
-    {
-        await using var transaction = await Database.BeginTransactionAsync(cancellationToken);
         try
         {
-            while (domainEvents.TryDequeue(out var nextEvent))
-            {
-                await nextEvent.PublishAsync(Mode.WaitForAll, cancellationToken);
-            }
-
+            // One transaction: the data changes and the events that describe them commit together.
             await base.SaveChangesAsync(cancellationToken);
-
-            await transaction.CommitAsync(cancellationToken);
-            return "Successful process.";
         }
-        catch (Exception ex)
+        catch (DbUpdateConcurrencyException)
         {
-            await transaction.RollbackAsync(cancellationToken);
-            await AddDomainEventsAsOutboxMessages(domainEvents, userId, ex);
-            Log.Error("Something went wrong while publishing events: {message} . Adding them to the outbox.",
-                ex.Message);
-            await base.SaveChangesAsync(cancellationToken);
-            return Error.Unexpected(description: "Unable to Handle DomainEvents in DbContext.");
+            return Error.Conflict(description: "Unable to save changes due to invalid data.");
         }
+
+        return "Successful process.";
     }
 
-    private Queue<IDomainEvent> GetDomainEvents()
+    private void AddDomainEventsToOutbox(string createdBy)
     {
-        return new Queue<IDomainEvent>(ChangeTracker
-            .Entries<AggregateRoot>()
+        var sources = ChangeTracker.Entries<IHasDomainEvents>()
             .Select(entry => entry.Entity)
-            .SelectMany(ar => { return ar.PopDomainEvents(); }));
-    }
+            .Where(entity => entity.DomainEvents.Count > 0)
+            .ToList();
 
-    private async Task AddDomainEventsAsOutboxMessages(Queue<IDomainEvent> domainEvents, string userId,
-        Exception exception)
-    {
-        try
+        foreach (var source in sources)
         {
-            var dateTime = DateTime.UtcNow;
-            var outboxMessages = domainEvents
-                .Select(domainEvent => new OutboxMessage()
-                {
-                    OccurredOnUtc = dateTime,
-                    Type = domainEvent.GetType().Name,
-                    DomainEvent = JsonSerializer.Serialize(domainEvent),
-                    CreatedBy = userId,
-                    Error = exception.Message
-                })
-                .ToList();
+            foreach (var domainEvent in source.DomainEvents)
+                Set<OutboxMessage>().Add(OutboxMessage.From(domainEvent, createdBy));
 
-            await AddRangeAsync(outboxMessages);
-        }
-        catch (Exception ex)
-        {
-            Log.Error("There was something wrong while AddDomainEventsAsOutboxMessages : {ex}", ex);
+            source.ClearDomainEvents();
         }
     }
 
@@ -158,6 +110,10 @@ internal class DeceneaDbContext : DbContext, IDeceneaDbContext
 
             foreach (var entityEntry in entityEntryList)
             {
+                // Outbox bookkeeping is not domain data.
+                if (entityEntry.Entity is OutboxMessage)
+                    continue;
+
                 if (entityEntry.Entity is IAuditableEntity auditable)
                 {
                     if (entityEntry.State == EntityState.Added)

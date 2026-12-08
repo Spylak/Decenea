@@ -9,4 +9,4 @@ public record RegisterUserCommand(string Email,
     string LastName,
     string MiddleName,
     string PhoneNumber,
-    string Password) : ICommand<ErrorOr<UserDto>>;
+    string Password) : ICommand<ErrorOr<RegistrationResponse>>;

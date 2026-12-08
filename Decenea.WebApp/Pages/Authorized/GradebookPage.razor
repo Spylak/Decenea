@@ -1,0 +1,49 @@
+@attribute [Route($"/{Routes.Gradebook}/{{testId}}")]
+@attribute [Authorize]
+@using Decenea.Common.DataTransferObjects.Test
+
+<PageTitle>Gradebook</PageTitle>
+
+<MudGrid Style="margin: auto; max-width: 95%">
+    @if (_gradebook is null)
+    {
+        <MudItem xs="12"><MudProgressLinear Indeterminate="true"/></MudItem>
+    }
+    else
+    {
+        <MudItem xs="12" Style="display: flex; align-items: center">
+            <MudText Typo="Typo.h4">@_gradebook.Title</MudText>
+            <MudSpacer/>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Download" OnClick="Export">Export CSV</MudButton>
+        </MudItem>
+        <MudItem xs="12">
+            <MudSimpleTable Dense="true" Striped="true" Hover="true">
+                <thead>
+                <tr>
+                    <th>Member</th><th>Status</th><th>Attempts</th><th>Score</th><th>%</th>
+                    @foreach (var question in _gradebook.Questions)
+                    {
+                        <th title="Average @Points(question.AverageScore)">@question.Title (@Points(question.Weight))</th>
+                    }
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var row in _gradebook.Rows)
+                {
+                    <tr>
+                        <td>@(row.Name is { Length: > 0 } ? $"{row.Name} ({row.Email})" : row.Email)</td>
+                        <td>@row.Status</td>
+                        <td>@row.AttemptsUsed</td>
+                        <td>@Points(row.Score) / @Points(_gradebook.MaxScore)</td>
+                        <td>@Points(row.Percentage)</td>
+                        @foreach (var question in _gradebook.Questions)
+                        {
+                            <td>@Points(row.QuestionScores.GetValueOrDefault(question.QuestionId))</td>
+                        }
+                    </tr>
+                }
+                </tbody>
+            </MudSimpleTable>
+        </MudItem>
+    }
+</MudGrid>

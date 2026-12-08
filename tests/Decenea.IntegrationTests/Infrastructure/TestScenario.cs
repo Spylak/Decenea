@@ -28,7 +28,9 @@ public sealed class TestScenario
     public IReadOnlyList<ApiSession> Takers { get; }
     public ApiSession Taker => Takers[0];
 
-    public static async Task<TestScenario> CreateAsync(DeceneaApiFactory factory, int takers = 1, int minutesToComplete = 30)
+    public static async Task<TestScenario> CreateAsync(DeceneaApiFactory factory, int takers = 1, int minutesToComplete = 30,
+        double? franceWeight = null, double? italyWeight = null,
+        ResultsVisibility resultsVisibility = ResultsVisibility.ScoreOnly, DateTime? resultsReleaseAt = null)
     {
         var author = await ApiSession.CreateAsync(factory, UserRole.Member);
         var takerSessions = new List<ApiSession>();
@@ -40,10 +42,12 @@ public sealed class TestScenario
             Title = "Geography",
             Description = "Capitals",
             MinutesToComplete = minutesToComplete,
+            ResultsVisibility = resultsVisibility,
+            ResultsReleaseAt = resultsReleaseAt,
             Questions =
             [
-                SingleChoiceQuestion("Capital of France", ["Paris", "Lyon"], "Paris"),
-                SingleChoiceQuestion("Capital of Italy", ["Rome", "Milan"], "Rome")
+                SingleChoiceQuestion("Capital of France", ["Paris", "Lyon"], "Paris", franceWeight),
+                SingleChoiceQuestion("Capital of Italy", ["Rome", "Milan"], "Rome", italyWeight)
             ]
         });
         created.IsError.ShouldBeFalse(string.Join(", ", created.Messages.Values));
@@ -67,8 +71,9 @@ public sealed class TestScenario
         return new TestScenario(author, created.Data, groupId, takerSessions);
     }
 
-    public static QuestionDto SingleChoiceQuestion(string text, List<string> choices, string picked) => new()
+    public static QuestionDto SingleChoiceQuestion(string text, List<string> choices, string picked, double? weight = null) => new()
     {
+        Weight = weight,
         Title = text,
         Description = text,
         QuestionType = QuestionType.MultipleChoiceSingle,

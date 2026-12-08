@@ -14,7 +14,7 @@ dotnet run --project Decenea.AppHost
 
 This starts PostgreSQL, the Web API (http://localhost:5080, Swagger at `/swagger`) and the web app (http://localhost:5120), and opens the Aspire dashboard with their logs, traces and metrics. The JWT signing key and password pepper are generated on first run and kept in the AppHost's user-secrets, and the database runs in a persistent container with a data volume.
 
-New accounts are Guests. Creating tests and groups needs the Member role, which you can grant in the database (`UPDATE "Users" SET "Role" = 3 WHERE "Email" = '…'`).
+New accounts are Guests until they confirm their email address; confirming makes them Members, who can create tests and groups. The AppHost runs [Mailpit](https://mailpit.axllent.org) at http://localhost:8025, which catches every outgoing email, so you can open verification and password reset links there. To get an administrator, put your address in `Accounts:SuperAdminEmails` (user-secrets of the Web API) before verifying it.
 
 ### Without Aspire
 
@@ -39,6 +39,9 @@ Secrets are never committed. In development they come from user-secrets; in othe
 | `Auth:Pepper` | API | Base64. Changing it invalidates every stored password. |
 | `Cors:AllowedOrigins` | API | Origins allowed to call the API from a browser. None by default. |
 | `RateLimiting:Auth:PermitLimit`, `WindowSeconds` | API | Throttle for login, register and token refresh per client IP (default 10 per 60 s). |
+| `Email:Host`, `Port`, `UseTls`, `Username`, `Password`, `FromAddress` | API | Any SMTP provider. Without a host, emails are only logged (`Email:LogBodies` includes their links, for development). |
+| `Accounts:WebAppBaseUrl` | API | Base of the links in verification and password reset emails. |
+| `Accounts:SuperAdminEmails` | API | Addresses that become super admins when they verify, to bootstrap administration. |
 | `Api:BaseUrl` | Web app | In `wwwroot/appsettings.{Environment}.json`. A relative value resolves against the web app's origin. |
 
 See [Docker.md](Docker.md) for running the API image.

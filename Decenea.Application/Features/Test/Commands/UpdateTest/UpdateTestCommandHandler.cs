@@ -1,3 +1,4 @@
+using Decenea.Application.Helpers;
 using Decenea.Application.Abstractions.Persistance;
 using Decenea.Application.Mappers;
 using Decenea.Common.DataTransferObjects.Test;
@@ -19,6 +20,10 @@ public class UpdateTestCommandHandler : ICommandHandler<UpdateTestCommand, Error
     public async Task<ErrorOr<TestDto>> ExecuteAsync(UpdateTestCommand command,
         CancellationToken cancellationToken)
     {
+        var contentErrors = ContentValidation.Validate(command.Questions);
+        if (contentErrors.Count > 0)
+            return contentErrors;
+
         var existingTest = await _dbContext
             .Set<Domain.Aggregates.TestAggregate.Test>()
             .Include(i => i.TestQuestions)
@@ -37,7 +42,15 @@ public class UpdateTestCommandHandler : ICommandHandler<UpdateTestCommand, Error
         Domain.Aggregates.TestAggregate.Test.Update(existingTest, command.Title,
             command.Description, command.Questions?
                 .Select(q => q.QuestionDtoToQuestion())
-                .ToList());
+                .ToList(), command.MinutesToComplete);
+        existingTest.ResultsVisibility = command.ResultsVisibility;
+        existingTest.ResultsReleaseAt = command.ResultsReleaseAt?.ToUniversalTime();
+
+        foreach (var dto in command.Questions ?? [])
+        {
+            if (dto.Id is not null)
+                existingTest.SetQuestionPlacement(dto.Id, dto.Weight, dto.Order);
+        }
 
         _dbContext.Set<Domain.Aggregates.TestAggregate.Test>().Update(existingTest);
         var result = await _dbContext.SaveChangesAsync(cancellationToken);
