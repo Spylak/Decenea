@@ -31,7 +31,7 @@ public partial class Login
     
     private async Task Submit()
     {
-        await form.Validate();
+        await form.ValidateAsync();
         if (form.IsValid)
         {
             var result = await AuthService.Login(Request);

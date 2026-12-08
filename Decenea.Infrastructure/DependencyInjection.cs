@@ -91,14 +91,25 @@ public static class DependencyInjection
     {
         services.Configure<OutboxOptions>(configuration.GetSection("Outbox"));
 
-        services.AddQuartz(options => { options.UseMicrosoftDependencyInjectionJobFactory(); });
+        services.AddQuartz(quartz =>
+        {
+            var jobKey = new JobKey(nameof(ProcessOutboxMessagesJob));
+            quartz.AddJob<ProcessOutboxMessagesJob>(job => job.WithIdentity(jobKey));
+            quartz.AddTrigger<ProcessOutboxMessagesJob>((sp, trigger) =>
+            {
+                var outboxOptions = sp.GetRequiredService<IOptions<OutboxOptions>>().Value;
+                trigger
+                    .ForJob(jobKey)
+                    .WithSimpleSchedule(schedule => schedule
+                        .WithInterval(TimeSpan.FromSeconds(outboxOptions.IntervalInSeconds))
+                        .RepeatForever());
+            });
+        });
 
         services.AddQuartzHostedService(opt =>
         {
             opt.WaitForJobsToComplete = true;
         });
-        
-        services.ConfigureOptions<ProcessOutboxMessagesJobSetup>();
     }
 
     public static async Task ExecuteInfrastructureOnStartup(this WebApplication app)

@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Decenea.Application.Abstractions.Persistance;
+using Decenea.Application.Helpers;
 using Decenea.Common.DataTransferObjects.Auth;
 using Decenea.Common.Extensions;
 using Decenea.Domain.Helpers;
@@ -57,21 +58,7 @@ public class RegenerateAuthTokensCommandHandler : ICommandHandler<RegenerateAuth
             if (user.RefreshTokenExpiryTime < DateTime.UtcNow)
                 return Error.Failure(description: "Expired refresh token.");
             
-            var accessTokenExpiryTime = DateTime.UtcNow.AddDays(1);
-            var jwtToken = JWTBearer.CreateToken(
-                signingKey: _authOptions.JWTSigningKey,
-                expireAt: accessTokenExpiryTime,
-                privileges: u =>
-                {
-                    u.Roles.Add(nameof(user.Role));
-
-                    u.Permissions.AddRange(new[] { "Browse", "Edit" });
-
-                    u.Claims.Add(new("userName", user.Email));
-                    u.Claims.Add(new(ClaimTypes.Email, email));
-
-                    u["userId"] = user.Id; //indexer based claim setting
-                });
+            var (jwtToken, accessTokenExpiryTime) = AccessTokenFactory.Create(user, _authOptions.JWTSigningKey);
 
             var refreshToken = AuthTokenHelper.GenerateRefreshToken();
             user.RefreshToken = refreshToken.RefreshToken;

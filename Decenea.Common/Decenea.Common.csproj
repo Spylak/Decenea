@@ -1,17 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net8.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <RootNamespace>Decenea.Common</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="ErrorOr" Version="2.0.1" />
-      <PackageReference Include="Refit" Version="8.0.0" />
-      <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.2.0" />
-      <PackageReference Include="Ulid" Version="1.3.4" />
+      <PackageReference Include="ErrorOr" Version="2.1.1" />
+      <PackageReference Include="Refit" Version="18.0.0" />
+      <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
+      <PackageReference Include="Ulid" Version="1.4.1" />
     </ItemGroup>
 
 </Project>

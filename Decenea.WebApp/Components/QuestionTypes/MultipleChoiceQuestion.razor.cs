@@ -21,7 +21,7 @@ public partial class MultipleChoiceQuestion
     private class Field
     {
         public string Input { get; set; } = "";
-        public IEnumerable<string> SelectedChoices { get; set; } = Enumerable.Empty<string>();
+        public IReadOnlyCollection<string> SelectedChoices { get; set; } = [];
         public MultipleChoice.SubQuestion SubQuestion { get; set; } = new ();
     }
     

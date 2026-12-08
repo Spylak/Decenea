@@ -52,22 +52,22 @@ builder.Services.AddMudServices(config =>
     config.SnackbarConfiguration.SnackbarVariant = Variant.Filled;
 });
 
-builder.Services.AddRefitClient<IAuthApi>(RefitHelper.GetSettings())
+builder.Services.AddRefitGeneratedClient<IAuthApi>(RefitHelper.GetSettings())
     .ConfigureHttpClient(client => client.BaseAddress = new Uri(RouteConstants.BaseApiUrl));
 
-builder.Services.AddRefitClient<IUserApi>(RefitHelper.GetSettings())
+builder.Services.AddRefitGeneratedClient<IUserApi>(RefitHelper.GetSettings())
     .ConfigureHttpClient(client => client.BaseAddress = new Uri(RouteConstants.BaseApiUrl))
     .AddTokenHandler();
 
-builder.Services.AddRefitClient<IGroupApi>(RefitHelper.GetSettings())
+builder.Services.AddRefitGeneratedClient<IGroupApi>(RefitHelper.GetSettings())
     .ConfigureHttpClient(client => client.BaseAddress = new Uri(RouteConstants.BaseApiUrl))
     .AddTokenHandler();
 
-builder.Services.AddRefitClient<ITestApi>(RefitHelper.GetSettings())
+builder.Services.AddRefitGeneratedClient<ITestApi>(RefitHelper.GetSettings())
     .ConfigureHttpClient(client => client.BaseAddress = new Uri(RouteConstants.BaseApiUrl))
     .AddTokenHandler();
 
-builder.Services.AddRefitClient<IQuestionApi>(RefitHelper.GetSettings())
+builder.Services.AddRefitGeneratedClient<IQuestionApi>(RefitHelper.GetSettings())
     .ConfigureHttpClient(client => client.BaseAddress = new Uri(RouteConstants.BaseApiUrl))
     .AddTokenHandler();
 

@@ -22,7 +22,7 @@ public partial class MultipleChoiceSingleQuestion
     private class Field
     {
         public string Input { get; set; } = "";
-        public IEnumerable<string> SelectedChoices { get; set; } = [];
+        public IReadOnlyCollection<string> SelectedChoices { get; set; } = [];
 
         public MultipleChoiceSingle.SubQuestion SubQuestion { get; set; } = new ();
     }

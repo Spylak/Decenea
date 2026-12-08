@@ -45,21 +45,7 @@ public class LoginUserCommandHandler : ICommandHandler<LoginUserCommand, ErrorOr
                 return passCheck.Errors;
             }
 
-            var accessTokenExpiryTime = DateTime.UtcNow.AddDays(1);
-            var jwtToken = JWTBearer.CreateToken(
-                signingKey: _authOptions.JWTSigningKey,
-                expireAt: accessTokenExpiryTime,
-                privileges: u =>
-                {
-                    u.Roles.Add(user.Role.ToString());
-                    
-                    u.Permissions.AddRange(new[] { "Browse" });
-                    
-                    u.Claims.Add(new("userName", user.UserName));
-                    u.Claims.Add(new(ClaimTypes.Email, user.Email));
-                    
-                    u["userId"] = user.Id; //indexer based claim setting
-                });
+            var (jwtToken, accessTokenExpiryTime) = AccessTokenFactory.Create(user, _authOptions.JWTSigningKey);
             
             if (command.RememberMe)
             {
