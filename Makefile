@@ -12,3 +12,6 @@ remove-migration:
 
 dev-secrets:
 	./scripts/setup-dev-secrets.sh
+
+run:
+	dotnet run --project Decenea.AppHost

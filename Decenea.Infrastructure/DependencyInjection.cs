@@ -56,6 +56,9 @@ public static class DependencyInjection
         });
         
         services.AddScoped<IDeceneaDbContext, DeceneaDbContext>();
+
+        services.AddHealthChecks()
+            .AddDbContextCheck<DeceneaDbContext>("database");
         
         services.AddSingleton<ISqlConnectionFactory>(_ =>
             new SqlConnectionFactory(connectionString));

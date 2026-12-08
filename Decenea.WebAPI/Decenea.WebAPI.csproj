@@ -23,6 +23,7 @@
       <ProjectReference Include="..\Decenea.Application\Decenea.Application.csproj" />
       <ProjectReference Include="..\Decenea.Infrastructure\Decenea.Infrastructure.csproj" />
       <ProjectReference Include="..\Decenea.Common\Decenea.Common.csproj" />
+      <ProjectReference Include="..\Decenea.ServiceDefaults\Decenea.ServiceDefaults.csproj" />
     </ItemGroup>
 
 </Project>

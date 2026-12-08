@@ -8,6 +8,7 @@ using FastEndpoints.Swagger;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddServiceDefaults();
 
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
@@ -50,6 +51,7 @@ app.UseFastEndpoints(c =>
     c.Endpoints.RoutePrefix = "api";
 });
 app.UseSwaggerGen();
+app.MapDefaultEndpoints();
 app.UseMiddleware<HttpContextMiddleware>();
 
 app.Run();
