@@ -7,6 +7,9 @@ namespace Decenea.Domain.Aggregates.UserAggregate;
 
 public class User : AuditableAggregateRoot
 {
+    public const int MaxFailedAccessAttempts = 5;
+    public static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
+
     private List<TestUser> _testUsers = new ();
     public IReadOnlyCollection<TestUser> TestUsers  => _testUsers.AsReadOnly();
     
@@ -56,12 +59,36 @@ public class User : AuditableAggregateRoot
             MiddleName = middleName,
             PhoneNumber = phoneNumber,
             Role = UserRole.Guest,
-            PasswordHash = passHash
+            PasswordHash = passHash,
+            LockoutEnabled = true
         };
         
         return user;
     }
     
+    /// <summary>Locked while <see cref="LockoutEnd"/> is in the future. <see cref="LockoutEnabled"/> only allows locking.</summary>
+    public bool IsLockedOut(DateTime nowUtc) => LockoutEnd is { } end && end > nowUtc;
+
+    public void RegisterFailedLogin(DateTime nowUtc)
+    {
+        LastAccessFailed = nowUtc;
+        if (!LockoutEnabled)
+            return;
+
+        AccessFailedCount++;
+        if (AccessFailedCount >= MaxFailedAccessAttempts)
+        {
+            LockoutEnd = nowUtc.Add(LockoutDuration);
+            AccessFailedCount = 0;
+        }
+    }
+
+    public void RegisterSuccessfulLogin()
+    {
+        AccessFailedCount = 0;
+        LockoutEnd = null;
+    }
+
     public static ErrorOr<User> Update(User user, string firstName,
         string email,
         string userName,

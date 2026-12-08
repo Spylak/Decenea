@@ -30,7 +30,8 @@ public class LoginUserCommandHandler : ICommandHandler<LoginUserCommand, ErrorOr
         if(user is null)
             return Error.NotFound(description: "User not found.");
 
-        if(user.LockoutEnabled)
+        var now = DateTime.UtcNow;
+        if (user.IsLockedOut(now))
             return Error.Failure(description: "User is locked.");
         
         _dbContext.ModifiedBy = user.Id;
@@ -39,8 +40,13 @@ public class LoginUserCommandHandler : ICommandHandler<LoginUserCommand, ErrorOr
         
         if (passCheck.IsError)
         {
+            user.RegisterFailedLogin(now);
+            // The credentials error is what the caller needs, even if recording the failure conflicts.
+            await _dbContext.SaveChangesAsync(cancellationToken);
             return passCheck.Errors;
         }
+
+        user.RegisterSuccessfulLogin();
 
         var (jwtToken, accessTokenExpiryTime) = AccessTokenFactory.Create(user, _authOptions.JWTSigningKey);
         
@@ -51,7 +57,6 @@ public class LoginUserCommandHandler : ICommandHandler<LoginUserCommand, ErrorOr
             loginUserResponse.AuthTokensResponse.RefreshTokenExpiryTime = refreshToken.RefreshTokenExpiryTime;
             user.RefreshToken = refreshToken.RefreshToken;
             user.RefreshTokenExpiryTime = refreshToken.RefreshTokenExpiryTime;
-            _dbContext.Set<Domain.Aggregates.UserAggregate.User>().Update(user);
         }
         
         loginUserResponse.AuthTokensResponse.AccessToken = jwtToken;

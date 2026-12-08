@@ -46,7 +46,7 @@ public class RegenerateAuthTokensCommandHandler : ICommandHandler<RegenerateAuth
         if (user is null)
             return Error.NotFound(description: "User not found.");
 
-        if (user.LockoutEnabled)
+        if (user.IsLockedOut(DateTime.UtcNow))
             return Error.Forbidden(description: "User is locked.");
 
         if (user.RefreshToken != command.RefreshToken)
