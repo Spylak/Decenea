@@ -5,7 +5,7 @@ using FastEndpoints;
 
 namespace Decenea.Application.Features.Test.Commands.UpdateTest;
 
-public class UpdateTestCommand : UpdateCommand , ICommand<ErrorOr<TestDto>>
+public class UpdateTestCommand : UpdateCommand, ICommand<ErrorOr<TestDto>>
 {
     public required string Id { get; set; }
     public required string Title { get; set; }

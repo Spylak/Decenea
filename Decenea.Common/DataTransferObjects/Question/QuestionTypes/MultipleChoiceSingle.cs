@@ -10,7 +10,7 @@ public class MultipleChoiceSingle : QuestionBase
 {
     public MultipleChoiceSingle() : base(QuestionType.MultipleChoiceSingle)
     {
-        
+
     }
     public List<SubQuestion> SubQuestions { get; set; } = [];
 

@@ -22,13 +22,13 @@ public partial class MultipleChoiceSingleQuestion
     private class Field
     {
         public string Input { get; set; } = "";
-        public IEnumerable<string> SelectedChoices { get; set; } = [];
+        public IReadOnlyCollection<string> SelectedChoices { get; set; } = [];
 
-        public MultipleChoiceSingle.SubQuestion SubQuestion { get; set; } = new ();
+        public MultipleChoiceSingle.SubQuestion SubQuestion { get; set; } = new();
     }
 
     private List<Field> Fields { get; set; } = [];
-    
+
     private async Task CreateSample()
     {
         MultipleChoiceSingleQuestionModel = SampleHelper.GetMultipleChoiceSingleQuestionSample();
@@ -43,7 +43,7 @@ public partial class MultipleChoiceSingleQuestion
             QuestionType = QuestionType.MultipleChoiceSingle
         };
     }
-    
+
     private void Reset()
     {
         MultipleChoiceSingleQuestionModel = InitializeGenericQuestionModel();
@@ -63,7 +63,7 @@ public partial class MultipleChoiceSingleQuestion
         MultipleChoiceSingleQuestionModel.QuestionContent.SubQuestions = Fields.Select(i => i.SubQuestion).ToList();
         await MultipleChoiceSingleQuestionBaseModelChanged.InvokeAsync(GenericQuestionModel.ConvertToNonGenericModel(MultipleChoiceSingleQuestionModel));
     }
-    
+
     private void PopulateFields()
     {
         Fields = MultipleChoiceSingleQuestionModel.QuestionContent.SubQuestions.Select(i => new Field()
@@ -72,7 +72,7 @@ public partial class MultipleChoiceSingleQuestion
             SubQuestion = i
         }).ToList();
     }
-    
+
     private void AddNewField()
     {
         Fields.Add(new Field()

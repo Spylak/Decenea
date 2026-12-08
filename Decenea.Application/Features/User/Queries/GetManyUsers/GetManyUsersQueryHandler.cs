@@ -19,7 +19,7 @@ public class GetManyUsersQueryHandler : ICommandHandler<GetManyUsersQuery, Error
         var users = await _dbContext.Set<Domain.Aggregates.UserAggregate.User>()
             .Select(i => i.UserToUserDto(null))
             .ToListAsync(cancellationToken);
-        
+
         return users;
     }
 }

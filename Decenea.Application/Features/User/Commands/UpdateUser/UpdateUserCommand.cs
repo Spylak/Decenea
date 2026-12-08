@@ -4,7 +4,7 @@ using FastEndpoints;
 
 namespace Decenea.Application.Features.User.Commands.UpdateUser;
 
-public class UpdateUserCommand: UpdateCommand, ICommand<ErrorOr<UserDto>>
+public class UpdateUserCommand : UpdateCommand, ICommand<ErrorOr<UserDto>>
 {
     public string Id { get; init; }
     public string Email { get; init; }

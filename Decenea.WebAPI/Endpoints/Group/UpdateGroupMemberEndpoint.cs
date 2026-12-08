@@ -18,21 +18,21 @@ public class UpdateGroupMemberEndpoint : Endpoint<UpdateGroupMemberRequest, ApiR
             nameof(UserRole.Admin),
             nameof(UserRole.Member));
     }
-    
+
     public override async Task<ApiResponseResult<GroupMemberDto>> ExecuteAsync(UpdateGroupMemberRequest req, CancellationToken ct)
     {
 
         var accessToken = HttpContext.Request.Headers["Authorization"]
             .ToString()
-            .Replace("Bearer ","");
+            .Replace("Bearer ", "");
 
         var claims = accessToken.GetTokenClaimJwts();
 
         var userId = claims.Value?.GetClaimValueByKey("userId");
-        
+
         var userEmail = claims.Value?.GetClaimValueByKey(ClaimTypes.Email);
-        
-        if(userId is null || userEmail is null)
+
+        if (userId is null || userEmail is null)
             return new ApiResponseResult<GroupMemberDto>(null, true, "Invalid JWT.");
 
         var result = await new UpdateGroupMemberCommand()
@@ -42,7 +42,7 @@ public class UpdateGroupMemberEndpoint : Endpoint<UpdateGroupMemberRequest, ApiR
             UpdateGroupMemberDto = req.UpdateGroupMemberDto,
             UserEmail = userEmail
         }.ExecuteAsync(ct);
-        
+
         return new ApiResponseResult<GroupMemberDto>(result.Value, result.IsError, result.ErrorsOrEmptyList.ToErrorDictionary());
     }
 }

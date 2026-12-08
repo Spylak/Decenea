@@ -13,7 +13,7 @@ public static class GroupMapper
             Name = group.Name,
             Version = group.Version,
             GroupMembers = group.GroupMembers
-                .Select(i=>i.GroupMemberToGroupMemberDto())
+                .Select(i => i.GroupMemberToGroupMemberDto())
                 .ToList(),
             TestDtos = group.TestGroups
                 .Select(i => i.Test?.TestToTestDto())
@@ -21,7 +21,7 @@ public static class GroupMapper
                 .ToList()
         };
     }
-    
+
     public static GroupMemberDto GroupMemberToGroupMemberDto(this GroupMember groupMember)
     {
         return new GroupMemberDto()

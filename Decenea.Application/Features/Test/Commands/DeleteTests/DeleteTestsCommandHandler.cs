@@ -12,7 +12,7 @@ public class DeleteTestsCommandHandler : ICommandHandler<DeleteTestsCommand, Err
     {
         _dbContext = dbContext;
     }
-    
+
     public async Task<ErrorOr<bool>> ExecuteAsync(DeleteTestsCommand command, CancellationToken ct)
     {
         var test = await _dbContext
@@ -20,7 +20,7 @@ public class DeleteTestsCommandHandler : ICommandHandler<DeleteTestsCommand, Err
             .Where(i => command.TestIds.Contains(i.Id)
                         && i.UserId == command.UserId)
             .ExecuteDeleteAsync(ct);
-            
+
         return test == 1;
     }
 }

@@ -13,7 +13,11 @@ public class TestModel
     public string Version { get; set; } = string.Empty;
     public int MinutesToComplete { get; set; }
     public DateTime? StartingTime { get; set; }
-    public DateTime? FinishTime => StartingTime?.AddMinutes(MinutesToComplete);
+    /// <summary>Server deadline (UTC) for the current user's attempt.</summary>
+    public DateTime? EndTime { get; set; }
+    /// <summary>Seconds left when the test was loaded, as computed by the server.</summary>
+    public int? SecondsRemaining { get; set; }
+    public DateTime? FinishTime => EndTime ?? StartingTime?.AddMinutes(MinutesToComplete);
     public bool IsActive { get; set; }
     public bool IsDraft { get; set; }
     public List<GenericQuestionModel> GenericQuestionModels { get; set; } = [];

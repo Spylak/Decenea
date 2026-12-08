@@ -17,22 +17,22 @@ public class GetActiveTestEndpoint : Endpoint<GetActiveTestRequest, ApiResponseR
     {
         Get(RouteConstants.TestsGetActive);
     }
-    
+
     public override async Task<ApiResponseResult<ActiveTestDto>> ExecuteAsync(GetActiveTestRequest req, CancellationToken ct)
     {
         var userId = HttpContext.User.FindFirst("userId")?.Value;
         var userEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
-        
-        if(userId is null || userEmail is null)
+
+        if (userId is null || userEmail is null)
             return new ApiResponseResult<ActiveTestDto>(null, true, "Invalid JWT.");
-        
+
         var result = await new GetActiveTestQuery()
         {
             Id = req.Id,
             UserId = userId,
             UserEmail = userEmail
         }.ExecuteAsync(ct);
-        
+
         return new ApiResponseResult<ActiveTestDto>(result.Value, result.IsError, result.ErrorsOrEmptyList.ToErrorDictionary());
     }
 }

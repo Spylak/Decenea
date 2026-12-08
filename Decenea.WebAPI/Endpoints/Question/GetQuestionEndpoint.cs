@@ -15,12 +15,12 @@ public class GetQuestionEndpoint : Endpoint<GetQuestionRequest, ApiResponseResul
         Get(RouteConstants.QuestionsGet);
         Roles(UserRoleExtensions.GetAuthorizedRoles());
     }
-    
+
     public override async Task<ApiResponseResult<QuestionDto>> ExecuteAsync(GetQuestionRequest req, CancellationToken ct)
     {
         var userId = HttpContext.User.FindFirst("userId")?.Value;
-        
-        if(userId is null)
+
+        if (userId is null)
             return new ApiResponseResult<QuestionDto>(null, true, "Invalid JWT.");
 
         var result = await new GetQuestionQuery()
@@ -28,7 +28,7 @@ public class GetQuestionEndpoint : Endpoint<GetQuestionRequest, ApiResponseResul
             UserId = userId,
             QuestionId = req.QuestionId
         }.ExecuteAsync(ct);
-        
+
         return new ApiResponseResult<QuestionDto>(result.Value, result.IsError, result.ErrorsOrEmptyList.ToErrorDictionary());
     }
 }

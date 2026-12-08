@@ -2,21 +2,29 @@ global using FastEndpoints;
 using Decenea.Application;
 using Decenea.Infrastructure;
 using Decenea.Infrastructure.Middleware;
+using Decenea.WebAPI.ExceptionHandling;
+using Decenea.WebAPI.RateLimiting;
 using FastEndpoints.Swagger;
+using Npgsql;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Trace;
 using Serilog;
 
-var builder = WebApplication.CreateBuilder();
+var builder = WebApplication.CreateBuilder(args);
 
-Log.Logger = new LoggerConfiguration()
-    .MinimumLevel.Information()
-    .WriteTo.Console()
-    // .WriteTo.File("logs/log.txt",
-    //     rollingInterval: RollingInterval.Day,
-    //     rollOnFileSizeLimit: true)
-    .CreateLogger();
+// Serilog writes to the console and forwards every event to the remaining providers, which after
+// ClearProviders is only OpenTelemetry (added by the service defaults), so logs reach the Aspire dashboard.
+builder.Logging.ClearProviders();
+builder.AddServiceDefaults();
+builder.Services.AddSerilog((_, logger) => logger
+        .ReadFrom.Configuration(builder.Configuration)
+        .Enrich.FromLogContext()
+        .WriteTo.Console(),
+    writeToProviders: true);
 
-builder.Configuration
-    .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json");
+builder.Services.AddOpenTelemetry()
+    .WithTracing(tracing => tracing.AddNpgsql())
+    .WithMetrics(metrics => metrics.AddMeter("Npgsql"));
 
 builder.Services
     .AddFastEndpoints()
@@ -24,33 +32,46 @@ builder.Services
     .AddAuthorization()
     .AddApplication();
 
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddAuthRateLimiting(builder.Configuration);
+
 builder.Services.SwaggerDocument();
+const string webAppCorsPolicy = "WebApp";
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAll",
-        b =>
-        {
-            b.AllowAnyHeader()
-                .AllowAnyMethod()
-                .SetIsOriginAllowed(host => true)
-                .AllowCredentials();
-        });
+    // The web app authenticates with a bearer header, so no credentials (cookies) are allowed cross-origin.
+    options.AddPolicy(webAppCorsPolicy, policy => policy
+        .WithOrigins(allowedOrigins)
+        .AllowAnyHeader()
+        .AllowAnyMethod());
 });
 
 var app = builder.Build();
-app.UseCors("AllowAll");
-await app.ExecuteInfrastructureOnStartup();
-if (!app.Environment.IsDevelopment())
+app.UseExceptionHandler();
+app.UseSerilogRequestLogging(options =>
 {
-    app.UseDefaultExceptionHandler(useGenericReason: true);
-}
+    options.EnrichDiagnosticContext = (diagnostics, httpContext) =>
+    {
+        diagnostics.Set("UserId", httpContext.User.FindFirst("userId")?.Value);
+        diagnostics.Set("ClientIp", httpContext.Connection.RemoteIpAddress?.ToString());
+    };
+});
+if (allowedOrigins.Length == 0)
+    Log.Warning("No Cors:AllowedOrigins configured; browsers on other origins cannot call the API");
+app.UseCors(webAppCorsPolicy);
+await app.ExecuteInfrastructureOnStartup();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.UseFastEndpoints(c =>
 {
     c.Endpoints.RoutePrefix = "api";
 });
 app.UseSwaggerGen();
+app.MapDefaultEndpoints();
 app.UseMiddleware<HttpContextMiddleware>();
 
 app.Run();
+public partial class Program;

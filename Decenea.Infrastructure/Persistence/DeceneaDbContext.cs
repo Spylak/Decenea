@@ -21,10 +21,10 @@ namespace Decenea.Infrastructure.Persistence;
 file static class AuditLogJsonSerializerOptions
 {
     public static JsonSerializerOptions JsonSerializerOptions = new JsonSerializerOptions
-        {
-            ReferenceHandler = ReferenceHandler.Preserve,
-            MaxDepth = 64
-        };
+    {
+        ReferenceHandler = ReferenceHandler.Preserve,
+        MaxDepth = 64
+    };
 }
 
 internal class DeceneaDbContext : DbContext, IDeceneaDbContext

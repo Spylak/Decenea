@@ -5,6 +5,7 @@ using Decenea.Common.Requests.Question;
 using Refit;
 
 namespace Decenea.Common.Apis;
+
 [Headers("Content-Type: application/json")]
 public interface IQuestionApi
 {

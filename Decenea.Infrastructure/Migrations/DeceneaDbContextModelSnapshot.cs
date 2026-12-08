@@ -17,7 +17,7 @@ namespace Decenea.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.10")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -290,7 +290,8 @@ namespace Decenea.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TestUserId");
+                    b.HasIndex("TestUserId", "QuestionId")
+                        .IsUnique();
 
                     b.ToTable("TestAnswers", (string)null);
                 });
@@ -402,6 +403,9 @@ namespace Decenea.Infrastructure.Migrations
                     b.Property<DateTime>("LastModifiedByTimestampUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("StartTime")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("TestId")
                         .IsRequired()
                         .HasColumnType("character varying(26)");
@@ -418,9 +422,10 @@ namespace Decenea.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TestId");
-
                     b.HasIndex("UserId");
+
+                    b.HasIndex("TestId", "UserId")
+                        .IsUnique();
 
                     b.ToTable("TestUsers", (string)null);
                 });

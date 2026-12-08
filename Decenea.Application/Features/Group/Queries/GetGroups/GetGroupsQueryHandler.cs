@@ -14,15 +14,15 @@ public class GetGroupsQueryHandler : ICommandHandler<GetGroupsQuery, ErrorOr<Lis
     {
         _dbContext = dbContext;
     }
-    
+
     public async Task<ErrorOr<List<GroupDto>>> ExecuteAsync(GetGroupsQuery command, CancellationToken ct)
     {
         var group = await _dbContext
             .Set<Domain.Aggregates.GroupAggregate.Group>()
             .Where(i => i.GroupMembers.Any(j => j.GroupUserEmail == command.UserEmail))
-            .Select(i => i.GroupToGroupDto(false,true))
+            .Select(i => i.GroupToGroupDto(false, true))
             .ToListAsync(ct);
-            
+
         return group;
     }
 }

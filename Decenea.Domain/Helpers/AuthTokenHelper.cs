@@ -3,7 +3,7 @@ using Decenea.Common.DataTransferObjects.Auth;
 
 namespace Decenea.Domain.Helpers;
 
-public static  class AuthTokenHelper
+public static class AuthTokenHelper
 {
     public static RefreshTokenDto GenerateRefreshToken(int numberOfBytes = 64, DateTime? refreshTokenExpiryTime = null)
     {

@@ -14,19 +14,19 @@ public class GetManyQuestionsEndpoint : Endpoint<EmptyRequest, ApiResponseResult
         Get(RouteConstants.QuestionsGetMany);
         Roles(UserRoleExtensions.GetAuthorizedRoles());
     }
-    
+
     public override async Task<ApiResponseResult<IEnumerable<QuestionDto>>> ExecuteAsync(EmptyRequest req, CancellationToken ct)
     {
         var userId = HttpContext.User.FindFirst("userId")?.Value;
-        
-        if(userId is null)
+
+        if (userId is null)
             return new ApiResponseResult<IEnumerable<QuestionDto>>(null, true, "Invalid JWT.");
 
         var result = await new GetManyQuestionsQuery()
         {
             UserId = userId
         }.ExecuteAsync(ct);
-        
+
         return new ApiResponseResult<IEnumerable<QuestionDto>>(result.Value, result.IsError, result.ErrorsOrEmptyList.ToErrorDictionary());
     }
 }

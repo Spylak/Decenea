@@ -10,7 +10,7 @@ public static class TestExtensions
         try
         {
             var question = testModel.GenericQuestionModels.FirstOrDefault(i => i.Id == questionId);
-            if(question is null)
+            if (question is null)
                 return new ApiResponseResult<dynamic?>(null, true, "No question found.");
 
             testModel.GenericQuestionModels.Remove(question);

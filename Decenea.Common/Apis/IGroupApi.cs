@@ -5,6 +5,7 @@ using Decenea.Common.Requests.Group;
 using Refit;
 
 namespace Decenea.Common.Apis;
+
 [Headers("Content-Type: application/json")]
 public interface IGroupApi
 {
@@ -25,5 +26,5 @@ public interface IGroupApi
     [Put(RouteConstants.GroupsRemoveGroupMembers)]
     Task<ApiResponseResult<object>> RemoveMembers([Body] RemoveGroupMembersRequest request);
     [Put(RouteConstants.GroupsSyncTests)]
-    Task<ApiResponseResult<object>> SyncTests([Body] SyncTestsRequest  request);
+    Task<ApiResponseResult<object>> SyncTests([Body] SyncTestsRequest request);
 }

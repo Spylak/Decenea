@@ -7,7 +7,7 @@ namespace Decenea.WebApp.Components;
 
 public partial class QuestionTypesDialog
 {
-    [CascadingParameter] MudDialogInstance? MudDialog { get; set; }
+    [CascadingParameter] IMudDialogInstance? MudDialog { get; set; }
 
     [Parameter] public string? ContentText { get; set; }
     [Parameter] public TestModel? TestModel { get; set; }

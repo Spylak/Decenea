@@ -42,20 +42,25 @@ public static class TestMapper
                 UserId = i.UserId,
             }).ToList()
             : [];
-        
+
         testDto.Groups = includeTestGroups
             ? test.TestGroups
                 .Select(i => new GroupDto
-            {
-                Id = i.GroupId,
-                Name = i.Group?.Name ?? "Not Found",
-                Version = i.Group?.Version ?? "Not Found"
-            }).ToList()
+                {
+                    Id = i.GroupId,
+                    Name = i.Group?.Name ?? "Not Found",
+                    Version = i.Group?.Version ?? "Not Found"
+                }).ToList()
             : [];
-        
+
         return testDto;
     }
+    /// <summary>
+    /// Maps a test for the user taking it. Only <paramref name="userId"/>'s own answers are included.
+    /// </summary>
     public static ActiveTestDto TestToActiveTestDto(this Test test,
+        string userId,
+        DateTime nowUtc,
         ActiveTestDto? activeTestDto = null)
     {
         if (activeTestDto != null)
@@ -80,17 +85,24 @@ public static class TestMapper
             .Select(i => i.Question!.QuestionToQuestionDto())
             .ToList();
 
+        var attempt = test.TestUsers.FirstOrDefault(i => i.UserId == userId);
+        activeTestDto.StartingTime = attempt?.StartTime;
+        activeTestDto.EndTime = attempt is { HasTimeLimit: true } ? attempt.EndTime : null;
+        activeTestDto.SecondsRemaining = attempt?.SecondsRemainingAt(nowUtc);
+
         activeTestDto.TestAnswers = test
             .TestUsers
+            .Where(i => i.UserId == userId)
             .SelectMany(i => i.TestAnswers)
             .Select(i => new TestAnswerDto
             {
                 QuestionId = i.QuestionId,
                 Id = i.Id,
-                SerializedQuestionContent = i.SerializedQuestionContent
+                SerializedQuestionContent = i.SerializedQuestionContent,
+                Version = i.Version
             })
             .ToList();
-        
+
         return activeTestDto;
     }
 }

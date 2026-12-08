@@ -1,6 +1,5 @@
 using Blazored.LocalStorage;
 using Decenea.Common.Apis;
-using Decenea.Common.Constants;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using MudBlazor;
@@ -27,16 +26,16 @@ builder.Services.AddSingleton<IAuthStateProvider>(provider => provider.GetRequir
 builder.Services.AddAuthorizationCore(options =>
 {
     // Define policies based on roles
-    options.AddPolicy("RequireAdmin", policy => 
+    options.AddPolicy("RequireAdmin", policy =>
         policy.RequireClaim("role", new[] { "Admin", "SuperAdmin" }));
 });
 builder.Services.AddSingleton<IndexedDb>();
 builder.Services.AddBlazoredLocalStorageAsSingleton();
-builder.Services.AddTransient<IUserService,UserService>();
-builder.Services.AddTransient<IAuthService,AuthService>();
-builder.Services.AddTransient<IGlobalFunctionService,GlobalFunctionService>();
-builder.Services.AddTransient<IGlobalFunctionService,GlobalFunctionService>();
-builder.Services.AddTransient<ICookieService,CookieService>();
+builder.Services.AddTransient<IUserService, UserService>();
+builder.Services.AddTransient<IAuthService, AuthService>();
+builder.Services.AddTransient<IGlobalFunctionService, GlobalFunctionService>();
+builder.Services.AddTransient<IGlobalFunctionService, GlobalFunctionService>();
+builder.Services.AddTransient<ICookieService, CookieService>();
 builder.Services.AddSingleton<TestContainer>();
 builder.Services.AddSingleton<QuestionTypesContainer>();
 builder.Services.AddMudServices(config =>
@@ -52,23 +51,26 @@ builder.Services.AddMudServices(config =>
     config.SnackbarConfiguration.SnackbarVariant = Variant.Filled;
 });
 
-builder.Services.AddRefitClient<IAuthApi>(RefitHelper.GetSettings())
-    .ConfigureHttpClient(client => client.BaseAddress = new Uri(RouteConstants.BaseApiUrl));
+// wwwroot/appsettings.{Environment}.json; a relative value resolves against the app's own origin.
+var apiBaseUrl = ApiConfiguration.ResolveBaseUrl(builder.Configuration["Api:BaseUrl"], builder.HostEnvironment.BaseAddress);
 
-builder.Services.AddRefitClient<IUserApi>(RefitHelper.GetSettings())
-    .ConfigureHttpClient(client => client.BaseAddress = new Uri(RouteConstants.BaseApiUrl))
+builder.Services.AddRefitGeneratedClient<IAuthApi>(RefitHelper.GetSettings())
+    .ConfigureHttpClient(client => client.BaseAddress = apiBaseUrl);
+
+builder.Services.AddRefitGeneratedClient<IUserApi>(RefitHelper.GetSettings())
+    .ConfigureHttpClient(client => client.BaseAddress = apiBaseUrl)
     .AddTokenHandler();
 
-builder.Services.AddRefitClient<IGroupApi>(RefitHelper.GetSettings())
-    .ConfigureHttpClient(client => client.BaseAddress = new Uri(RouteConstants.BaseApiUrl))
+builder.Services.AddRefitGeneratedClient<IGroupApi>(RefitHelper.GetSettings())
+    .ConfigureHttpClient(client => client.BaseAddress = apiBaseUrl)
     .AddTokenHandler();
 
-builder.Services.AddRefitClient<ITestApi>(RefitHelper.GetSettings())
-    .ConfigureHttpClient(client => client.BaseAddress = new Uri(RouteConstants.BaseApiUrl))
+builder.Services.AddRefitGeneratedClient<ITestApi>(RefitHelper.GetSettings())
+    .ConfigureHttpClient(client => client.BaseAddress = apiBaseUrl)
     .AddTokenHandler();
 
-builder.Services.AddRefitClient<IQuestionApi>(RefitHelper.GetSettings())
-    .ConfigureHttpClient(client => client.BaseAddress = new Uri(RouteConstants.BaseApiUrl))
+builder.Services.AddRefitGeneratedClient<IQuestionApi>(RefitHelper.GetSettings())
+    .ConfigureHttpClient(client => client.BaseAddress = apiBaseUrl)
     .AddTokenHandler();
 
 await builder.Build().RunAsync();

@@ -33,7 +33,7 @@ public partial class QuestionTypesComponent
     {
         if (type is null)
             return;
-        
+
         VisibleQuestionType = type;
         StateHasChanged();
     }

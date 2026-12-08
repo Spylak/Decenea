@@ -18,23 +18,23 @@ public class UpdateGroupEndpoint : Endpoint<UpdateGroupRequest, ApiResponseResul
             nameof(UserRole.Admin),
             nameof(UserRole.Member));
     }
-    
+
     public override async Task<ApiResponseResult<GroupDto>> ExecuteAsync(UpdateGroupRequest req, CancellationToken ct)
     {
 
         var accessToken = HttpContext.Request.Headers["Authorization"]
             .ToString()
-            .Replace("Bearer ","");
+            .Replace("Bearer ", "");
 
         var claims = accessToken.GetTokenClaimJwts();
 
         var userId = claims.Value?.GetClaimValueByKey("userId");
-        
+
         var userEmail = claims.Value?.GetClaimValueByKey(ClaimTypes.Email);
-        
-        if(userId is null || userEmail is null)
+
+        if (userId is null || userEmail is null)
             return new ApiResponseResult<GroupDto>(null, true, "Invalid JWT.");
-        
+
         var result = await new UpdateGroupCommand()
         {
             UserId = userId,
@@ -43,7 +43,7 @@ public class UpdateGroupEndpoint : Endpoint<UpdateGroupRequest, ApiResponseResul
             Name = req.Name,
             Version = req.Version
         }.ExecuteAsync(ct);
-        
+
         return new ApiResponseResult<GroupDto>(result.Value, result.IsError, result.ErrorsOrEmptyList.ToErrorDictionary());
     }
 }

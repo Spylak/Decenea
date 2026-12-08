@@ -25,7 +25,7 @@
                      Bordered="true"
                      EditTrigger="DataGridEditTrigger.Manual"
                      EditMode="DataGridEditMode.Form"
-                     CommittedItemChanges="@(async item => await UpdateGroup(item.Id, item.Name, item.Version))"
+                     CommittedItemChanged="@(async item => await UpdateGroup(item.Id, item.Name, item.Version))"
                      ReadOnly="false"
                      Dense="true"
                      Hover="true"

@@ -46,7 +46,7 @@
                          ReadOnly="false"
                          Dense="true"
                          Hover="true"
-                         CommittedItemChanges="@(async item => await UpdateGroupMember(item))"
+                         CommittedItemChanged="@(async item => await UpdateGroupMember(item))"
                          FilterMode="DataGridFilterMode.ColumnFilterRow"
                          Filterable="true"
                          FilterCaseSensitivity="DataGridFilterCaseSensitivity.CaseInsensitive"

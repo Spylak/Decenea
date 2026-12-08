@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore
+        run: |
+          dotnet restore Decenea.sln
+          dotnet tool restore
+
+      - name: Build
+        run: dotnet build Decenea.sln --no-restore --configuration Release
+
+      - name: Check formatting
+        run: dotnet format Decenea.sln --no-restore --verify-no-changes
+
+      - name: Check for model changes without a migration
+        env:
+          ConnectionStrings__DeceneaDbConnectionString: Host=localhost;Database=design
+        run: dotnet ef migrations has-pending-model-changes --no-build --configuration Release -s Decenea.WebAPI -p Decenea.Infrastructure
+
+      - name: Unit tests
+        run: dotnet test --project tests/Decenea.UnitTests --no-build --configuration Release
+
+      - name: Web app component tests
+        run: dotnet test --project tests/Decenea.WebApp.Tests --no-build --configuration Release
+
+      # Testcontainers starts PostgreSQL with the runner's Docker engine.
+      - name: Integration tests
+        run: dotnet test --project tests/Decenea.IntegrationTests --no-build --configuration Release
+
+  docker-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the API image (runs unit tests)
+        run: docker build --tag decenea-api:ci .

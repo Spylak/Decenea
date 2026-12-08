@@ -7,9 +7,9 @@ public class MultipleChoice : QuestionBase
 {
     public MultipleChoice() : base(QuestionType.MultipleChoice)
     {
-        
+
     }
-    public List<SubQuestion> SubQuestions { get; set; }  = [];
+    public List<SubQuestion> SubQuestions { get; set; } = [];
 
     public class SubQuestion
     {

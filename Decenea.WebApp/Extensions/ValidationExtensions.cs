@@ -4,7 +4,7 @@ namespace Decenea.WebApp.Extensions;
 
 public static class ValidationExtensions
 {
-    
+
 }
 
 public class FluentValueValidator<T> : AbstractValidator<T>

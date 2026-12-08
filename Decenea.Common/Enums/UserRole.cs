@@ -17,7 +17,7 @@ public static class UserRoleExtensions
     {
         return EnumExtensions.GetNames<UserRole>();
     }
-    
+
     public static string[] GetAuthorizedRoles()
     {
         return EnumExtensions.GetNames<UserRole>()

@@ -41,11 +41,11 @@ public partial class FillBlankDropdownQuestion
             field.Input = "";
         }
     }
-    
+
     private void UpdateOptions(string question)
     {
         FillBlankDropdownQuestionModel.Description = question;
-        NumberOfSpaces= question.Split(SpecialChars).Length - 1;
+        NumberOfSpaces = question.Split(SpecialChars).Length - 1;
         var options = new List<FillBlankDropdown.SpaceOption>();
         QuestionText = FillBlankDropdownQuestionModel
             .Description
@@ -70,7 +70,7 @@ public partial class FillBlankDropdownQuestion
         }
         FillBlankDropdownQuestionModel.QuestionContent.Options = options;
     }
-    
+
     private void AddNewField()
     {
         Fields.Add(new Field()
@@ -83,7 +83,7 @@ public partial class FillBlankDropdownQuestion
             }
         });
     }
-    
+
     private void RemoveField(Field field)
     {
         if (Fields.Count > QuestionText.Count() - 1)
@@ -91,7 +91,7 @@ public partial class FillBlankDropdownQuestion
             Fields.Remove(field);
         }
     }
-    
+
     private async Task CreateSample()
     {
         FillBlankDropdownQuestionModel = SampleHelper.GetFillBlankDropdownQuestionSample();
@@ -107,7 +107,7 @@ public partial class FillBlankDropdownQuestion
             QuestionType = QuestionType.FillBlankDropdown
         };
     }
-    
+
     private void Reset()
     {
         FillBlankDropdownQuestionModel = InitializeGenericQuestionModel();
@@ -115,32 +115,32 @@ public partial class FillBlankDropdownQuestion
         PopulateDynamicQuestion();
         Fields = [];
     }
-    
+
     private void PopulateDynamicQuestion()
     {
         DynamicQuestion = "";
         QuestionText = [];
         QuestionText = FillBlankDropdownQuestionModel.Description.Split(SpecialChars).ToList();
-        for (var i=0;i<QuestionText.Count-1;i++)
+        for (var i = 0; i < QuestionText.Count - 1; i++)
         {
             var choice = FillBlankDropdownQuestionModel
                 .QuestionContent
                 .Options[i];
-            var value =choice.Choices.FirstOrDefault(e => e.Checked);
-            var answer = value is not null? value.Text : $"_____{i+1}";
-            DynamicQuestion += QuestionText[i]+$"\u27A1\u27A1 {answer } \u2B05\u2B05";
+            var value = choice.Choices.FirstOrDefault(e => e.Checked);
+            var answer = value is not null ? value.Text : $"_____{i + 1}";
+            DynamicQuestion += QuestionText[i] + $"\u27A1\u27A1 {answer} \u2B05\u2B05";
         }
         DynamicQuestion += QuestionText[^1];
     }
-    
-    private async Task OnValueChange(string args,int j)
+
+    private async Task OnValueChange(string args, int j)
     {
-        var answers= Fields.Select(i => i.Option)
+        var answers = Fields.Select(i => i.Option)
             .FirstOrDefault(i => i.SpaceNo == j);
-        
+
         foreach (var itm in answers?.Choices ?? [])
         {
-            if(itm.Text==args)
+            if (itm.Text == args)
             {
                 itm.Checked = true;
             }

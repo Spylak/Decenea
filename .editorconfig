@@ -1,0 +1,10 @@
+root = true
+
+[*]
+indent_style = space
+
+[*.{cs,razor}]
+indent_size = 4
+
+[*.{csproj,props,targets,json,yml,yaml}]
+indent_size = 2

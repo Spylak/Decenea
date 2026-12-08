@@ -9,20 +9,20 @@ public class Test : AuditableAggregateRoot
 {
     public required string UserId { get; set; }
     public User? User { get; set; }
-    private List<TestQuestion> _testQuestions = new ();
+    private List<TestQuestion> _testQuestions = new();
     public IReadOnlyCollection<TestQuestion> TestQuestions => _testQuestions.AsReadOnly();
-    
-    private List<TestUser> _testUsers = new ();
-    public IReadOnlyCollection<TestUser> TestUsers  => _testUsers.AsReadOnly();
-    
-    private List<TestGroup> _testGroups = new ();
-    public IReadOnlyCollection<TestGroup> TestGroups  => _testGroups.AsReadOnly();
+
+    private List<TestUser> _testUsers = new();
+    public IReadOnlyCollection<TestUser> TestUsers => _testUsers.AsReadOnly();
+
+    private List<TestGroup> _testGroups = new();
+    public IReadOnlyCollection<TestGroup> TestGroups => _testGroups.AsReadOnly();
 
     public required string Title { get; set; }
     public required string Description { get; set; }
     public required int MinutesToComplete { get; set; }
     public static Test Create(
-        string title, 
+        string title,
         string descripton,
         string userId,
         int minutesToComplete,
@@ -36,7 +36,7 @@ public class Test : AuditableAggregateRoot
             Description = descripton,
             MinutesToComplete = minutesToComplete
         };
-        
+
         if (testQuestions is not null)
         {
             test._testQuestions = testQuestions.Select(i => new TestQuestion()
@@ -47,7 +47,7 @@ public class Test : AuditableAggregateRoot
                 TestId = test.Id
             }).ToList();
         }
-        
+
         if (testUsers is not null)
         {
             test._testUsers = testUsers;
@@ -55,7 +55,7 @@ public class Test : AuditableAggregateRoot
 
         return test;
     }
-    
+
     public static Test Update(Test test, string title, string descripton,
         List<Question>? questions = null)
     {
@@ -66,7 +66,7 @@ public class Test : AuditableAggregateRoot
         {
             test.SyncQuestions(questions);
         }
-        
+
         return test;
     }
 
@@ -78,18 +78,18 @@ public class Test : AuditableAggregateRoot
             QuestionId = questionId
         });
     }
-    
+
     public void RemoveQuestion(string questionId)
     {
         _testQuestions = _testQuestions.Where(i => i.QuestionId != questionId).ToList();
     }
-    
+
     public void SyncQuestions(List<Question> newQuestions)
     {
         var newQuestionIds = newQuestions
             .Select(q => q.Id)
             .ToHashSet();
-        
+
         var currentQuestionIds = _testQuestions
             .Select(tq => tq.QuestionId)
             .ToHashSet();
@@ -97,11 +97,11 @@ public class Test : AuditableAggregateRoot
         var questionsToRemove = _testQuestions
             .Where(tq => !newQuestionIds.Contains(tq.QuestionId))
             .ToList();
-        
+
         var questionsToUpdate = _testQuestions
             .Where(tq => newQuestionIds.Contains(tq.QuestionId))
             .ToList();
-        
+
         foreach (var questionToRemove in questionsToRemove)
         {
             _testQuestions.Remove(questionToRemove);
@@ -112,7 +112,7 @@ public class Test : AuditableAggregateRoot
             var question = newQuestions
                 .First(q => q.Id == questionToUpdate.QuestionId);
             questionToUpdate.Question?.Update(question.Description,
-                question.Title, 
+                question.Title,
                 question.Answer?.SerializedAnsweredContent);
         }
 
@@ -126,14 +126,16 @@ public class Test : AuditableAggregateRoot
                 Test = this
             })
             .ToList();
-        
+
         _testQuestions.AddRange(questionsToAdd);
     }
 
-    public static void AddTestUserToTest(Test test, string userId)
+    /// <summary>Starts <paramref name="userId"/>'s attempt; the clock runs from <paramref name="startTimeUtc"/>.</summary>
+    public static TestUser AddTestUserToTest(Test test, string userId, DateTime startTimeUtc)
     {
-        var testUserResult = TestUser.Create(userId, test.Id);
-        test._testUsers.Add(testUserResult);
+        var testUser = TestUser.Start(userId, test.Id, startTimeUtc, test.MinutesToComplete);
+        test._testUsers.Add(testUser);
+        return testUser;
     }
 
     public static void AddTestGroupToTest(Test test, string groupId)
@@ -141,7 +143,7 @@ public class Test : AuditableAggregateRoot
         var testGroupResult = TestGroup.Create(groupId, test.Id);
         test._testGroups.Add(testGroupResult);
     }
-    
+
     public static void RemoveTestGroupFromTest(Test test, string groupId)
     {
         var index = test._testGroups.FindIndex(i => i.GroupId == groupId);
@@ -150,7 +152,7 @@ public class Test : AuditableAggregateRoot
             test._testGroups.RemoveAt(index);
         }
     }
-    
+
     public static void RemoveTestUserFromTest(Test test, string userId)
     {
         var index = test._testUsers.FindIndex(i => i.UserId == userId);

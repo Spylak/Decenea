@@ -27,7 +27,7 @@
     <MudDrawer @bind-Open="_drawerLeftOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
         <NavMenuLeft/>
     </MudDrawer>
-    <MudDrawer @bind-Open="_drawerRightOpen" ClipMode="DrawerClipMode.Always" Variant="@DrawerVariant.Temporary" DisableOverlay="false" Anchor="Anchor.End" Elevation="2">
+    <MudDrawer @bind-Open="_drawerRightOpen" ClipMode="DrawerClipMode.Always" Variant="@DrawerVariant.Temporary" Overlay="true" Anchor="Anchor.End" Elevation="2">
         <MudDrawerHeader>
             <MudText Typo="Typo.h5" Class="mt-1">Application</MudText>
         </MudDrawerHeader>

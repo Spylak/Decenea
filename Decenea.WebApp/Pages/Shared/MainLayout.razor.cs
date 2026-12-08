@@ -10,12 +10,8 @@ public partial class MainLayout
     [Inject] private IndexedDb IndexedDb { get; set; }
     [Inject] private AuthStateProvider AuthStateProvider { get; set; }
     MudTheme currentTheme = new MudTheme();
-    List<string> list = new List<string>()
-    {
-        "/login", "/register", "/profile", "/recipeform"
-    };
     bool _drawerRightOpen = false;
-    
+
     bool _drawerLeftOpen = true;
     private EventCallback drawerRightOpen => EventCallback.Factory.Create(this, DrawerRightToggle);
 
@@ -23,7 +19,7 @@ public partial class MainLayout
     {
         var lsTheme = await UserService.GetThemeLocalStorage();
         {
-            
+
             switch (lsTheme)
             {
                 case SD.DarkTheme:
@@ -46,7 +42,7 @@ public partial class MainLayout
             var onGoingTest = onGoingTests.Data.FirstOrDefault();
             if (onGoingTest is not null)
             {
-                if (onGoingTest.FinishTime <= DateTime.Now)
+                if (onGoingTest.FinishTime <= DateTime.UtcNow)
                 {
                     var result = await IndexedDb.CompletedTests.AddAsync(onGoingTest);
                     if (result.IsSuccess)
@@ -64,7 +60,7 @@ public partial class MainLayout
     {
         NavigationManager.NavigateTo($"{buttonName}");
     }
-   
+
 
     void DrawerLeftToggle()
     {
@@ -77,7 +73,7 @@ public partial class MainLayout
 
     void DarkMode()
     {
-        if (currentTheme==Themes.DefaultTheme)
+        if (currentTheme == Themes.DefaultTheme)
         {
             currentTheme = Themes.DarkTheme;
             UserService.SetThemeLocalStorage("darkTheme");

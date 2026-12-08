@@ -13,7 +13,7 @@ public class DeleteGroupsCommandHandler : ICommandHandler<DeleteGroupsCommand, E
     {
         _dbContext = dbContext;
     }
-    
+
     public async Task<ErrorOr<bool>> ExecuteAsync(DeleteGroupsCommand command, CancellationToken ct)
     {
         var group = await _dbContext
@@ -21,7 +21,7 @@ public class DeleteGroupsCommandHandler : ICommandHandler<DeleteGroupsCommand, E
             .Where(i => command.GroupIds.Contains(i.Id)
                         && i.GroupMembers.Any(j => j.GroupUserEmail == command.UserEmail && j.GroupRole == GroupRole.Owner))
             .ExecuteDeleteAsync(ct);
-            
+
         return group == 1;
     }
 }

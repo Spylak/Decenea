@@ -6,7 +6,7 @@ public class Dropdown : QuestionBase
 {
     public Dropdown() : base(QuestionType.Dropdown)
     {
-        
+
     }
     public List<SubQuestion> SubQuestions { get; set; } = new List<SubQuestion>();
     public class SubQuestion

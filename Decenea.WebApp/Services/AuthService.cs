@@ -21,26 +21,26 @@ public class AuthService : IAuthService
         _authStateProvider = authStateProvider;
         _globalFunctionService = globalFunctionService;
     }
-    
+
     public async Task<ErrorOr<object>> Login(LoginUserRequest request)
     {
         try
         {
             var response = await _authApi.Login(request);
-            if (response.Data is not  null)
+            if (response.Data is not null)
             {
                 await _authStateProvider.NotifyUserLogin(response.Data.AuthTokensResponse);
                 return true;
             }
 
-            return Error.Failure(description: "Couldn't login.");
+            return Error.Failure(description: response.Messages.Values.FirstOrDefault() ?? "Couldn't login.");
         }
         catch (ApiException ex)
         {
             return Error.Unexpected(description: ex.Message);
         }
     }
-    
+
     public async Task<ErrorOr<bool>> UserLogout()
     {
         try
@@ -53,7 +53,7 @@ public class AuthService : IAuthService
             return Error.Unexpected(description: e.Message);
         }
     }
-    
+
     // public async Task<ResponseModel> SendResetTokenToResetPass(string email)
     // {
     //     try
@@ -76,7 +76,7 @@ public class AuthService : IAuthService
     //         return new ResponseModel() {Message = e.Message,StatusCode = 400};
     //     }
     // }
-    
+
     // public async Task<ResponseModel> ResetPasswordWithToken(string email,string password,string token)
     // {
     //     try

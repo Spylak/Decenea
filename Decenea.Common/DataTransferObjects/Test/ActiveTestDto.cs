@@ -5,4 +5,10 @@ namespace Decenea.Common.DataTransferObjects.Test;
 public class ActiveTestDto : BaseTestDto
 {
     public List<TestAnswerDto> TestAnswers { get; set; } = [];
+
+    /// <summary>UTC deadline for the requesting user's attempt; null when the test has no time limit.</summary>
+    public DateTime? EndTime { get; set; }
+
+    /// <summary>Seconds left at response time, computed on the server so client clock skew does not matter.</summary>
+    public int? SecondsRemaining { get; set; }
 }

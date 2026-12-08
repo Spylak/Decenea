@@ -18,14 +18,14 @@ public class CreateTestEndpoint : Endpoint<CreateTestRequest, ApiResponseResult<
             nameof(UserRole.Admin),
             nameof(UserRole.Member));
     }
-    
+
     public override async Task<ApiResponseResult<TestDto>> ExecuteAsync(CreateTestRequest req, CancellationToken ct)
     {
         var userId = HttpContext.User.FindFirst("userId")?.Value;
-        
-        if(userId is null)
+
+        if (userId is null)
             return new ApiResponseResult<TestDto>(null, true, "Invalid JWT.");
-        
+
         var result = await new CreateTestCommand()
         {
             Id = userId,
@@ -35,7 +35,7 @@ public class CreateTestEndpoint : Endpoint<CreateTestRequest, ApiResponseResult<
             Description = req.Description,
             Questions = req.Questions
         }.ExecuteAsync(ct);
-        
+
         return new ApiResponseResult<TestDto>(result.Value, result.IsError, result.ErrorsOrEmptyList.ToErrorDictionary());
     }
 }

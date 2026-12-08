@@ -4,13 +4,13 @@ using Decenea.Common.Enums;
 namespace Decenea.Common.DataTransferObjects.Question.QuestionTypes;
 
 public class GenericQuestionModel
-{ 
+{
     public string Id { get; set; } = Ulid.NewUlid().ToString();
 
     public string Description { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
-    public int? SecondsToAnswer { get; set; } 
-    public int? Order { get; set; } 
+    public int? SecondsToAnswer { get; set; }
+    public int? Order { get; set; }
     public double? Weight { get; set; }
     public required QuestionType QuestionType { get; init; }
     public string SerializedQuestionContent { get; set; } = string.Empty;
@@ -23,7 +23,7 @@ public class GenericQuestionModel
         {
             throw new InvalidOperationException("Deserialization of question content failed.");
         }
-        
+
         var genericModel = new GenericQuestionModel<T>(questionContent)
         {
             Id = nonGenericModel.Id,
@@ -37,7 +37,7 @@ public class GenericQuestionModel
 
         return genericModel;
     }
-    
+
     public static GenericQuestionModel ConvertToNonGenericModel<T>(GenericQuestionModel<T> genericModel) where T : QuestionBase
     {
         var nonGenericModel = new GenericQuestionModel()

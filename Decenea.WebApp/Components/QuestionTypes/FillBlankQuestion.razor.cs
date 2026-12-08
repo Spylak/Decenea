@@ -4,6 +4,7 @@ using Decenea.WebApp.Helpers;
 using Microsoft.AspNetCore.Components;
 
 namespace Decenea.WebApp.Components.QuestionTypes;
+
 public partial class FillBlankQuestion
 {
 
@@ -16,7 +17,7 @@ public partial class FillBlankQuestion
     private string SpecialChars { get; set; } = "_____";
     private List<string> QuestionText { get; set; } = [];
     private int ActiveFieldNumber { get; set; } = 0;
-    
+
     protected override void OnParametersSet()
     {
         FillBlankQuestionModel = GenericQuestionModel.ConvertToGenericModel<FillBlank>(FillBlankQuestionBaseModel ?? InitializeGenericQuestionModel());
@@ -24,7 +25,7 @@ public partial class FillBlankQuestion
         UpdateOptions(FillBlankQuestionModel.Description);
         PopulateDynamicQuestion();
     }
-    
+
     private void UpdateOptions(string question)
     {
         FillBlankQuestionModel.Description = question;
@@ -53,13 +54,13 @@ public partial class FillBlankQuestion
             Fields.Remove(field);
         }
     }
-    
+
     private void AddNewField()
     {
         var max = Fields.Count != 0 ? Fields.Max(i => i.SpaceNo) : 0;
-        Fields.Add( new FillBlank.SpaceOption() { SpaceNo = max + 1, Text = "" });
+        Fields.Add(new FillBlank.SpaceOption() { SpaceNo = max + 1, Text = "" });
     }
-    
+
     private async Task CreateSample()
     {
         FillBlankQuestionModel = SampleHelper.GetFillBlankQuestionSample();
@@ -76,7 +77,7 @@ public partial class FillBlankQuestion
             QuestionType = QuestionType.FillBlank
         };
     }
-    
+
     private void Reset()
     {
         FillBlankQuestionModel = InitializeGenericQuestionModel();
@@ -90,25 +91,25 @@ public partial class FillBlankQuestion
         DynamicQuestion = "";
         QuestionText = new List<string>();
         QuestionText = FillBlankQuestionModel.Description.Split(SpecialChars).ToList();
-        for (var i=0;i<QuestionText.Count - 1;i++)
+        for (var i = 0; i < QuestionText.Count - 1; i++)
         {
             var choice = FillBlankQuestionModel
                 .QuestionContent
                 .Options?
                 .FirstOrDefault(e => e.SpaceNo == i)?
                 .Text;
-            choice = choice !="" ? choice : $"_____{i+1}";
-            DynamicQuestion += (QuestionText[i]+$"\u27A1\u27A1 {choice } \u2B05\u2B05");
+            choice = choice != "" ? choice : $"_____{i + 1}";
+            DynamicQuestion += (QuestionText[i] + $"\u27A1\u27A1 {choice} \u2B05\u2B05");
         }
         DynamicQuestion += QuestionText[^1];
     }
-    
-    private async Task OnValueChange(string args,int j)
+
+    private async Task OnValueChange(string args, int j)
     {
         var option = FillBlankQuestionModel.QuestionContent.Options.FirstOrDefault(i => i.SpaceNo == j);
         if (option is not null)
             option.Text = args;
-        var field =Fields.FirstOrDefault(i => i.SpaceNo == j);
+        var field = Fields.FirstOrDefault(i => i.SpaceNo == j);
         if (field is null)
             return;
         field.Text = args;

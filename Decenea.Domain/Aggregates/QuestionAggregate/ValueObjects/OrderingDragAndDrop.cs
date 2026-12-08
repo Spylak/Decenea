@@ -4,9 +4,9 @@ namespace Decenea.Domain.Aggregates.QuestionAggregate.ValueObjects;
 
 public class OrderingDnD : ValueObject
 {
-    public List<DropItem> Choices { get; set; } 
-    public DropZone AnswerZone { get; set; } 
-    public DropZone OptionZone { get; set; } 
+    public List<DropItem> Choices { get; set; }
+    public DropZone AnswerZone { get; set; }
+    public DropZone OptionZone { get; set; }
     public class DropZone
     {
         public string Name { get; set; }

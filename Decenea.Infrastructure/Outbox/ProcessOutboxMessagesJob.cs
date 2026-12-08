@@ -18,34 +18,34 @@ internal sealed class ProcessOutboxMessagesJob : IJob
         _dbContext = dbContext;
     }
 
-    public async Task Execute(IJobExecutionContext context)
+    public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken = default)
     {
-        Log.Information("Beginning to process outbox messages");
-        
+        Log.Debug("Beginning to process outbox messages");
+
         var outboxMessages = await _dbContext
             .Set<OutboxMessage>()
             .Where(i => i.ProcessedOnUtc == null)
-            .ToListAsync();
-        
+            .ToListAsync(cancellationToken);
+
         await using var transaction = await _dbContext
             .Database
-            .BeginTransactionAsync();
+            .BeginTransactionAsync(cancellationToken);
 
         foreach (var outboxMessageGroup in outboxMessages.GroupBy(i => i.CreatedBy))
         {
             var error = string.Empty;
-            await transaction.CreateSavepointAsync("OuterLoop");
+            await transaction.CreateSavepointAsync("OuterLoop", cancellationToken);
             try
             {
                 foreach (var outboxMessage in outboxMessageGroup)
                 {
                     var domainEvent = JsonSerializer.Deserialize<IDomainEvent>(outboxMessage.DomainEvent)!;
-                    await domainEvent.PublishAsync(Mode.WaitForAll, context.CancellationToken);
+                    await domainEvent.PublishAsync(Mode.WaitForAll, cancellationToken);
                 }
             }
             catch (Exception ex)
             {
-                await transaction.RollbackToSavepointAsync("OuterLoop");
+                await transaction.RollbackToSavepointAsync("OuterLoop", cancellationToken);
                 Log.Error(
                     ex,
                     "Exception while batch processing outbox messages with trace Id {traceId}",
@@ -61,7 +61,7 @@ internal sealed class ProcessOutboxMessagesJob : IJob
         }
 
         _dbContext.Set<OutboxMessage>().UpdateRange(outboxMessages);
-        await transaction.CommitAsync();
-        Log.Information("Completed processing outbox messages");
+        await transaction.CommitAsync(cancellationToken);
+        Log.Debug("Completed processing outbox messages");
     }
 }

@@ -13,8 +13,8 @@ public class TestService : ITestService
     {
         _globalFunctionService = globalFunctionService;
     }
-    
-    public async Task<ApiResponseResult> AddToTest<TQuestion>(TestModel testModel,TQuestion question) where TQuestion : class
+
+    public async Task<ApiResponseResult> AddToTest<TQuestion>(TestModel testModel, TQuestion question) where TQuestion : class
     {
         try
         {
@@ -22,7 +22,7 @@ public class TestService : ITestService
         }
         catch (Exception ex)
         {
-            return new ApiResponseResult(true,ex.Message);
+            return new ApiResponseResult(true, ex.Message);
         }
     }
 }

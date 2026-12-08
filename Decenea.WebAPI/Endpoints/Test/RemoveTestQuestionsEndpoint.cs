@@ -15,21 +15,21 @@ public class RemoveTestQuestionsEndpoint : Endpoint<RemoveTestQuestionsRequest, 
         Put(RouteConstants.TestsRemoveQuestions);
         Roles(UserRoleExtensions.GetAuthorizedRoles());
     }
-    
+
     public override async Task<ApiResponseResult<object>> ExecuteAsync(RemoveTestQuestionsRequest req, CancellationToken ct)
     {
 
         var accessToken = HttpContext.Request.Headers["Authorization"]
             .ToString()
-            .Replace("Bearer ","");
+            .Replace("Bearer ", "");
 
         var claims = accessToken.GetTokenClaimJwts();
 
         var userId = claims.Value?.GetClaimValueByKey("userId");
-        
+
         var userEmail = claims.Value?.GetClaimValueByKey(ClaimTypes.Email);
-        
-        if(userId is null || userEmail is null)
+
+        if (userId is null || userEmail is null)
             return new ApiResponseResult<object>(null, true, "Invalid JWT.");
 
         var result = await new RemoveTestQuestionsCommand()
@@ -39,7 +39,7 @@ public class RemoveTestQuestionsEndpoint : Endpoint<RemoveTestQuestionsRequest, 
             QuestionIds = req.QuestionIds,
             UserEmail = userEmail
         }.ExecuteAsync(ct);
-        
+
         return new ApiResponseResult<object>(result.Value, result.IsError, result.ErrorsOrEmptyList.ToErrorDictionary());
     }
 }

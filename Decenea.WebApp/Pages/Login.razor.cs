@@ -9,7 +9,7 @@ namespace Decenea.WebApp.Pages;
 
 public partial class Login
 {
-    private LoginUserRequest Request { get; init; } = new ();
+    private LoginUserRequest Request { get; init; } = new();
     private MudForm form;
 
     [CascadingParameter]
@@ -28,10 +28,10 @@ public partial class Login
             }
         }
     }
-    
+
     private async Task Submit()
     {
-        await form.Validate();
+        await form.ValidateAsync();
         if (form.IsValid)
         {
             var result = await AuthService.Login(Request);
@@ -40,11 +40,15 @@ public partial class Login
                 Snackbar.Add("Submitted!");
                 StateHasChanged();
             }
+            else
+            {
+                Snackbar.Add(result.FirstError.Description, MudBlazor.Severity.Error);
+            }
         }
     }
 }
 
 public class LoginUserRequestValidator : AbstractValidator<LoginUserRequest>
 {
-    
+
 }

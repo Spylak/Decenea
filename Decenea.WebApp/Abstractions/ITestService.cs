@@ -5,5 +5,5 @@ namespace Decenea.WebApp.Abstractions;
 
 public interface ITestService
 {
-    Task<ApiResponseResult> AddToTest<TQuestion>(TestModel testModel,TQuestion question) where TQuestion : class;
+    Task<ApiResponseResult> AddToTest<TQuestion>(TestModel testModel, TQuestion question) where TQuestion : class;
 }

@@ -22,7 +22,7 @@ public static class EnumExtensions
             .Select(e => (Enum.GetName(typeof(T), e), Convert.ToInt32(e)))
             .ToArray();
     }
-    
+
     public static string GetDescription<T>(this T @enum) where T : Enum
     {
         FieldInfo fi = @enum.GetType().GetField(@enum.ToString());
