@@ -7,22 +7,17 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
       <ProjectReference Include="..\Decenea.Domain\Decenea.Domain.csproj" />
     </ItemGroup>
 
     <ItemGroup>
       <PackageReference Include="FastEndpoints.Security" Version="9.0.0" />
-      <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
-      <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
-      <PackageReference Include="Microsoft.Extensions.Identity.Stores" Version="10.0.15" />
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.15" />
       <PackageReference Include="Serilog" Version="4.4.2" />
-    </ItemGroup>
-
-
-
-    <ItemGroup>
-      <Folder Include="Extensions\Messaging\" />
-      <Folder Include="Features\" />
     </ItemGroup>
 
 </Project>

@@ -1,5 +1,3 @@
-### To add local nuget package source execute the below cli command
+# Decenea
 
-```sh
-dotnet nuget add source "./Packages" --name "LocalFeed"
-```
+Online test authoring and test-taking platform.

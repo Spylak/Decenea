@@ -11,17 +11,12 @@
         <PackageReference Include="FastEndpoints" Version="9.0.0" />
         <PackageReference Include="FastEndpoints.Security" Version="9.0.0" />
         <PackageReference Include="FastEndpoints.Swagger" Version="9.0.0" />
-        <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
-        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
           <PrivateAssets>all</PrivateAssets>
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
         <PackageReference Include="Serilog" Version="4.4.2" />
         <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2" />
-        <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
-        <PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0" />
-        <PackageReference Include="Ulid" Version="1.4.1" />
     </ItemGroup>
 
     <ItemGroup>
@@ -30,12 +25,4 @@
       <ProjectReference Include="..\Decenea.Common\Decenea.Common.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="logs\" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <None Remove="logs\log20240305.txt" />
-      <None Remove="logs\log20240711.txt" />
-    </ItemGroup>
 </Project>

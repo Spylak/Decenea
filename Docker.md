@@ -1,21 +1,21 @@
-docker Commands
+# Docker
+
+The repository's `Dockerfile` builds the Web API image.
 
 ```shell
-docker stop my-rabbitmq
-docker remove my-rabbitmq
+docker build -t decenea-api:latest .
+```
 
-docker stop decenea
-docker remove decenea
-```~~~~
+Run it against a reachable PostgreSQL instance. Secrets are passed as environment variables, never baked into the image:
 
 ```shell
-docker run -d --name my-rabbitmq --restart unless-stopped -e RABBITMQ_DEFAULT_USER=testUser -e RABBITMQ_DEFAULT_PASS=test12345A! -p 15672:15672 -p 5672:5672 rabbitmq:3-management
+docker run -d --name decenea-api -p 8080:8080 \
+  -e ConnectionStrings__DeceneaDbConnectionString="Host=host.docker.internal;Port=5432;Username=postgres;Password=<password>;Database=Decenea" \
+  -e Auth__JWTSigningKey="<at least 32 characters>" \
+  -e Auth__Pepper="<base64 string>" \
+  decenea-api:latest
 ```
 
 ```shell
-docker build -t decenea:latest .
-```
-
-```shell
-docker run -d --network="host" --name decenea -p 5107:5107 microservices-orders-api:latest
+docker stop decenea-api && docker rm decenea-api
 ```
