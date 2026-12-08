@@ -1,7 +1,6 @@
 using Decenea.Application.Abstractions.Persistance;
 using Decenea.Application.Mappers;
 using Decenea.Common.DataTransferObjects.Test;
-using Decenea.Domain.Aggregates.TestAggregate;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,59 +15,36 @@ public class GetActiveTestQueryHandler : ICommandHandler<GetActiveTestQuery, Err
     }
     public async Task<ErrorOr<ActiveTestDto>> ExecuteAsync(GetActiveTestQuery query, CancellationToken cancellationToken)
     {
-        var test = await _dbContext.Set<Domain.Aggregates.TestAggregate.Test>()
-            .Include(i => i.TestQuestions)
-            .ThenInclude(i => i.Question)
-            .Include(i => i.TestUsers)
-            .ThenInclude(i => i.TestAnswers)
-            .AsSplitQuery()
-            .FirstOrDefaultAsync(i => i.Id.Equals(query.Id) && 
-                                      (i.UserId == query.UserId 
-                                       || i.TestUsers.Select(j => j.UserId).Contains(query.UserId)), cancellationToken);
+        var now = DateTime.UtcNow;
+        var canAccess = await _dbContext.Set<Domain.Aggregates.TestAggregate.Test>()
+            .AnyAsync(t => t.Id == query.Id &&
+                           (t.UserId == query.UserId
+                            || t.TestUsers.Any(u => u.UserId == query.UserId)
+                            || t.TestGroups.Any(g => g.EndTime >= now &&
+                                                     g.Group!.GroupMembers.Any(m => m.GroupUserEmail == query.UserEmail))),
+                cancellationToken);
 
-        if (test is null)
-        {
-            var testGroup = await _dbContext.Set<TestGroup>()
-                .Include(i => i.Test)
-                .ThenInclude(i => i!.TestQuestions)
-                .ThenInclude(i => i.Question)
-                .Include(i => i.Test)
-                .ThenInclude(i => i!.TestUsers)
-                .ThenInclude(i => i.TestAnswers)
-                .AsSplitQuery()
-                .FirstOrDefaultAsync(i => i.TestId.Equals(query.Id) && i.EndTime >= DateTime.UtcNow &&
-                    i.Group!.GroupMembers.Select(j => j.GroupUserEmail).Contains(query.UserEmail), cancellationToken);
-            
-            test = testGroup?.Test;
-        }
-
-        if (test is null)
-        {
-            var testUser = await _dbContext.Set<TestUser>()
-                .Include(i => i.Test)
-                .ThenInclude(i => i!.TestQuestions)
-                .ThenInclude(i => i.Question)
-                .Include(i => i.TestAnswers)
-                .AsSplitQuery()
-                .FirstOrDefaultAsync(i => i.EndTime >= DateTime.UtcNow && i.UserId == query.UserId && i.TestId == query.Id, cancellationToken);
-            
-            test = testUser?.Test;
-        }
-        
-        if(test is null)
+        if (!canAccess)
             return Error.NotFound(description: "Test not found.");
-        
-        if (test.TestUsers.Count == 0)
+
+        // Load the questions and only this user's attempt.
+        var test = await _dbContext.Set<Domain.Aggregates.TestAggregate.Test>()
+            .Include(t => t.TestQuestions)
+            .ThenInclude(tq => tq.Question)
+            .Include(t => t.TestUsers.Where(u => u.UserId == query.UserId))
+            .ThenInclude(u => u.TestAnswers)
+            .AsSplitQuery()
+            .FirstAsync(t => t.Id == query.Id, cancellationToken);
+
+        if (test.TestUsers.All(u => u.UserId != query.UserId))
         {
             _dbContext.ModifiedBy = query.UserId;
-            await _dbContext.Set<TestUser>().AddAsync(new TestUser()
-            {
-                UserId = query.UserId,
-                TestId = query.Id,
-            }, cancellationToken);
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            Domain.Aggregates.TestAggregate.Test.AddTestUserToTest(test, query.UserId);
+            var saveResult = await _dbContext.SaveChangesAsync(cancellationToken);
+            if (saveResult.IsError)
+                return saveResult.Errors;
         }
-        
+
         return test.TestToActiveTestDto(query.UserId);
     }
 }

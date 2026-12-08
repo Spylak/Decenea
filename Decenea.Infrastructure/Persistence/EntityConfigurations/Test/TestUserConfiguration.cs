@@ -14,6 +14,10 @@ public class TestUserConfiguration : AuditableEntityConfiguration<TestUser>
         builder.Property(tq => tq.TestId).IsRequired();
         builder.Property(tq => tq.UserId).IsRequired();
 
+        // One attempt per user and test.
+        builder.HasIndex(tu => new { tu.TestId, tu.UserId })
+            .IsUnique();
+
         builder.HasOne(tq => tq.Test)
             .WithMany(t => t.TestUsers)
             .HasForeignKey(tq => tq.TestId)

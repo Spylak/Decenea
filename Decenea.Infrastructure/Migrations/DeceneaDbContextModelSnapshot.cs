@@ -419,9 +419,10 @@ namespace Decenea.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TestId");
-
                     b.HasIndex("UserId");
+
+                    b.HasIndex("TestId", "UserId")
+                        .IsUnique();
 
                     b.ToTable("TestUsers", (string)null);
                 });
