@@ -141,10 +141,11 @@ public class Test : AuditableAggregateRoot
         _testQuestions.AddRange(questionsToAdd);
     }
 
-    /// <summary>Starts <paramref name="userId"/>'s attempt; the clock runs from <paramref name="startTimeUtc"/>.</summary>
-    public static TestUser AddTestUserToTest(Test test, string userId, DateTime startTimeUtc)
+    /// <summary>Starts an attempt for <paramref name="userId"/>; the clock runs from <paramref name="startTimeUtc"/>.</summary>
+    public static TestUser AddTestUserToTest(Test test, string userId, DateTime startTimeUtc,
+        int attemptNumber = 1, DateTime? closesAtUtc = null)
     {
-        var testUser = TestUser.Start(userId, test.Id, startTimeUtc, test.MinutesToComplete);
+        var testUser = TestUser.Start(userId, test.Id, startTimeUtc, test.MinutesToComplete, attemptNumber, closesAtUtc);
         test._testUsers.Add(testUser);
         return testUser;
     }

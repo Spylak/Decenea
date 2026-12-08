@@ -8,6 +8,8 @@ public static class RouteConstants
     public const string TestsGet = "/tests/get";
     public const string TestsGetActive = "/tests/get-active";
     public const string TestsSubmit = "/tests/submit";
+    public const string TestsStartAttempt = "/tests/start-attempt";
+    public const string TestsAssigned = "/tests/assigned";
     public const string TestsGetMany = "/tests/get-many";
     public const string TestsAddQuestions = "/tests/add-questions";
     public const string TestsRemoveQuestions = "/tests/remove-questions";
@@ -30,6 +32,7 @@ public static class RouteConstants
     public const string GroupsUpdateGroupMember = "/groups/update-group-member";
     public const string GroupsRemoveGroupMembers = "/groups/remove-group-members";
     public const string GroupsSyncTests = "/groups/sync-tests";
+    public const string GroupsUpdateTestAssignment = "/groups/update-test-assignment";
 
     public const string AnswersUpsert = "/answers/upsert";
 

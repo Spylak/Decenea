@@ -1,3 +1,4 @@
+using Decenea.Application.Features.Test.Attempts;
 using Decenea.Domain.Aggregates.QuestionAggregate;
 using Decenea.Application.Abstractions.Persistance;
 using Decenea.Common.DataTransferObjects.Answer;
@@ -21,34 +22,37 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
     {
         _dbContext.ModifiedBy = command.UserId;
         var now = DateTime.UtcNow;
+        // Answers always go to the latest attempt.
         var testUser = await _dbContext.Set<TestUser>()
             .Include(i => i.TestAnswers)
             .Include(i => i.Test)
             .ThenInclude(i => i!.TestQuestions)
             .ThenInclude(i => i.Question)
             .AsSplitQuery()
-            .FirstOrDefaultAsync(i => i.UserId == command.UserId && i.TestId == command.TestId, ct);
+            .Where(i => i.UserId == command.UserId && i.TestId == command.TestId)
+            .OrderByDescending(i => i.AttemptNumber)
+            .FirstOrDefaultAsync(ct);
         var isNewTestUser = false;
 
         if (testUser == null)
         {
-            var testGroup = await _dbContext.Set<TestGroup>()
-                .Include(i => i.Test)
-                .ThenInclude(i => i!.TestQuestions)
-                .ThenInclude(i => i.Question)
-                .FirstOrDefaultAsync(i => i.TestId.Equals(command.TestId) && i.EndTime >= now
-                                          && i.Group!.GroupMembers.Select(j => j.GroupUserEmail).Contains(command.UserEmail), ct);
+            // Answering before opening the test starts the first attempt, under the same rules as opening it.
+            var test = await _dbContext.Set<Domain.Aggregates.TestAggregate.Test>()
+                .Include(t => t.TestQuestions)
+                .ThenInclude(tq => tq.Question)
+                .FirstOrDefaultAsync(t => t.Id == command.TestId, ct);
+            if (test is null)
+                return AttemptRules.NotAssigned;
 
-            if (testGroup?.Test is not null)
-            {
-                testUser = TestUser.Start(command.UserId, command.TestId, now, testGroup.Test.MinutesToComplete);
-                testUser.Test = testGroup.Test;
-                isNewTestUser = true;
-            }
+            var assignments = await _dbContext.Set<TestGroup>().ForMember(command.TestId, command.UserEmail).ToListAsync(ct);
+            var allowed = AttemptRules.CanStart(test.UserId == command.UserId, assignments, [], now);
+            if (allowed.IsError)
+                return allowed.Errors;
+
+            testUser = TestUser.Start(command.UserId, command.TestId, now, test.MinutesToComplete, 1, allowed.Value?.ClosesAt);
+            testUser.Test = test;
+            isNewTestUser = true;
         }
-
-        if (testUser == null)
-            return Error.NotFound(description: "Test user not found");
 
         if (testUser.ExpireIfOverdue(now))
         {

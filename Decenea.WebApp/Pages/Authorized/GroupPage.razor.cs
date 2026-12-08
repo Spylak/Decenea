@@ -9,6 +9,7 @@ namespace Decenea.WebApp.Pages.Authorized;
 public partial class GroupPage
 {
     [Parameter] public string? GroupId { get; set; }
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
     private string? TestIdToAdd { get; set; }
     private MudDialog MudDialog { get; set; }
 
@@ -128,5 +129,50 @@ public partial class GroupPage
                 Alias = groupMemberDto.Alias
             }
         });
+    }
+
+    private sealed class AssignmentEdit
+    {
+        public required string TestId { get; init; }
+        public DateTime? OpensAt { get; set; }
+        public DateTime? ClosesAt { get; set; }
+        public int MaxAttempts { get; set; } = 1;
+    }
+
+    private readonly Dictionary<string, AssignmentEdit> _assignmentEdits = new();
+
+    // The API works in UTC; the form shows local time.
+    private AssignmentEdit EditFor(TestAssignmentDto assignment)
+    {
+        if (!_assignmentEdits.TryGetValue(assignment.TestId, out var edit))
+        {
+            edit = new AssignmentEdit
+            {
+                TestId = assignment.TestId,
+                OpensAt = assignment.OpensAt?.ToLocalTime(),
+                ClosesAt = assignment.ClosesAt?.ToLocalTime(),
+                MaxAttempts = assignment.MaxAttempts
+            };
+            _assignmentEdits[assignment.TestId] = edit;
+        }
+
+        return edit;
+    }
+
+    private async Task SaveAssignment(AssignmentEdit edit)
+    {
+        var result = await GroupApi.UpdateTestAssignment(new UpdateTestAssignmentRequest
+        {
+            GroupId = Group.Id,
+            TestId = edit.TestId,
+            OpensAt = edit.OpensAt is { } opens ? DateTime.SpecifyKind(opens, DateTimeKind.Local).ToUniversalTime() : null,
+            ClosesAt = edit.ClosesAt is { } closes ? DateTime.SpecifyKind(closes, DateTimeKind.Local).ToUniversalTime() : null,
+            MaxAttempts = edit.MaxAttempts
+        });
+
+        if (result.IsError)
+            Snackbar.Add(string.Join(" ", result.Messages.Values), Severity.Error);
+        else
+            Snackbar.Add("Availability saved.", Severity.Success);
     }
 }

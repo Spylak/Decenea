@@ -307,6 +307,9 @@ namespace Decenea.Infrastructure.Migrations
                     b.Property<string>("GroupId")
                         .HasColumnType("character varying(26)");
 
+                    b.Property<DateTime?>("ClosesAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("CreatedBy")
                         .IsRequired()
                         .HasColumnType("text");
@@ -314,14 +317,17 @@ namespace Decenea.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedByTimestampUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("EndTime")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<string>("LastModifiedBy")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<DateTime>("LastModifiedByTimestampUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MaxAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("OpensAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Version")
@@ -387,6 +393,9 @@ namespace Decenea.Infrastructure.Migrations
                         .HasMaxLength(26)
                         .HasColumnType("character varying(26)");
 
+                    b.Property<int>("AttemptNumber")
+                        .HasColumnType("integer");
+
                     b.Property<string>("CreatedBy")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -442,7 +451,7 @@ namespace Decenea.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.HasIndex("TestId", "UserId")
+                    b.HasIndex("TestId", "UserId", "AttemptNumber")
                         .IsUnique();
 
                     b.ToTable("TestUsers", (string)null);

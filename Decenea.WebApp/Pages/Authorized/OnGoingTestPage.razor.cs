@@ -20,6 +20,7 @@ public partial class OnGoingTestPage
     [Inject] private IGlobalFunctionService GlobalFunctionService { get; set; }
     [Inject] private ITestApi TestApi { get; set; }
     [Inject] private ISnackbar Snackbar { get; set; }
+    [Inject] private NavigationManager NavigationManager { get; set; } = null!;
     [Parameter] public string? TestId { get; set; }
     private MudDialog MudDialog { get; set; }
     private int ActiveQuestionIndex = 0;
@@ -59,7 +60,7 @@ public partial class OnGoingTestPage
 
         // The server owns the clock: keep its times even when resuming from the local copy.
         var serverTimes = TestContainer.OngoingTest is { } loaded
-            ? (loaded.StartingTime, loaded.EndTime, loaded.SecondsRemaining, loaded.AttemptStatus)
+            ? (loaded.StartingTime, loaded.EndTime, loaded.SecondsRemaining, loaded.AttemptStatus, loaded.AttemptNumber, loaded.CanStartNewAttempt)
             : default;
 
         var keys = await IndexedDb.GetKeysAsync();
@@ -74,7 +75,9 @@ public partial class OnGoingTestPage
                 var onGoingTest = onGoingTests.Data.FirstOrDefault();
                 if (onGoingTest is not null)
                 {
-                    if (onGoingTest.Id == TestContainer.OngoingTest?.Id)
+                    // Resume local progress only for the same attempt.
+                    if (onGoingTest.Id == TestContainer.OngoingTest?.Id &&
+                        onGoingTest.AttemptNumber == TestContainer.OngoingTest.AttemptNumber)
                     {
                         TestContainer.OngoingTest = onGoingTest;
                     }
@@ -91,7 +94,8 @@ public partial class OnGoingTestPage
 
         if (TestContainer.OngoingTest is not null)
         {
-            (TestContainer.OngoingTest.StartingTime, TestContainer.OngoingTest.EndTime, TestContainer.OngoingTest.SecondsRemaining, TestContainer.OngoingTest.AttemptStatus) = serverTimes;
+            (TestContainer.OngoingTest.StartingTime, TestContainer.OngoingTest.EndTime, TestContainer.OngoingTest.SecondsRemaining,
+                TestContainer.OngoingTest.AttemptStatus, TestContainer.OngoingTest.AttemptNumber, TestContainer.OngoingTest.CanStartNewAttempt) = serverTimes;
             SubmittedTest = TestContainer.OngoingTest.AttemptStatus is AttemptStatus.Submitted or AttemptStatus.Expired;
         }
 
@@ -150,6 +154,19 @@ public partial class OnGoingTestPage
             SubmittedTest = true;
             StateHasChanged();
         }
+    }
+
+    private async Task StartNewAttempt()
+    {
+        var started = await TestApi.StartAttempt(new StartAttemptRequest { TestId = TestContainer.OngoingTest!.Id });
+        if (started.IsError)
+        {
+            Snackbar.Add(started.Messages.Values.FirstOrDefault() ?? "Couldn't start a new attempt.", MudBlazor.Severity.Error);
+            return;
+        }
+
+        await IndexedDb.OngoingTest.DropTableAsync();
+        NavigationManager.NavigateTo(NavigationManager.Uri, forceLoad: true);
     }
 
     private async Task<Common.Common.ApiResponseResult> SubmitAttempt()

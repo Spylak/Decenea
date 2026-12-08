@@ -17,4 +17,14 @@ public class ActiveTestDto : BaseTestDto
     public AttemptStatus Status { get; set; }
 
     public DateTime? FinishedAt { get; set; }
+
+    public int AttemptNumber { get; set; }
+    public int AttemptsUsed { get; set; }
+
+    /// <summary>Attempts allowed by the assignment; null when unlimited (the author previewing).</summary>
+    public int? MaxAttempts { get; set; }
+
+    public bool CanStartNewAttempt { get; set; }
+    public DateTime? OpensAt { get; set; }
+    public DateTime? ClosesAt { get; set; }
 }

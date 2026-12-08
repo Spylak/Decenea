@@ -86,17 +86,16 @@ public static class TestMapper
             .Select(i => i.Question!.QuestionToQuestionDto().WithPlacement(i))
             .ToList();
 
-        var attempt = test.TestUsers.FirstOrDefault(i => i.UserId == userId);
+        var attempt = test.TestUsers.Where(i => i.UserId == userId).MaxBy(i => i.AttemptNumber);
+        activeTestDto.AttemptNumber = attempt?.AttemptNumber ?? 0;
+        activeTestDto.AttemptsUsed = test.TestUsers.Count(i => i.UserId == userId);
         activeTestDto.StartingTime = attempt?.StartTime;
         activeTestDto.EndTime = attempt is { HasTimeLimit: true } ? attempt.EndTime : null;
         activeTestDto.SecondsRemaining = attempt is { IsOpen: true } ? attempt.SecondsRemainingAt(nowUtc) : attempt is null ? null : 0;
         activeTestDto.Status = attempt?.Status ?? Common.Enums.AttemptStatus.NotStarted;
         activeTestDto.FinishedAt = attempt?.FinishedAt;
 
-        activeTestDto.TestAnswers = test
-            .TestUsers
-            .Where(i => i.UserId == userId)
-            .SelectMany(i => i.TestAnswers)
+        activeTestDto.TestAnswers = (attempt?.TestAnswers ?? [])
             .Select(i => new TestAnswerDto
             {
                 QuestionId = i.QuestionId,

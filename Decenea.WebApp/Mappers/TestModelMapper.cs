@@ -53,6 +53,9 @@ public static class TestModelMapper
             EndTime = dto.EndTime,
             SecondsRemaining = dto.SecondsRemaining,
             AttemptStatus = dto.Status,
+            AttemptNumber = dto.AttemptNumber,
+            MaxAttempts = dto.MaxAttempts,
+            CanStartNewAttempt = dto.CanStartNewAttempt,
             GenericQuestionModels = dto
                 .Questions
                 .Select(q => q.ToGenericQuestionModel())

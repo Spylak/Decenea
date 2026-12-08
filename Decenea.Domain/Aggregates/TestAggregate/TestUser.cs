@@ -17,6 +17,9 @@ public class TestUser : AuditableEntity, IHasDomainEvents
     public Test? Test { get; set; }
     public List<TestAnswer> TestAnswers { get; set; } = new();
 
+    /// <summary>1 for the first attempt at a test, then 2, 3, ... up to the assignment's limit.</summary>
+    public int AttemptNumber { get; set; } = 1;
+
     public DateTime? StartTime { get; set; }
     public DateTime EndTime { get; set; } = DateTime.MaxValue;
     public AttemptStatus Status { get; set; } = AttemptStatus.InProgress;
@@ -75,7 +78,12 @@ public class TestUser : AuditableEntity, IHasDomainEvents
     public bool HasTimeLimit => EndTime != DateTime.MaxValue;
 
     /// <summary>Starts an attempt now; it ends after <paramref name="minutesToComplete"/> (no limit when zero or less).</summary>
-    public static TestUser Start(string userId, string testId, DateTime startTimeUtc, int minutesToComplete)
+    /// <summary>
+    /// Starts attempt <paramref name="attemptNumber"/>. It ends after <paramref name="minutesToComplete"/> (no limit when
+    /// zero or less) or when the assignment closes, whichever comes first.
+    /// </summary>
+    public static TestUser Start(string userId, string testId, DateTime startTimeUtc, int minutesToComplete,
+        int attemptNumber = 1, DateTime? closesAtUtc = null)
     {
         // PostgreSQL keeps microseconds; truncate so the deadline in the first response equals the stored one.
         startTimeUtc = new DateTime(startTimeUtc.Ticks - startTimeUtc.Ticks % TimeSpan.TicksPerMicrosecond, startTimeUtc.Kind);
@@ -85,9 +93,13 @@ public class TestUser : AuditableEntity, IHasDomainEvents
             UserId = userId,
             TestId = testId,
             StartTime = startTimeUtc,
-            EndTime = minutesToComplete > 0 ? startTimeUtc.AddMinutes(minutesToComplete) : DateTime.MaxValue
+            AttemptNumber = attemptNumber,
+            EndTime = Earliest(minutesToComplete > 0 ? startTimeUtc.AddMinutes(minutesToComplete) : DateTime.MaxValue, closesAtUtc)
         };
     }
+
+    private static DateTime Earliest(DateTime deadline, DateTime? closesAtUtc) =>
+        closesAtUtc is { } closes && closes < deadline ? closes : deadline;
 
     public bool AcceptsAnswersAt(DateTime nowUtc) =>
         IsOpen && !IsOverdueAt(nowUtc);

@@ -1,0 +1,58 @@
+@attribute [Route($"/{Routes.AssignedTests}")]
+@attribute [Authorize]
+@using Decenea.Common.DataTransferObjects.Test
+
+<PageTitle>Assigned tests</PageTitle>
+
+<MudGrid Style="margin: auto; max-width: 90%">
+    @if (_tests is null)
+    {
+        <MudItem xs="12"><MudProgressLinear Indeterminate="true"/></MudItem>
+    }
+    else if (_tests.Count == 0)
+    {
+        <MudItem xs="12"><MudText>No tests have been assigned to you yet.</MudText></MudItem>
+    }
+    else
+    {
+        @foreach (var (availability, heading) in Sections)
+        {
+            var tests = _tests.Where(t => t.Availability == availability).ToList();
+            if (tests.Count == 0)
+                continue;
+
+            <MudItem xs="12"><MudText Typo="Typo.h5">@heading</MudText></MudItem>
+            @foreach (var test in tests)
+            {
+                <MudItem xs="12" md="6" lg="4">
+                    <MudCard>
+                        <MudCardContent>
+                            <MudText Typo="Typo.h6">@test.Title</MudText>
+                            <MudText Typo="Typo.body2">@test.Description</MudText>
+                            <MudText Typo="Typo.caption">@Window(test)</MudText><br/>
+                            <MudText Typo="Typo.caption">
+                                @(test.MinutesToComplete > 0 ? $"{test.MinutesToComplete} minutes · " : "")Attempts used: @test.AttemptsUsed of @test.MaxAttempts
+                            </MudText>
+                        </MudCardContent>
+                        <MudCardActions>
+                            @if (test.CanContinue)
+                            {
+                                <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="@(() => Open(test.TestId))">Continue</MudButton>
+                            }
+                            else if (test.CanStart)
+                            {
+                                <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="@(() => Start(test))">
+                                    @(test.AttemptsUsed == 0 ? "Start" : $"Start attempt {test.AttemptsUsed + 1}")
+                                </MudButton>
+                            }
+                            else if (test.AttemptsUsed > 0)
+                            {
+                                <MudButton Variant="Variant.Outlined" OnClick="@(() => Open(test.TestId))">View</MudButton>
+                            }
+                        </MudCardActions>
+                    </MudCard>
+                </MudItem>
+            }
+        }
+    }
+</MudGrid>

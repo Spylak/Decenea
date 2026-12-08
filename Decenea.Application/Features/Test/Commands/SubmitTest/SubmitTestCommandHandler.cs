@@ -15,7 +15,9 @@ public class SubmitTestCommandHandler(IDeceneaDbContext dbContext) : ICommandHan
     {
         var attempt = await dbContext.Set<TestUser>()
             .WithGradingData()
-            .FirstOrDefaultAsync(u => u.TestId == command.TestId && u.UserId == command.UserId, ct);
+            .Where(u => u.TestId == command.TestId && u.UserId == command.UserId)
+            .OrderByDescending(u => u.AttemptNumber)
+            .FirstOrDefaultAsync(ct);
 
         if (attempt is null)
             return Error.NotFound("Test.AttemptNotFound", "You have not started this test.");

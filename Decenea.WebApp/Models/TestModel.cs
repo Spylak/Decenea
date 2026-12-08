@@ -20,6 +20,9 @@ public class TestModel
     public int? SecondsRemaining { get; set; }
     /// <summary>The current user's attempt; Submitted or Expired means the answers are locked.</summary>
     public AttemptStatus AttemptStatus { get; set; }
+    public int AttemptNumber { get; set; }
+    public int? MaxAttempts { get; set; }
+    public bool CanStartNewAttempt { get; set; }
     public DateTime? FinishTime => EndTime ?? StartingTime?.AddMinutes(MinutesToComplete);
     public bool IsActive { get; set; }
     public bool IsDraft { get; set; }

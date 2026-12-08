@@ -18,9 +18,21 @@ public static class GroupMapper
             TestDtos = group.TestGroups
                 .Select(i => i.Test?.TestToTestDto())
                 .Where(i => i != null)
+                .ToList(),
+            TestAssignments = group.TestGroups
+                .Select(i => i.ToAssignmentDto())
                 .ToList()
         };
     }
+
+    public static TestAssignmentDto ToAssignmentDto(this Domain.Aggregates.TestAggregate.TestGroup assignment) => new()
+    {
+        TestId = assignment.TestId,
+        Title = assignment.Test?.Title ?? string.Empty,
+        OpensAt = assignment.OpensAt,
+        ClosesAt = assignment.ClosesAt,
+        MaxAttempts = assignment.MaxAttempts
+    };
 
     public static GroupMemberDto GroupMemberToGroupMemberDto(this GroupMember groupMember)
     {
