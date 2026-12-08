@@ -10,6 +10,7 @@ namespace Decenea.IntegrationTests.Infrastructure;
 public sealed class DeceneaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string SigningKey = "integration-tests-signing-key-0123456789abcdef";
+    public const string WebAppOrigin = "https://app.decenea.test";
 
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:17-alpine").Build();
 
@@ -30,6 +31,7 @@ public sealed class DeceneaApiFactory : WebApplicationFactory<Program>, IAsyncLi
         builder.UseSetting("ConnectionStrings:DeceneaDbConnectionString", _database.GetConnectionString());
         builder.UseSetting("Auth:JWTSigningKey", SigningKey);
         builder.UseSetting("Auth:Pepper", Convert.ToBase64String("integration-tests-pepper"u8.ToArray()));
+        builder.UseSetting("Cors:AllowedOrigins:0", WebAppOrigin);
     }
 }
 

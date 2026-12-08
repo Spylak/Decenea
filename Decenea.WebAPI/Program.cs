@@ -23,21 +23,22 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 builder.Services.SwaggerDocument();
+const string webAppCorsPolicy = "WebApp";
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAll",
-        b =>
-        {
-            b.AllowAnyHeader()
-                .AllowAnyMethod()
-                .SetIsOriginAllowed(host => true)
-                .AllowCredentials();
-        });
+    // The web app authenticates with a bearer header, so no credentials (cookies) are allowed cross-origin.
+    options.AddPolicy(webAppCorsPolicy, policy => policy
+        .WithOrigins(allowedOrigins)
+        .AllowAnyHeader()
+        .AllowAnyMethod());
 });
 
 var app = builder.Build();
 app.UseExceptionHandler();
-app.UseCors("AllowAll");
+if (allowedOrigins.Length == 0)
+    Log.Warning("No Cors:AllowedOrigins configured; browsers on other origins cannot call the API");
+app.UseCors(webAppCorsPolicy);
 await app.ExecuteInfrastructureOnStartup();
 app.UseAuthentication();
 app.UseAuthorization();
