@@ -1,3 +1,4 @@
+using Decenea.Application.Helpers;
 using Decenea.Application.Abstractions.Persistance;
 using Decenea.Application.Mappers;
 using Decenea.Common.DataTransferObjects.Test;
@@ -16,6 +17,10 @@ public class CreateTestCommandHandler : ICommandHandler<CreateTestCommand, Error
 
     public async Task<ErrorOr<TestDto>> ExecuteAsync(CreateTestCommand command, CancellationToken cancellationToken)
     {
+        var contentErrors = ContentValidation.Validate(command.Questions);
+        if (contentErrors.Count > 0)
+            return contentErrors;
+
         var createResult = Domain
             .Aggregates
             .TestAggregate

@@ -1,3 +1,4 @@
+using Decenea.Domain.Aggregates.QuestionAggregate;
 using Decenea.Application.Abstractions.Persistance;
 using Decenea.Common.DataTransferObjects.Answer;
 using Decenea.Common.Extensions;
@@ -24,6 +25,7 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
             .Include(i => i.TestAnswers)
             .Include(i => i.Test)
             .ThenInclude(i => i!.TestQuestions)
+            .ThenInclude(i => i.Question)
             .AsSplitQuery()
             .FirstOrDefaultAsync(i => i.UserId == command.UserId && i.TestId == command.TestId, ct);
         var isNewTestUser = false;
@@ -33,6 +35,7 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
             var testGroup = await _dbContext.Set<TestGroup>()
                 .Include(i => i.Test)
                 .ThenInclude(i => i!.TestQuestions)
+                .ThenInclude(i => i.Question)
                 .FirstOrDefaultAsync(i => i.TestId.Equals(command.TestId) && i.EndTime >= now
                                           && i.Group!.GroupMembers.Select(j => j.GroupUserEmail).Contains(command.UserEmail), ct);
 
@@ -50,14 +53,26 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
         if (!testUser.AcceptsAnswersAt(now))
             return Error.Forbidden(code: "Test.TimeUp", description: "The time limit for this test has passed.");
 
-        var testQuestionIds = testUser
+        var questionTypes = testUser
             .Test?
             .TestQuestions
-            .Select(i => i.QuestionId)
-            .ToHashSet();
+            .Where(i => i.Question is not null)
+            .ToDictionary(i => i.QuestionId, i => i.Question!.QuestionType);
 
-        if (testQuestionIds == null)
+        if (questionTypes == null)
             return Error.NotFound(description: "Test questions not found");
+
+        var testQuestionIds = questionTypes.Keys.ToHashSet();
+
+        // A submission must have the shape of its question's type.
+        var contentErrors = command.Answers
+            .Where(a => questionTypes.ContainsKey(a.QuestionId))
+            .Select(a => (Answer: a, Parsed: QuestionContent.Parse(questionTypes[a.QuestionId], a.SerializedQuestionContent)))
+            .Where(x => x.Parsed.IsError)
+            .Select(x => Error.Validation($"Answers[{x.Answer.QuestionId}].Content", x.Parsed.FirstError.Description))
+            .ToList();
+        if (contentErrors.Count > 0)
+            return contentErrors;
 
         // One answer per question: the last one in the request wins.
         var requestedAnswers = command

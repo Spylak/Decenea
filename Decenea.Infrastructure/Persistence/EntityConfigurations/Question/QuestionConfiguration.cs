@@ -15,7 +15,7 @@ public class QuestionConfiguration : AuditableAggregateConfiguration<Domain.Aggr
         builder.Property(q => q.Description).IsRequired();
         builder.Property(q => q.Title).HasMaxLength(200).IsRequired();
         builder.Property(q => q.QuestionType).IsRequired();
-        builder.Property(q => q.SerializedUnAnsweredContent);
+        builder.Property(q => q.SerializedUnAnsweredContent).HasColumnType("jsonb");
 
         builder.HasMany(q => q.TestQuestions)
                 .WithOne(tq => tq.Question)

@@ -131,7 +131,7 @@ namespace Decenea.Infrastructure.Migrations
 
                     b.Property<string>("SerializedUnAnsweredContent")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("jsonb");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -181,7 +181,7 @@ namespace Decenea.Infrastructure.Migrations
 
                     b.Property<string>("SerializedAnsweredContent")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("jsonb");
 
                     b.Property<string>("Version")
                         .IsConcurrencyToken()
@@ -276,7 +276,7 @@ namespace Decenea.Infrastructure.Migrations
 
                     b.Property<string>("SerializedQuestionContent")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("jsonb");
 
                     b.Property<string>("TestUserId")
                         .IsRequired()
