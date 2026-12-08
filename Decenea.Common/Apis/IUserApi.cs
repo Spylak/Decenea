@@ -11,7 +11,7 @@ public interface IUserApi
 {
     [Post(RouteConstants.UsersRegister)]
     [Headers("AllowAnonymous: true")]
-    Task<ApiResponseResult<UserDto>> Register([Body] RegisterUserRequest request);
+    Task<ApiResponseResult<RegistrationResponse>> Register([Body] RegisterUserRequest request);
 
     [Get(RouteConstants.UsersMe)]
     Task<ApiResponseResult<UserDto>> GetMe();

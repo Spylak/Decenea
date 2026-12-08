@@ -9,7 +9,7 @@ using Decenea.WebAPI.RateLimiting;
 
 namespace Decenea.WebAPI.Endpoints.User;
 
-public class RegisterUserEndpoint : Endpoint<RegisterUserRequest, ApiResponseResult<UserDto>>
+public class RegisterUserEndpoint : Endpoint<RegisterUserRequest, ApiResponseResult<RegistrationResponse>>
 {
     public override void Configure()
     {
@@ -18,7 +18,7 @@ public class RegisterUserEndpoint : Endpoint<RegisterUserRequest, ApiResponseRes
         Options(x => x.RequireRateLimiting(AuthRateLimiting.PolicyName));
     }
 
-    public override async Task<ApiResponseResult<UserDto>> ExecuteAsync(RegisterUserRequest req, CancellationToken ct)
+    public override async Task<ApiResponseResult<RegistrationResponse>> ExecuteAsync(RegisterUserRequest req, CancellationToken ct)
     {
         var result = await new RegisterUserCommand(req.Email,
             req.UserName,
@@ -28,6 +28,6 @@ public class RegisterUserEndpoint : Endpoint<RegisterUserRequest, ApiResponseRes
             req.PhoneNumber,
             req.Password).ExecuteAsync(ct);
 
-        return new ApiResponseResult<UserDto>(result.Value, result.IsError, result.ErrorsOrEmptyList.ToErrorDictionary());
+        return new ApiResponseResult<RegistrationResponse>(result.Value, result.IsError, result.ErrorsOrEmptyList.ToErrorDictionary());
     }
 }

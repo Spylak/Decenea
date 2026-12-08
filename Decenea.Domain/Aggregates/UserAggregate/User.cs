@@ -108,6 +108,8 @@ public class User : AuditableAggregateRoot
 
     public void RequestPasswordReset() => Raise(new PasswordResetRequested(Id));
 
+    public void NotifyRegistrationAttempt() => Raise(new RegistrationAttemptedForExistingAccount(Id));
+
     /// <summary>Sets a new password hash and clears any lockout.</summary>
     public void SetPassword(string passwordHash)
     {

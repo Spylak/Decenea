@@ -16,7 +16,8 @@ namespace Decenea.Application.Features.Account;
 public sealed class AccountEmails(IDeceneaDbContext dbContext, IEmailSender emailSender, IOptions<AccountOptions> options) :
     IDomainEventHandler<UserRegistered>,
     IDomainEventHandler<EmailVerificationRequested>,
-    IDomainEventHandler<PasswordResetRequested>
+    IDomainEventHandler<PasswordResetRequested>,
+    IDomainEventHandler<RegistrationAttemptedForExistingAccount>
 {
     public const string ModifiedBy = "accounts";
 
@@ -39,6 +40,18 @@ public sealed class AccountEmails(IDeceneaDbContext dbContext, IEmailSender emai
         await emailSender.SendAsync(Compose(user.Email, "Reset your Decenea password",
             $"Someone asked to reset the password for {user.Email}. Use this link within {options.Value.PasswordResetTokenMinutes} minutes:",
             link, "If it wasn't you, ignore this email; your password stays the same."), cancellationToken);
+    }
+
+    public async Task HandleAsync(RegistrationAttemptedForExistingAccount domainEvent, CancellationToken cancellationToken)
+    {
+        var user = await dbContext.Set<Domain.Aggregates.UserAggregate.User>().FirstOrDefaultAsync(u => u.Id == domainEvent.UserId, cancellationToken);
+        if (user is null)
+            return;
+
+        var link = $"{options.Value.WebAppBaseUrl.TrimEnd('/')}/forgot-password";
+        await emailSender.SendAsync(Compose(user.Email, "Someone tried to create a Decenea account with your email",
+            $"Someone tried to register a new account with {user.Email}, which already has one. If that was you, sign in or reset your password here:",
+            link, "If it wasn't you, you can ignore this email; nothing has changed."), cancellationToken);
     }
 
     private async Task SendVerificationAsync(string userId, CancellationToken cancellationToken)
