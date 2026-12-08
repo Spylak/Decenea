@@ -63,6 +63,7 @@ public static class QuestionHelper
                 return JsonSerializer.Serialize(dropdown);
             case QuestionType.Ordering:
                 var ordering = JsonSerializer.Deserialize<Ordering>(serializedQuestionContent)!;
+                ordering.Choices = ShuffleAwayFromAnswer(ordering.Choices, c => c.Order, c => c.Text, (c, order) => c.Order = order);
                 foreach (var choice in ordering.Choices)
                 {
                     choice.Active = false;
@@ -77,6 +78,7 @@ public static class QuestionHelper
                 return JsonSerializer.Serialize(dragAndDrop);
             case QuestionType.OrderingDragAndDrop:
                 var orderingDragAndDrop = JsonSerializer.Deserialize<OrderingDragAndDrop>(serializedQuestionContent)!;
+                orderingDragAndDrop.Choices = ShuffleAwayFromAnswer(orderingDragAndDrop.Choices, c => c.Order, c => c.Name, (c, order) => c.Order = order);
                 foreach (var choice in orderingDragAndDrop.Choices)
                 {
                     choice.Selector = "0";
@@ -85,5 +87,28 @@ public static class QuestionHelper
             default:
                 return serializedQuestionContent;
         }
+    }
+
+    /// <summary>
+    /// For ordering questions the answer is the sequence itself, so takers get the choices shuffled and
+    /// renumbered. The result never matches the correct sequence when at least two choices differ.
+    /// </summary>
+    private static List<T> ShuffleAwayFromAnswer<T>(List<T> items, Func<T, int> order, Func<T, string> key, Action<T, int> setOrder)
+    {
+        var correct = items.OrderBy(order).Select(key).ToList();
+        var shuffled = items.ToArray();
+        if (correct.Distinct().Count() >= 2)
+        {
+            do
+            {
+                Random.Shared.Shuffle(shuffled);
+            } while (shuffled.Select(key).SequenceEqual(correct));
+        }
+
+        var firstOrder = items.Count == 0 ? 0 : items.Min(order);
+        for (var i = 0; i < shuffled.Length; i++)
+            setOrder(shuffled[i], firstOrder + i);
+
+        return shuffled.ToList();
     }
 }
