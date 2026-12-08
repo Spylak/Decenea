@@ -10,7 +10,7 @@ public class TokenHandler : DelegatingHandler
     private readonly IAuthStateProvider _authStateProvider;
     private readonly IAuthApi _authApi;
 
-    public TokenHandler(IAuthApi authApi, AuthStateProvider authStateProvider)
+    public TokenHandler(IAuthApi authApi, IAuthStateProvider authStateProvider)
     {
         _authApi = authApi;
         _authStateProvider = authStateProvider;
@@ -43,12 +43,17 @@ public class TokenHandler : DelegatingHandler
 
             var refreshTokenResponse = await _authApi.RefreshToken(new RegenerateAuthTokensRequest(_authStateProvider.AuthTokensResponse.RefreshToken, _authStateProvider.AuthTokensResponse.AccessToken));
 
-            if (refreshTokenResponse is { IsError: true, Data: not null })
+            if (refreshTokenResponse is { IsError: false, Data: not null })
             {
                 await _authStateProvider.NotifyUserLogin(refreshTokenResponse.Data);
                 request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", refreshTokenResponse.Data.AccessToken);
 
                 response = await base.SendAsync(request, cancellationToken);
+            }
+            else
+            {
+                // The refresh token is expired, revoked or already used: the session is over.
+                await _authStateProvider.NotifyUserLogout();
             }
         }
 

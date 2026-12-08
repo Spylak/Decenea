@@ -55,6 +55,9 @@ public class RegenerateAuthTokensCommandHandler : ICommandHandler<RegenerateAuth
         if (user.RefreshTokenExpiryTime < DateTime.UtcNow)
             return Error.Failure(description: "Expired refresh token.");
 
+        // Refresh is anonymous (the access token may have expired), so no middleware sets the modifier.
+        _dbContext.ModifiedBy = user.Id;
+
         var (jwtToken, accessTokenExpiryTime) = AccessTokenFactory.Create(user, _authOptions.JWTSigningKey);
 
         var refreshToken = AuthTokenHelper.GenerateRefreshToken();
