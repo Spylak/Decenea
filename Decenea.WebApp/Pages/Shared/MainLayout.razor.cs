@@ -10,10 +10,6 @@ public partial class MainLayout
     [Inject] private IndexedDb IndexedDb { get; set; }
     [Inject] private AuthStateProvider AuthStateProvider { get; set; }
     MudTheme currentTheme = new MudTheme();
-    List<string> list = new List<string>()
-    {
-        "/login", "/register", "/profile", "/recipeform"
-    };
     bool _drawerRightOpen = false;
 
     bool _drawerLeftOpen = true;
