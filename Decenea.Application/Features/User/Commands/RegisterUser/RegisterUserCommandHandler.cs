@@ -4,7 +4,8 @@ using Decenea.Application.Mappers;
 using Decenea.Common.DataTransferObjects.User;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+using Decenea.Application.Options;
+using Microsoft.Extensions.Options;
 using Serilog;
 
 namespace Decenea.Application.Features.User.Commands.RegisterUser;
@@ -12,11 +13,11 @@ namespace Decenea.Application.Features.User.Commands.RegisterUser;
 public class RegisterUserCommandHandler : ICommandHandler<RegisterUserCommand, ErrorOr<UserDto>>
 {
     private readonly IDeceneaDbContext _dbContext;
-    private readonly IConfiguration _configuration;
-    public RegisterUserCommandHandler(IDeceneaDbContext dbContext, IConfiguration configuration)
+    private readonly AuthOptions _authOptions;
+    public RegisterUserCommandHandler(IDeceneaDbContext dbContext, IOptions<AuthOptions> authOptions)
     {
         _dbContext = dbContext;
-        _configuration = configuration;
+        _authOptions = authOptions.Value;
     }
     public async Task<ErrorOr<UserDto>> ExecuteAsync(RegisterUserCommand command, CancellationToken cancellationToken)
     {
@@ -31,7 +32,7 @@ public class RegisterUserCommandHandler : ICommandHandler<RegisterUserCommand, E
                 return Error.NotFound(description: "Email already in use.");
             }
             
-            var passwordHelper = new PasswordHelper(Convert.FromBase64String(_configuration["Auth:Pepper"]));
+            var passwordHelper = new PasswordHelper(_authOptions.PepperBytes);
             var validatePassword = passwordHelper.ValidatePassword(command.Password);
         
             if (validatePassword.IsError)

@@ -5,7 +5,7 @@ using Decenea.Infrastructure.Middleware;
 using FastEndpoints.Swagger;
 using Serilog;
 
-var builder = WebApplication.CreateBuilder();
+var builder = WebApplication.CreateBuilder(args);
 
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
@@ -14,9 +14,6 @@ Log.Logger = new LoggerConfiguration()
     //     rollingInterval: RollingInterval.Day,
     //     rollOnFileSizeLimit: true)
     .CreateLogger();
-
-builder.Configuration
-    .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json");
 
 builder.Services
     .AddFastEndpoints()

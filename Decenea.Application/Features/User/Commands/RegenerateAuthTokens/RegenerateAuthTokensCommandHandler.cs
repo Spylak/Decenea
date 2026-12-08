@@ -6,7 +6,8 @@ using Decenea.Domain.Helpers;
 using FastEndpoints;
 using FastEndpoints.Security;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+using Decenea.Application.Options;
+using Microsoft.Extensions.Options;
 using Serilog;
 
 namespace Decenea.Application.Features.User.Commands.RegenerateAuthTokens;
@@ -14,12 +15,12 @@ namespace Decenea.Application.Features.User.Commands.RegenerateAuthTokens;
 public class RegenerateAuthTokensCommandHandler : ICommandHandler<RegenerateAuthTokensCommand, ErrorOr<AuthTokensResponse>>
 {
     private readonly IDeceneaDbContext _dbContext;
-    private readonly IConfiguration _configuration;
+    private readonly AuthOptions _authOptions;
 
-    public RegenerateAuthTokensCommandHandler(IDeceneaDbContext dbContext, IConfiguration configuration)
+    public RegenerateAuthTokensCommandHandler(IDeceneaDbContext dbContext, IOptions<AuthOptions> authOptions)
     {
         _dbContext = dbContext;
-        _configuration = configuration;
+        _authOptions = authOptions.Value;
     }
 
     public async Task<ErrorOr<AuthTokensResponse>> ExecuteAsync(RegenerateAuthTokensCommand command,
@@ -58,7 +59,7 @@ public class RegenerateAuthTokensCommandHandler : ICommandHandler<RegenerateAuth
             
             var accessTokenExpiryTime = DateTime.UtcNow.AddDays(1);
             var jwtToken = JWTBearer.CreateToken(
-                signingKey: _configuration["Auth:JWTSigningKey"],
+                signingKey: _authOptions.JWTSigningKey,
                 expireAt: accessTokenExpiryTime,
                 privileges: u =>
                 {

@@ -6,7 +6,8 @@ using Decenea.Domain.Helpers;
 using FastEndpoints;
 using FastEndpoints.Security;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+using Decenea.Application.Options;
+using Microsoft.Extensions.Options;
 using Serilog;
 
 namespace Decenea.Application.Features.User.Commands.LoginUser;
@@ -14,11 +15,11 @@ namespace Decenea.Application.Features.User.Commands.LoginUser;
 public class LoginUserCommandHandler : ICommandHandler<LoginUserCommand, ErrorOr<LoginUserResponse>>
 {
     private readonly IDeceneaDbContext _dbContext;
-    private readonly IConfiguration _configuration;
-    public LoginUserCommandHandler(IDeceneaDbContext dbContext, IConfiguration configuration)
+    private readonly AuthOptions _authOptions;
+    public LoginUserCommandHandler(IDeceneaDbContext dbContext, IOptions<AuthOptions> authOptions)
     {
         _dbContext = dbContext;
-        _configuration = configuration;
+        _authOptions = authOptions.Value;
     }
     public async Task<ErrorOr<LoginUserResponse>> ExecuteAsync(LoginUserCommand command, CancellationToken cancellationToken)
     {
@@ -46,7 +47,7 @@ public class LoginUserCommandHandler : ICommandHandler<LoginUserCommand, ErrorOr
 
             var accessTokenExpiryTime = DateTime.UtcNow.AddDays(1);
             var jwtToken = JWTBearer.CreateToken(
-                signingKey: _configuration["Auth:JWTSigningKey"],
+                signingKey: _authOptions.JWTSigningKey,
                 expireAt: accessTokenExpiryTime,
                 privileges: u =>
                 {
@@ -90,7 +91,7 @@ public class LoginUserCommandHandler : ICommandHandler<LoginUserCommand, ErrorOr
     private ErrorOr<bool> CheckPassword(string password,
         string passwordHash)
     {
-        var passwordHelper = new PasswordHelper(Convert.FromBase64String(_configuration["Auth:Pepper"]));
+        var passwordHelper = new PasswordHelper(_authOptions.PepperBytes);
         
         if (!passwordHelper.VerifyPassword(password, passwordHash))
         {
