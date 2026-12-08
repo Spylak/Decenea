@@ -52,6 +52,7 @@ public static class TestModelMapper
             StartingTime = dto.StartingTime,
             EndTime = dto.EndTime,
             SecondsRemaining = dto.SecondsRemaining,
+            AttemptStatus = dto.Status,
             GenericQuestionModels = dto
                 .Questions
                 .Select(q => q.ToGenericQuestionModel())

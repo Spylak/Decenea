@@ -36,7 +36,16 @@ public class GetActiveTestQueryHandler : ICommandHandler<GetActiveTestQuery, Err
             .AsSplitQuery()
             .FirstAsync(t => t.Id == query.Id, cancellationToken);
 
-        if (test.TestUsers.All(u => u.UserId != query.UserId))
+        var attempt = test.TestUsers.FirstOrDefault(u => u.UserId == query.UserId);
+        if (attempt is not null && attempt.ExpireIfOverdue(now))
+        {
+            _dbContext.ModifiedBy = query.UserId;
+            var expired = await _dbContext.SaveChangesAsync(cancellationToken);
+            if (expired.IsError)
+                return expired.Errors;
+        }
+
+        if (attempt is null)
         {
             _dbContext.ModifiedBy = query.UserId;
             Domain.Aggregates.TestAggregate.Test.AddTestUserToTest(test, query.UserId, now);

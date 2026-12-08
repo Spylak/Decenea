@@ -88,7 +88,9 @@ public static class TestMapper
         var attempt = test.TestUsers.FirstOrDefault(i => i.UserId == userId);
         activeTestDto.StartingTime = attempt?.StartTime;
         activeTestDto.EndTime = attempt is { HasTimeLimit: true } ? attempt.EndTime : null;
-        activeTestDto.SecondsRemaining = attempt?.SecondsRemainingAt(nowUtc);
+        activeTestDto.SecondsRemaining = attempt is { IsOpen: true } ? attempt.SecondsRemainingAt(nowUtc) : attempt is null ? null : 0;
+        activeTestDto.Status = attempt?.Status ?? Common.Enums.AttemptStatus.NotStarted;
+        activeTestDto.FinishedAt = attempt?.FinishedAt;
 
         activeTestDto.TestAnswers = test
             .TestUsers
@@ -105,4 +107,14 @@ public static class TestMapper
 
         return activeTestDto;
     }
+
+    public static TestAttemptDto ToAttemptDto(this TestUser attempt) => new()
+    {
+        Id = attempt.Id,
+        TestId = attempt.TestId,
+        Status = attempt.Status,
+        StartTime = attempt.StartTime,
+        EndTime = attempt.HasTimeLimit ? attempt.EndTime : null,
+        FinishedAt = attempt.FinishedAt
+    };
 }

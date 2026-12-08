@@ -50,8 +50,14 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
         if (testUser == null)
             return Error.NotFound(description: "Test user not found");
 
-        if (!testUser.AcceptsAnswersAt(now))
-            return Error.Forbidden(code: "Test.TimeUp", description: "The time limit for this test has passed.");
+        if (testUser.ExpireIfOverdue(now))
+        {
+            await _dbContext.SaveChangesAsync(ct);
+            return TestUser.TimeUp;
+        }
+
+        if (!testUser.IsOpen)
+            return TestUser.AttemptClosed;
 
         var questionTypes = testUser
             .Test?

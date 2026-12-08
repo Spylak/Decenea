@@ -39,6 +39,7 @@ public class DeceneaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Auth:Pepper", Convert.ToBase64String("integration-tests-pepper"u8.ToArray()));
         builder.UseSetting("Cors:AllowedOrigins:0", WebAppOrigin);
         builder.UseSetting("Outbox:IntervalInSeconds", "1");
+        builder.UseSetting("Attempts:ExpiryIntervalSeconds", "1");
         builder.ConfigureTestServices(services =>
             services.AddScoped<IDomainEventHandler<UserRegistered>, CapturingUserRegisteredHandler>());
         // Every test client shares one address; keep auth throttling out of the way except where tested.

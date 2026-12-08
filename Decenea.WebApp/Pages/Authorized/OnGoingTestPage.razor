@@ -59,7 +59,14 @@
     }
     else
     {
-        <p>You have submitted the test successfully.</p>
+        @if (TestContainer.OngoingTest?.AttemptStatus == AttemptStatus.Expired)
+        {
+            <p>The time for this test ran out. The answers you saved before the deadline count.</p>
+        }
+        else
+        {
+            <p>You have submitted the test successfully.</p>
+        }
     }
     
 </MudGrid>

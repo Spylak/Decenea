@@ -27,6 +27,8 @@ public interface ITestApi
     Task<ApiResponseResult<object>> AddQuestions([Body] AddTestQuestionsRequest request);
     [Put(RouteConstants.TestsRemoveQuestions)]
     Task<ApiResponseResult<object>> RemoveQuestions([Body] RemoveTestQuestionsRequest request);
+    [Post(RouteConstants.TestsSubmit)]
+    Task<ApiResponseResult<TestAttemptDto>> Submit([Body] SubmitTestRequest request);
     [Post(RouteConstants.AnswersUpsert)]
     Task<ApiResponseResult<List<TestAnswerDto>>> UpsertTestAnswers([Body] UpsertAnswersRequest request);
 }

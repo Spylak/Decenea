@@ -1,3 +1,4 @@
+using Decenea.Common.Enums;
 using Decenea.Common.DataTransferObjects.Group;
 using Decenea.Common.DataTransferObjects.Question.QuestionTypes;
 using Decenea.Common.DataTransferObjects.Test;
@@ -17,6 +18,8 @@ public class TestModel
     public DateTime? EndTime { get; set; }
     /// <summary>Seconds left when the test was loaded, as computed by the server.</summary>
     public int? SecondsRemaining { get; set; }
+    /// <summary>The current user's attempt; Submitted or Expired means the answers are locked.</summary>
+    public AttemptStatus AttemptStatus { get; set; }
     public DateTime? FinishTime => EndTime ?? StartingTime?.AddMinutes(MinutesToComplete);
     public bool IsActive { get; set; }
     public bool IsDraft { get; set; }

@@ -1,3 +1,4 @@
+using Decenea.Common.Enums;
 using Decenea.Common.DataTransferObjects.Answer;
 
 namespace Decenea.Common.DataTransferObjects.Test;
@@ -11,4 +12,9 @@ public class ActiveTestDto : BaseTestDto
 
     /// <summary>Seconds left at response time, computed on the server so client clock skew does not matter.</summary>
     public int? SecondsRemaining { get; set; }
+
+    /// <summary>The requesting user's attempt; once it is Submitted or Expired, answers are locked.</summary>
+    public AttemptStatus Status { get; set; }
+
+    public DateTime? FinishedAt { get; set; }
 }

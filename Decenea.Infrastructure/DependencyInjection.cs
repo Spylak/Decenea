@@ -3,6 +3,7 @@ using Dapper;
 using Decenea.Application.Abstractions.DataAccess;
 using Decenea.Application.Abstractions.Persistance;
 using Decenea.Application.Options;
+using Decenea.Infrastructure.Attempts;
 using Decenea.Infrastructure.Outbox;
 using Decenea.Infrastructure.Persistence;
 using Decenea.Infrastructure.Persistence.DataAccess;
@@ -93,6 +94,7 @@ public static class DependencyInjection
     private static void AddBackgroundJobs(IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<OutboxOptions>(configuration.GetSection("Outbox"));
+        services.Configure<AttemptExpiryOptions>(configuration.GetSection(AttemptExpiryOptions.SectionName));
 
         services.AddQuartz(quartz =>
         {
@@ -105,6 +107,18 @@ public static class DependencyInjection
                     .ForJob(jobKey)
                     .WithSimpleSchedule(schedule => schedule
                         .WithInterval(TimeSpan.FromSeconds(outboxOptions.IntervalInSeconds))
+                        .RepeatForever());
+            });
+
+            var expiryKey = new JobKey(nameof(ExpireAttemptsJob));
+            quartz.AddJob<ExpireAttemptsJob>(job => job.WithIdentity(expiryKey));
+            quartz.AddTrigger<ExpireAttemptsJob>((sp, trigger) =>
+            {
+                var expiryOptions = sp.GetRequiredService<IOptions<AttemptExpiryOptions>>().Value;
+                trigger
+                    .ForJob(expiryKey)
+                    .WithSimpleSchedule(schedule => schedule
+                        .WithInterval(TimeSpan.FromSeconds(expiryOptions.ExpiryIntervalSeconds))
                         .RepeatForever());
             });
         });
