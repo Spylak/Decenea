@@ -28,6 +28,11 @@ public class UpdateTestCommandHandler : ICommandHandler<UpdateTestCommand, Error
             .Set<Domain.Aggregates.TestAggregate.Test>()
             .Include(i => i.TestQuestions)
             .ThenInclude(i => i.Question)
+            .ThenInclude(q => q!.Answer)
+            .Include(i => i.TestQuestions)
+            .ThenInclude(i => i.Question)
+            .ThenInclude(q => q!.Versions.OrderByDescending(v => v.Number).Take(1))
+            .AsSplitQuery()
             .FirstOrDefaultAsync(i => i.Id == command.Id &&
                                       i.UserId == command.UserId, cancellationToken);
 

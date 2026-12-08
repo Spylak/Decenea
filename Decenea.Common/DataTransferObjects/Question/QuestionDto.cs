@@ -14,4 +14,8 @@ public class QuestionDto : VersionedDto
     public double? Weight { get; set; }
     public required QuestionType QuestionType { get; init; }
     public string SerializedQuestionContent { get; set; } = string.Empty;
+    public List<string> Tags { get; set; } = [];
+
+    /// <summary>The question version this content belongs to.</summary>
+    public int? VersionNumber { get; set; }
 }

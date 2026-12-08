@@ -91,6 +91,20 @@ public class Test : AuditableAggregateRoot
         testQuestion.Order = order;
     }
 
+    /// <summary>
+    /// The questions a new attempt gets: each question's current version, in the test's order, with its weight.
+    /// Requires the test questions loaded with their questions and current versions.
+    /// </summary>
+    public IEnumerable<(QuestionVersion Version, double Weight, string Content)> PaperFor() =>
+        _testQuestions
+            .Where(tq => tq.Question is not null)
+            .OrderBy(tq => tq.Order ?? int.MaxValue)
+            .Select(tq =>
+            {
+                var version = tq.Question!.CurrentVersion ?? tq.Question.Snapshot();
+                return (version, tq.Weight ?? TestQuestion.DefaultWeight, version.SerializedUnAnsweredContent);
+            });
+
     public void AddQuestion(string questionId)
     {
         _testQuestions.Add(new TestQuestion()
@@ -156,6 +170,7 @@ public class Test : AuditableAggregateRoot
         int attemptNumber = 1, DateTime? closesAtUtc = null)
     {
         var testUser = TestUser.Start(userId, test.Id, startTimeUtc, test.MinutesToComplete, attemptNumber, closesAtUtc);
+        testUser.SetPaper(test.PaperFor());
         test._testUsers.Add(testUser);
         return testUser;
     }

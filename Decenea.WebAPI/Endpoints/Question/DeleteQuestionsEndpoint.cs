@@ -11,7 +11,7 @@ public class DeleteQuestionsEndpoint : Endpoint<DeleteQuestionsRequest, ApiRespo
 {
     public override void Configure()
     {
-        Get(RouteConstants.QuestionsDelete);
+        Delete(RouteConstants.QuestionsDelete);
         Roles(UserRoleExtensions.GetAuthorizedRoles());
     }
 

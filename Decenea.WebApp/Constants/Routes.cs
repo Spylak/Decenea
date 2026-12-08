@@ -9,6 +9,7 @@ public static class Routes
     public const string OnGoingTest = "ongoingtest";
     public const string AssignedTests = "assigned";
     public const string Results = "results";
+    public const string QuestionBank = "questions";
     public const string VerifyEmail = "verify-email";
     public const string ForgotPassword = "forgot-password";
     public const string ResetPassword = "reset-password";

@@ -72,6 +72,7 @@ public static class DependencyInjection
         });
 
         services.AddScoped<IDeceneaDbContext, DeceneaDbContext>();
+        services.AddScoped<Application.Abstractions.Queries.IQuestionBank, QuestionSearch>();
 
         services.AddHealthChecks()
             .AddDbContextCheck<DeceneaDbContext>("database");

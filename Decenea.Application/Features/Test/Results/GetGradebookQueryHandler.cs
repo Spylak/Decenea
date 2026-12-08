@@ -20,6 +20,7 @@ public class GetGradebookQueryHandler(IDeceneaDbContext dbContext) : ICommandHan
             .AsNoTracking()
             .Include(t => t.TestQuestions).ThenInclude(tq => tq.Question)
             .Include(t => t.TestUsers).ThenInclude(u => u.TestAnswers)
+            .Include(t => t.TestUsers).ThenInclude(u => u.Paper).ThenInclude(p => p.QuestionVersion)
             .Include(t => t.TestUsers).ThenInclude(u => u.User)
             .Include(t => t.TestGroups).ThenInclude(tg => tg.Group!).ThenInclude(g => g.GroupMembers)
             .AsSplitQuery()
@@ -28,10 +29,18 @@ public class GetGradebookQueryHandler(IDeceneaDbContext dbContext) : ICommandHan
         if (test is null)
             return Error.NotFound("Gradebook.NotFound", "Test not found.");
 
+        // Columns: the test's current questions, then any other question an attempt was given.
         var questions = test.TestQuestions
             .Where(tq => tq.Question is not null)
             .OrderBy(tq => tq.Order ?? int.MaxValue)
+            .Select(tq => (tq.QuestionId, Title: tq.Question!.Title, Weight: tq.Weight ?? TestQuestion.DefaultWeight))
             .ToList();
+        foreach (var given in test.TestUsers.SelectMany(u => u.Paper).Where(p => p.QuestionVersion is not null)
+                     .OrderBy(p => p.Position))
+        {
+            if (questions.All(q => q.QuestionId != given.QuestionId))
+                questions.Add((given.QuestionId, given.QuestionVersion!.Title, given.Weight));
+        }
 
         var memberEmails = test.TestGroups
             .SelectMany(tg => tg.Group?.GroupMembers ?? [])
@@ -54,19 +63,19 @@ public class GetGradebookQueryHandler(IDeceneaDbContext dbContext) : ICommandHan
         {
             TestId = test.Id,
             Title = test.Title,
-            MaxScore = questions.Sum(tq => tq.Weight ?? TestQuestion.DefaultWeight),
+            MaxScore = test.TestQuestions.Sum(tq => tq.Weight ?? TestQuestion.DefaultWeight),
             Questions = questions.Select(tq => new GradebookQuestionDto
             {
                 QuestionId = tq.QuestionId,
-                Title = tq.Question!.Title,
-                Weight = tq.Weight ?? TestQuestion.DefaultWeight,
+                Title = tq.Title,
+                Weight = tq.Weight,
                 AverageScore = Average(rows.Where(r => r.Score is not null).Select(r => r.QuestionScores.GetValueOrDefault(tq.QuestionId)))
             }).ToList(),
             Rows = rows
         };
     }
 
-    private static GradebookRowDto Row(string email, List<TestUser> attempts, List<TestQuestion> questions)
+    private static GradebookRowDto Row(string email, List<TestUser> attempts, List<(string QuestionId, string Title, double Weight)> questions)
     {
         var shown = attempts.Where(a => a.IsGraded).OrderByDescending(a => a.Score).ThenBy(a => a.AttemptNumber).FirstOrDefault()
                     ?? attempts.MaxBy(a => a.AttemptNumber);

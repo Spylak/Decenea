@@ -22,6 +22,16 @@ public class QuestionConfiguration : AuditableAggregateConfiguration<Domain.Aggr
                 .HasForeignKey(tq => tq.QuestionId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+        builder.Property(q => q.Tags).HasColumnType("text[]");
+        builder.HasIndex(q => q.Tags).HasMethod("GIN");
+
+        // Full-text search over the title and description.
+        builder.Property<NpgsqlTypes.NpgsqlTsVector>(QuestionSearch.SearchVectorColumn)
+            .HasComputedColumnSql("to_tsvector('simple', coalesce(\"Title\", '') || ' ' || coalesce(\"Description\", ''))", stored: true);
+        builder.HasIndex(QuestionSearch.SearchVectorColumn).HasMethod("GIN");
+
+        builder.Ignore(q => q.CurrentVersion);
+
         builder.HasOne(tq => tq.Answer)
                 .WithOne(t => t.Question)
                 .HasForeignKey<QuestionAnswer>(t => t.QuestionId);

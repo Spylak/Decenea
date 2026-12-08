@@ -48,22 +48,23 @@ public class GetResultsQueryHandler(IDeceneaDbContext dbContext) : ICommandHandl
         result.Score = attempt.Score;
         result.MaxScore = attempt.MaxScore;
         result.Percentage = Percentage(attempt.Score, attempt.MaxScore);
-        result.Questions = test.TestQuestions
-            .Where(tq => tq.Question is not null)
-            .OrderBy(tq => tq.Order ?? int.MaxValue)
-            .Select(tq =>
+        // The questions as this attempt was given them, even if they were edited since.
+        result.Questions = attempt.Paper
+            .Where(p => p.QuestionVersion is not null)
+            .OrderBy(p => p.Position)
+            .Select(p =>
             {
-                var answer = attempt.TestAnswers.FirstOrDefault(a => a.QuestionId == tq.QuestionId);
+                var answer = attempt.TestAnswers.FirstOrDefault(a => a.QuestionId == p.QuestionId);
                 return new QuestionResultDto
                 {
-                    QuestionId = tq.QuestionId,
-                    Title = tq.Question!.Title,
-                    Description = tq.Question.Description,
-                    QuestionType = tq.Question.QuestionType,
-                    Weight = tq.Weight ?? TestQuestion.DefaultWeight,
+                    QuestionId = p.QuestionId,
+                    Title = p.QuestionVersion!.Title,
+                    Description = p.QuestionVersion.Description,
+                    QuestionType = p.QuestionVersion.QuestionType,
+                    Weight = p.Weight,
                     Score = answer?.Score ?? 0,
                     YourAnswer = answer?.SerializedQuestionContent,
-                    CorrectAnswer = showAnswers ? tq.Question.Answer?.SerializedAnsweredContent : null
+                    CorrectAnswer = showAnswers ? p.QuestionVersion.SerializedAnsweredContent : null
                 };
             })
             .ToList();

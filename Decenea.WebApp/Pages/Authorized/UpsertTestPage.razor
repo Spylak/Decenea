@@ -22,6 +22,12 @@
     <MudItem xs="4">
         <MudButton Color="Color.Warning" Variant="Variant.Filled" OnClick="@(async () => await SampleTest())">Sample Test</MudButton>
     </MudItem>
+    @if (!string.IsNullOrWhiteSpace(TestContainer.UpsertTestModel?.Version))
+    {
+        <MudItem xs="4">
+            <MudButton Color="Color.Info" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.LibraryAdd" OnClick="@(() => _bankOpen = true)">Add from bank</MudButton>
+        </MudItem>
+    }
     <MudItem xs="12">
         <TestPropertiesForm Test="@TestContainer.UpsertTestModel"></TestPropertiesForm>
     </MudItem>
@@ -145,3 +151,14 @@
         </MudTreeViewItem>
     </MudTreeView>
 </MudGrid>
+
+<MudDialog @bind-Visible="_bankOpen" Options="@(new DialogOptions { MaxWidth = MaxWidth.Large, FullWidth = true })">
+    <TitleContent>Add questions from your bank</TitleContent>
+    <DialogContent>
+        <Decenea.WebApp.Components.QuestionBank.QuestionBankBrowser Selectable="true" Selected="_bankSelection"/>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => _bankOpen = false)">Cancel</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="@(_bankSelection.Count == 0)" OnClick="AddFromBank">Add @_bankSelection.Count</MudButton>
+    </DialogActions>
+</MudDialog>

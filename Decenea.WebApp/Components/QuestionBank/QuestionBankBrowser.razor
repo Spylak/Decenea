@@ -1,0 +1,111 @@
+@using Decenea.Common.Apis
+@using Decenea.Common.DataTransferObjects.Question
+@using Decenea.Common.Requests.Question
+@inject IQuestionApi QuestionApi
+@inject ISnackbar Snackbar
+
+@* Searchable list of the author's questions; used by the bank page and the "add from bank" picker. *@
+<MudGrid>
+    <MudItem xs="12" md="7">
+        <MudTextField T="string" @bind-Value="_search" Label="Search" Placeholder="words, &quot;a phrase&quot;, -exclude"
+                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
+                      DebounceInterval="300" OnDebounceIntervalElapsed="@(_ => LoadAsync())" Immediate="true"/>
+    </MudItem>
+    <MudItem xs="12" md="5">
+        <MudTextField T="string" @bind-Value="_tags" Label="Tags (comma separated)" DebounceInterval="300"
+                      OnDebounceIntervalElapsed="@(_ => LoadAsync())" Immediate="true"/>
+    </MudItem>
+    <MudItem xs="12">
+        <MudText Typo="Typo.caption">@_page.Total question(s)</MudText>
+        <MudSimpleTable Dense="true" Hover="true" Striped="true">
+            <thead>
+            <tr>
+                @if (Selectable)
+                {
+                    <th></th>
+                }
+                <th>Title</th><th>Type</th><th>Version</th><th>Tags</th>
+                @if (!Selectable)
+                {
+                    <th></th>
+                }
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var question in _page.Items)
+            {
+                <tr>
+                    @if (Selectable)
+                    {
+                        <td><MudCheckBox T="bool" Value="@Selected.Contains(question.Id!)" ValueChanged="@(on => Toggle(question.Id!, on))"/></td>
+                    }
+                    <td>@question.Title</td>
+                    <td>@question.QuestionType</td>
+                    <td>v@(question.VersionNumber)</td>
+                    <td>
+                        @if (Selectable)
+                        {
+                            @string.Join(", ", question.Tags)
+                        }
+                        else
+                        {
+                            <MudTextField T="string" Value="@string.Join(", ", question.Tags)" Dense="true"
+                                          ValueChanged="@(value => SaveTags(question, value))"/>
+                        }
+                    </td>
+                    @if (!Selectable)
+                    {
+                        <td><MudIconButton Icon="@Icons.Material.Filled.Archive" Color="Color.Error" title="Archive" OnClick="@(() => Archive(question))"/></td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </MudSimpleTable>
+    </MudItem>
+</MudGrid>
+
+@code {
+    /// <summary>Show checkboxes instead of editing controls.</summary>
+    [Parameter] public bool Selectable { get; set; }
+    [Parameter] public HashSet<string> Selected { get; set; } = [];
+
+    private string? _search;
+    private string? _tags;
+    private QuestionBankDto _page = new();
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        var result = await QuestionApi.Search(new QuestionBankRequest { Search = _search, Tags = _tags, Take = 100 });
+        _page = result.Data ?? new QuestionBankDto();
+        StateHasChanged();
+    }
+
+    private void Toggle(string id, bool on)
+    {
+        if (on) Selected.Add(id);
+        else Selected.Remove(id);
+    }
+
+    private async Task SaveTags(QuestionDto question, string value)
+    {
+        var result = await QuestionApi.SetTags(new SetQuestionTagsRequest
+        {
+            QuestionId = question.Id!,
+            Tags = value.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
+        });
+        if (result.Data is not null)
+            question.Tags = result.Data.Tags;
+        Snackbar.Add(result.IsError ? string.Join(" ", result.Messages.Values) : "Tags saved.", result.IsError ? Severity.Error : Severity.Success);
+    }
+
+    private async Task Archive(QuestionDto question)
+    {
+        var result = await QuestionApi.Delete(new DeleteQuestionsRequest { QuestionIds = [question.Id!] });
+        if (!result.IsError)
+            await LoadAsync();
+        Snackbar.Add(result.IsError ? string.Join(" ", result.Messages.Values) : "Archived. Tests that use it keep working.",
+            result.IsError ? Severity.Error : Severity.Info);
+    }
+}

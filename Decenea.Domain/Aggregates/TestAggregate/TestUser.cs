@@ -17,6 +17,24 @@ public class TestUser : AuditableEntity, IHasDomainEvents
     public Test? Test { get; set; }
     public List<TestAnswer> TestAnswers { get; set; } = new();
 
+    /// <summary>The questions this attempt was given, in order. Fixed when the attempt starts.</summary>
+    public List<AttemptQuestion> Paper { get; set; } = [];
+
+    /// <summary>Fixes the attempt's questions: each version with its weight, in the given order.</summary>
+    public void SetPaper(IEnumerable<(QuestionAggregate.QuestionVersion Version, double Weight, string Content)> questions)
+    {
+        Paper = questions.Select((q, position) => new AttemptQuestion
+        {
+            TestUserId = Id,
+            QuestionId = q.Version.QuestionId,
+            QuestionVersionId = q.Version.Id,
+            QuestionVersion = q.Version,
+            Position = position,
+            Weight = q.Weight,
+            SerializedContent = q.Content
+        }).ToList();
+    }
+
     /// <summary>1 for the first attempt at a test, then 2, 3, ... up to the assignment's limit.</summary>
     public int AttemptNumber { get; set; } = 1;
 
@@ -35,26 +53,26 @@ public class TestUser : AuditableEntity, IHasDomainEvents
     public bool IsGraded => GradedAt is not null;
 
     /// <summary>
-    /// Scores every question of the test (each worth its weight, 1 by default); unanswered questions earn 0.
-    /// <paramref name="questions"/> must include each question and its answer key.
+    /// Scores every question on the attempt's paper against the version it was given; unanswered questions
+    /// earn 0. The paper must be loaded with its question versions.
     /// </summary>
-    public void Grade(IEnumerable<TestQuestion> questions, DateTime nowUtc)
+    public void Grade(DateTime nowUtc)
     {
         if (IsOpen)
             throw new InvalidOperationException("An attempt is graded only after it finishes.");
 
         double score = 0, maxScore = 0;
-        foreach (var testQuestion in questions)
+        foreach (var paperQuestion in Paper)
         {
-            var weight = testQuestion.Weight ?? TestQuestion.DefaultWeight;
+            var weight = paperQuestion.Weight;
             maxScore += weight;
 
-            var answer = TestAnswers.FirstOrDefault(a => a.QuestionId == testQuestion.QuestionId);
-            var question = testQuestion.Question;
-            if (answer is null || question?.Answer is null)
+            var answer = TestAnswers.FirstOrDefault(a => a.QuestionId == paperQuestion.QuestionId);
+            var version = paperQuestion.QuestionVersion;
+            if (answer is null || version is null)
                 continue;
 
-            var fraction = Grading.AnswerGrader.Grade(question.QuestionType, question.Answer.SerializedAnsweredContent,
+            var fraction = Grading.AnswerGrader.Grade(version.QuestionType, version.SerializedAnsweredContent,
                 answer.SerializedQuestionContent);
             answer.Score = Math.Round(fraction * weight, 4);
             score += answer.Score.Value;

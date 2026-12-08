@@ -17,6 +17,12 @@ public interface IQuestionApi
     Task<ApiResponseResult<object>> Delete([Body] DeleteQuestionsRequest request);
     [Get(RouteConstants.QuestionsGet)]
     Task<ApiResponseResult<QuestionDto>> Get(GetQuestionRequest request);
+    [Get(RouteConstants.QuestionsBank)]
+    Task<ApiResponseResult<QuestionBankDto>> Search(QuestionBankRequest request);
+    [Put(RouteConstants.QuestionsTags)]
+    Task<ApiResponseResult<QuestionDto>> SetTags([Body] SetQuestionTagsRequest request);
+    [Get(RouteConstants.QuestionsVersions)]
+    Task<ApiResponseResult<List<QuestionVersionDto>>> Versions(GetQuestionRequest request);
     [Get(RouteConstants.QuestionsGetMany)]
     Task<ApiResponseResult<List<QuestionDto>>> Get(GetManyQuestionsRequest request);
 }

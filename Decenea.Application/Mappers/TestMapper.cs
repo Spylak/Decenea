@@ -83,12 +83,15 @@ public static class TestMapper
             };
         }
         activeTestDto.Id = test.Id;
-        activeTestDto.Questions = test.TestQuestions
-            .Where(i => i.Question != null)
-            .Select(i => i.Question!.QuestionToQuestionDto().WithPlacement(i))
-            .ToList();
-
         var attempt = test.TestUsers.Where(i => i.UserId == userId).MaxBy(i => i.AttemptNumber);
+
+        // Takers see their attempt's paper: the versions they were given, in their order.
+        activeTestDto.Questions = attempt is { Paper.Count: > 0 }
+            ? attempt.Paper.OrderBy(p => p.Position).Select(p => p.ToQuestionDto()).ToList()
+            : test.TestQuestions
+                .Where(i => i.Question != null)
+                .Select(i => i.Question!.QuestionToQuestionDto().WithPlacement(i))
+                .ToList();
         activeTestDto.AttemptNumber = attempt?.AttemptNumber ?? 0;
         activeTestDto.AttemptsUsed = test.TestUsers.Count(i => i.UserId == userId);
         activeTestDto.StartingTime = attempt?.StartTime;
@@ -109,6 +112,18 @@ public static class TestMapper
 
         return activeTestDto;
     }
+
+    public static QuestionDto ToQuestionDto(this AttemptQuestion paperQuestion) => new()
+    {
+        Id = paperQuestion.QuestionId,
+        Title = paperQuestion.QuestionVersion?.Title ?? string.Empty,
+        Description = paperQuestion.QuestionVersion?.Description ?? string.Empty,
+        QuestionType = paperQuestion.QuestionVersion?.QuestionType ?? default,
+        SerializedQuestionContent = paperQuestion.SerializedContent,
+        Weight = paperQuestion.Weight,
+        Order = paperQuestion.Position,
+        VersionNumber = paperQuestion.QuestionVersion?.Number
+    };
 
     public static QuestionDto WithPlacement(this QuestionDto dto, TestQuestion testQuestion)
     {
