@@ -2,7 +2,7 @@ using System.Security.Claims;
 using Decenea.Application.Abstractions.Persistance;
 using Decenea.Application.Helpers;
 using Decenea.Common.DataTransferObjects.Auth;
-using Decenea.Domain.Helpers;
+using Decenea.Domain.Aggregates.UserAggregate;
 using FastEndpoints;
 using FastEndpoints.Security;
 using Microsoft.EntityFrameworkCore;
@@ -62,11 +62,11 @@ public class LoginUserCommandHandler : ICommandHandler<LoginUserCommand, ErrorOr
 
         if (command.RememberMe)
         {
-            var refreshToken = AuthTokenHelper.GenerateRefreshToken();
-            loginUserResponse.AuthTokensResponse.RefreshToken = refreshToken.RefreshToken;
-            loginUserResponse.AuthTokensResponse.RefreshTokenExpiryTime = refreshToken.RefreshTokenExpiryTime;
-            user.RefreshToken = refreshToken.RefreshToken;
-            user.RefreshTokenExpiryTime = refreshToken.RefreshTokenExpiryTime;
+            // A new session for this device; other devices keep theirs.
+            var (refreshToken, token) = RefreshToken.Issue(user.Id, command.Device, now);
+            await _dbContext.Set<RefreshToken>().AddAsync(refreshToken, cancellationToken);
+            loginUserResponse.AuthTokensResponse.RefreshToken = token;
+            loginUserResponse.AuthTokensResponse.RefreshTokenExpiryTime = refreshToken.ExpiresAt;
         }
 
         loginUserResponse.AuthTokensResponse.AccessToken = jwtToken;

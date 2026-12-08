@@ -22,7 +22,7 @@ public class RegenerateAuthTokensEndpoint : Endpoint<RegenerateAuthTokensRequest
     public override async Task<ApiResponseResult<AuthTokensResponse>> ExecuteAsync(RegenerateAuthTokensRequest req,
         CancellationToken ct)
     {
-        var result = await new RegenerateAuthTokensCommand(req.AccessToken, req.RefreshToken).ExecuteAsync(ct);
+        var result = await new RegenerateAuthTokensCommand(req.RefreshToken, HttpContext.Request.Headers.UserAgent.ToString()).ExecuteAsync(ct);
         return new ApiResponseResult<AuthTokensResponse>(result.Value, result.IsError, result.ErrorsOrEmptyList.ToErrorDictionary());
     }
 }

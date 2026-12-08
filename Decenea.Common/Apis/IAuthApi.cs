@@ -13,7 +13,7 @@ public interface IAuthApi
     Task<ApiResponseResult<LoginUserResponse>> Login([Body] LoginUserRequest request);
 
     [Put(RouteConstants.UsersLogout)]
-    Task Logout();
+    Task<ApiResponseResult<object>> Logout([Body] LogoutRequest request);
 
     [Put(RouteConstants.UsersRegenerateAuthTokens)]
     Task<ApiResponseResult<AuthTokensResponse>> RefreshToken([Body] RegenerateAuthTokensRequest request);

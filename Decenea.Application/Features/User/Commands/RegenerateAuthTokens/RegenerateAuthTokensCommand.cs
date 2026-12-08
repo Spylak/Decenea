@@ -3,4 +3,4 @@ using FastEndpoints;
 
 namespace Decenea.Application.Features.User.Commands.RegenerateAuthTokens;
 
-public record RegenerateAuthTokensCommand(string AccessToken, string RefreshToken) : ICommand<ErrorOr<AuthTokensResponse>>;
+public record RegenerateAuthTokensCommand(string RefreshToken, string? Device = null) : ICommand<ErrorOr<AuthTokensResponse>>;

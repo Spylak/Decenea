@@ -39,8 +39,6 @@ public class User : AuditableAggregateRoot
     public int AccessFailedCount { get; set; }
     public DateTime? LastAccessFailed { get; set; }
     public bool IsVerified { get; set; }
-    public string? RefreshToken { get; set; }
-    public DateTime? RefreshTokenExpiryTime { get; set; }
     public DateTime? DateVerified { get; set; }
     public static ErrorOr<User> Create(string firstName,
         string email,
