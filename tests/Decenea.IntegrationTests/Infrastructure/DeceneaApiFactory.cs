@@ -7,10 +7,12 @@ namespace Decenea.IntegrationTests.Infrastructure;
 /// <summary>
 /// Runs the real Web API in memory against a throwaway PostgreSQL container.
 /// </summary>
-public sealed class DeceneaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public class DeceneaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string SigningKey = "integration-tests-signing-key-0123456789abcdef";
     public const string WebAppOrigin = "https://app.decenea.test";
+
+    protected virtual int AuthPermitLimit => 100_000;
 
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:17-alpine").Build();
 
@@ -32,6 +34,8 @@ public sealed class DeceneaApiFactory : WebApplicationFactory<Program>, IAsyncLi
         builder.UseSetting("Auth:JWTSigningKey", SigningKey);
         builder.UseSetting("Auth:Pepper", Convert.ToBase64String("integration-tests-pepper"u8.ToArray()));
         builder.UseSetting("Cors:AllowedOrigins:0", WebAppOrigin);
+        // Every test client shares one address; keep auth throttling out of the way except where tested.
+        builder.UseSetting("RateLimiting:Auth:PermitLimit", AuthPermitLimit.ToString());
     }
 }
 

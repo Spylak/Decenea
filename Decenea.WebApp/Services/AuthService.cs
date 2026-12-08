@@ -33,7 +33,7 @@ public class AuthService : IAuthService
                 return true;
             }
 
-            return Error.Failure(description: "Couldn't login.");
+            return Error.Failure(description: response.Messages.Values.FirstOrDefault() ?? "Couldn't login.");
         }
         catch (ApiException ex)
         {

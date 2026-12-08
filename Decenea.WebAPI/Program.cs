@@ -3,6 +3,7 @@ using Decenea.Application;
 using Decenea.Infrastructure;
 using Decenea.Infrastructure.Middleware;
 using Decenea.WebAPI.ExceptionHandling;
+using Decenea.WebAPI.RateLimiting;
 using FastEndpoints.Swagger;
 using Serilog;
 
@@ -21,6 +22,7 @@ builder.Services
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddAuthRateLimiting(builder.Configuration);
 
 builder.Services.SwaggerDocument();
 const string webAppCorsPolicy = "WebApp";
@@ -42,6 +44,7 @@ app.UseCors(webAppCorsPolicy);
 await app.ExecuteInfrastructureOnStartup();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.UseFastEndpoints(c =>
 {
     c.Endpoints.RoutePrefix = "api";

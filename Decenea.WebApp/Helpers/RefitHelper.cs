@@ -22,12 +22,13 @@ public static class RefitHelper
             })
         };
 
-        // Server errors come back as ProblemDetails that also carry isError/messages, so let them
-        // deserialize into ApiResponseResult instead of throwing and crashing the page.
+        // Server errors and throttling (429) come back as ProblemDetails that also carry isError/messages,
+        // so let them deserialize into ApiResponseResult instead of throwing and crashing the page.
         var defaultFactory = settings.ExceptionFactory;
         settings.ExceptionFactory = async response =>
         {
-            if ((int)response.StatusCode >= 500 &&
+            var status = (int)response.StatusCode;
+            if ((status >= 500 || status == 429) &&
                 response.Content.Headers.ContentType?.MediaType == "application/problem+json")
             {
                 return null;

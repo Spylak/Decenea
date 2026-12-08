@@ -4,6 +4,7 @@ using Decenea.Common.Constants;
 using Decenea.Common.DataTransferObjects.User;
 using Decenea.Common.Extensions;
 using Decenea.Common.Requests.User;
+using Decenea.WebAPI.RateLimiting;
 
 
 namespace Decenea.WebAPI.Endpoints.User;
@@ -14,6 +15,7 @@ public class RegisterUserEndpoint : Endpoint<RegisterUserRequest, ApiResponseRes
     {
         Post(RouteConstants.UsersRegister);
         AllowAnonymous();
+        Options(x => x.RequireRateLimiting(AuthRateLimiting.PolicyName));
     }
 
     public override async Task<ApiResponseResult<UserDto>> ExecuteAsync(RegisterUserRequest req, CancellationToken ct)

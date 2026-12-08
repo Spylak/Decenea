@@ -40,6 +40,10 @@ public partial class Login
                 Snackbar.Add("Submitted!");
                 StateHasChanged();
             }
+            else
+            {
+                Snackbar.Add(result.FirstError.Description, MudBlazor.Severity.Error);
+            }
         }
     }
 }
