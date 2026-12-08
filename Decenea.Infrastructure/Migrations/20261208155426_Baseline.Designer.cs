@@ -12,15 +12,15 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Decenea.Infrastructure.Migrations
 {
     [DbContext(typeof(DeceneaDbContext))]
-    [Migration("20240829110347_Initial")]
-    partial class Initial
+    [Migration("20261208155426_Baseline")]
+    partial class Baseline
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.7")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -64,7 +64,7 @@ namespace Decenea.Infrastructure.Migrations
 
             modelBuilder.Entity("Decenea.Domain.Aggregates.GroupAggregate.GroupMember", b =>
                 {
-                    b.Property<string>("UserId")
+                    b.Property<string>("GroupUserEmail")
                         .HasColumnType("text");
 
                     b.Property<string>("GroupId")
@@ -96,80 +96,18 @@ namespace Decenea.Infrastructure.Migrations
                         .HasMaxLength(8)
                         .HasColumnType("character varying(8)");
 
-                    b.HasKey("UserId", "GroupId");
+                    b.HasKey("GroupUserEmail", "GroupId");
 
                     b.HasIndex("GroupId");
 
                     b.ToTable("GroupMembers", (string)null);
                 });
 
-            modelBuilder.Entity("Decenea.Domain.Aggregates.TestAggregate.Questions.Question", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasColumnType("text");
-
-                    b.Property<string>("CreatedBy")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("CreatedByTimestampUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Desription")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("LastModifiedBy")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("LastModifiedByTimestampUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("Order")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("QuestionType")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("SecondsToAnswer")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("SerializedQuestionContent")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Version")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<double>("Weight")
-                        .HasColumnType("double precision");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Question");
-                });
-
-            modelBuilder.Entity("Decenea.Domain.Aggregates.TestAggregate.Test", b =>
+            modelBuilder.Entity("Decenea.Domain.Aggregates.QuestionAggregate.Question", b =>
                 {
                     b.Property<string>("Id")
                         .HasMaxLength(26)
                         .HasColumnType("character varying(26)");
-
-                    b.Property<string>("ContactEmail")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<string>("ContactPhone")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
@@ -191,10 +129,21 @@ namespace Decenea.Infrastructure.Migrations
                     b.Property<DateTime>("LastModifiedByTimestampUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("QuestionType")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SerializedUnAnsweredContent")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("Version")
                         .IsConcurrencyToken()
@@ -204,7 +153,187 @@ namespace Decenea.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.ToTable("Questions", (string)null);
+                });
+
+            modelBuilder.Entity("Decenea.Domain.Aggregates.QuestionAggregate.QuestionAnswer", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(26)
+                        .HasColumnType("character varying(26)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("CreatedByTimestampUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("LastModifiedByTimestampUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("QuestionId")
+                        .IsRequired()
+                        .HasColumnType("character varying(26)");
+
+                    b.Property<string>("SerializedAnsweredContent")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId")
+                        .IsUnique();
+
+                    b.ToTable("QuestionAnswers", (string)null);
+                });
+
+            modelBuilder.Entity("Decenea.Domain.Aggregates.TestAggregate.Test", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(26)
+                        .HasColumnType("character varying(26)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("CreatedByTimestampUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("LastModifiedBy")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("LastModifiedByTimestampUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MinutesToComplete")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("character varying(26)");
+
+                    b.Property<string>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
                     b.ToTable("Tests", (string)null);
+                });
+
+            modelBuilder.Entity("Decenea.Domain.Aggregates.TestAggregate.TestAnswer", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(26)
+                        .HasColumnType("character varying(26)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("CreatedByTimestampUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("LastModifiedByTimestampUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("QuestionId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SerializedQuestionContent")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TestUserId")
+                        .IsRequired()
+                        .HasColumnType("character varying(26)");
+
+                    b.Property<string>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TestUserId");
+
+                    b.ToTable("TestAnswers", (string)null);
+                });
+
+            modelBuilder.Entity("Decenea.Domain.Aggregates.TestAggregate.TestGroup", b =>
+                {
+                    b.Property<string>("TestId")
+                        .HasColumnType("character varying(26)");
+
+                    b.Property<string>("GroupId")
+                        .HasColumnType("character varying(26)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedByTimestampUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("EndTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("LastModifiedByTimestampUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.HasKey("TestId", "GroupId");
+
+                    b.HasIndex("GroupId");
+
+                    b.ToTable("TestGroups", (string)null);
                 });
 
             modelBuilder.Entity("Decenea.Domain.Aggregates.TestAggregate.TestQuestion", b =>
@@ -213,7 +342,7 @@ namespace Decenea.Infrastructure.Migrations
                         .HasColumnType("character varying(26)");
 
                     b.Property<string>("QuestionId")
-                        .HasColumnType("text");
+                        .HasColumnType("character varying(26)");
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
@@ -229,11 +358,20 @@ namespace Decenea.Infrastructure.Migrations
                     b.Property<DateTime>("LastModifiedByTimestampUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SecondsToAnswer")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Version")
                         .IsConcurrencyToken()
                         .IsRequired()
                         .HasMaxLength(8)
                         .HasColumnType("character varying(8)");
+
+                    b.Property<double?>("Weight")
+                        .HasColumnType("double precision");
 
                     b.HasKey("TestId", "QuestionId");
 
@@ -244,25 +382,36 @@ namespace Decenea.Infrastructure.Migrations
 
             modelBuilder.Entity("Decenea.Domain.Aggregates.TestAggregate.TestUser", b =>
                 {
-                    b.Property<string>("TestId")
-                        .HasColumnType("character varying(26)");
-
-                    b.Property<string>("UserId")
+                    b.Property<string>("Id")
+                        .HasMaxLength(26)
                         .HasColumnType("character varying(26)");
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<DateTime>("CreatedByTimestampUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime>("EndTime")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("LastModifiedBy")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<DateTime>("LastModifiedByTimestampUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TestId")
+                        .IsRequired()
+                        .HasColumnType("character varying(26)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("character varying(26)");
 
                     b.Property<string>("Version")
                         .IsConcurrencyToken()
@@ -270,7 +419,9 @@ namespace Decenea.Infrastructure.Migrations
                         .HasMaxLength(8)
                         .HasColumnType("character varying(8)");
 
-                    b.HasKey("TestId", "UserId");
+                    b.HasKey("Id");
+
+                    b.HasIndex("TestId");
 
                     b.HasIndex("UserId");
 
@@ -507,6 +658,12 @@ namespace Decenea.Infrastructure.Migrations
                     b.Property<DateTime>("OperationExecutedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
                     b.HasKey("Id");
 
                     b.ToTable("AuditLogs", (string)null);
@@ -562,9 +719,61 @@ namespace Decenea.Infrastructure.Migrations
                     b.Navigation("Group");
                 });
 
+            modelBuilder.Entity("Decenea.Domain.Aggregates.QuestionAggregate.QuestionAnswer", b =>
+                {
+                    b.HasOne("Decenea.Domain.Aggregates.QuestionAggregate.Question", "Question")
+                        .WithOne("Answer")
+                        .HasForeignKey("Decenea.Domain.Aggregates.QuestionAggregate.QuestionAnswer", "QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Question");
+                });
+
+            modelBuilder.Entity("Decenea.Domain.Aggregates.TestAggregate.Test", b =>
+                {
+                    b.HasOne("Decenea.Domain.Aggregates.UserAggregate.User", "User")
+                        .WithMany("Tests")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Decenea.Domain.Aggregates.TestAggregate.TestAnswer", b =>
+                {
+                    b.HasOne("Decenea.Domain.Aggregates.TestAggregate.TestUser", "TestUser")
+                        .WithMany("TestAnswers")
+                        .HasForeignKey("TestUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TestUser");
+                });
+
+            modelBuilder.Entity("Decenea.Domain.Aggregates.TestAggregate.TestGroup", b =>
+                {
+                    b.HasOne("Decenea.Domain.Aggregates.GroupAggregate.Group", "Group")
+                        .WithMany("TestGroups")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Decenea.Domain.Aggregates.TestAggregate.Test", "Test")
+                        .WithMany("TestGroups")
+                        .HasForeignKey("TestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Group");
+
+                    b.Navigation("Test");
+                });
+
             modelBuilder.Entity("Decenea.Domain.Aggregates.TestAggregate.TestQuestion", b =>
                 {
-                    b.HasOne("Decenea.Domain.Aggregates.TestAggregate.Questions.Question", "Question")
+                    b.HasOne("Decenea.Domain.Aggregates.QuestionAggregate.Question", "Question")
                         .WithMany("TestQuestions")
                         .HasForeignKey("QuestionId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -603,23 +812,36 @@ namespace Decenea.Infrastructure.Migrations
             modelBuilder.Entity("Decenea.Domain.Aggregates.GroupAggregate.Group", b =>
                 {
                     b.Navigation("GroupMembers");
+
+                    b.Navigation("TestGroups");
                 });
 
-            modelBuilder.Entity("Decenea.Domain.Aggregates.TestAggregate.Questions.Question", b =>
+            modelBuilder.Entity("Decenea.Domain.Aggregates.QuestionAggregate.Question", b =>
                 {
+                    b.Navigation("Answer");
+
                     b.Navigation("TestQuestions");
                 });
 
             modelBuilder.Entity("Decenea.Domain.Aggregates.TestAggregate.Test", b =>
                 {
+                    b.Navigation("TestGroups");
+
                     b.Navigation("TestQuestions");
 
                     b.Navigation("TestUsers");
                 });
 
+            modelBuilder.Entity("Decenea.Domain.Aggregates.TestAggregate.TestUser", b =>
+                {
+                    b.Navigation("TestAnswers");
+                });
+
             modelBuilder.Entity("Decenea.Domain.Aggregates.UserAggregate.User", b =>
                 {
                     b.Navigation("TestUsers");
+
+                    b.Navigation("Tests");
                 });
 #pragma warning restore 612, 618
         }
