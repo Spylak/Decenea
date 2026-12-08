@@ -45,6 +45,20 @@ public class AuthService : IAuthService
     {
         try
         {
+            // End this device's session on the server; the local session is cleared either way.
+            var refreshToken = _authStateProvider.AuthTokensResponse.RefreshToken;
+            if (refreshToken is not null)
+            {
+                try
+                {
+                    await _authApi.Logout(new LogoutRequest(refreshToken));
+                }
+                catch (Exception)
+                {
+                    // Offline or the API is down: the token still expires on its own.
+                }
+            }
+
             await _authStateProvider.NotifyUserLogout();
             return true;
         }

@@ -3,6 +3,9 @@ using Dapper;
 using Decenea.Application.Abstractions.DataAccess;
 using Decenea.Application.Abstractions.Persistance;
 using Decenea.Application.Options;
+using Decenea.Application.Abstractions.Email;
+using Decenea.Infrastructure.Attempts;
+using Decenea.Infrastructure.Email;
 using Decenea.Infrastructure.Outbox;
 using Decenea.Infrastructure.Persistence;
 using Decenea.Infrastructure.Persistence.DataAccess;
@@ -23,6 +26,8 @@ public static class DependencyInjection
     {
         AddSecrets(services, configuration);
 
+        AddEmail(services, configuration);
+
         AddPersistence(services, configuration);
 
         AddAuthentication(services, configuration);
@@ -40,6 +45,17 @@ public static class DependencyInjection
                 "Auth secrets are missing or invalid. Set Auth:JWTSigningKey and Auth:Pepper " +
                 "via user-secrets (development) or environment variables (Auth__JWTSigningKey, Auth__Pepper).")
             .ValidateOnStart();
+    }
+
+    private static void AddEmail(IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
+        services.Configure<AccountOptions>(configuration.GetSection(AccountOptions.SectionName));
+
+        if (string.IsNullOrWhiteSpace(configuration[$"{EmailOptions.SectionName}:{nameof(EmailOptions.Host)}"]))
+            services.AddSingleton<IEmailSender, LoggingEmailSender>();
+        else
+            services.AddSingleton<IEmailSender, SmtpEmailSender>();
     }
 
     private static void AddPersistence(IServiceCollection services, IConfiguration configuration)
@@ -93,6 +109,7 @@ public static class DependencyInjection
     private static void AddBackgroundJobs(IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<OutboxOptions>(configuration.GetSection("Outbox"));
+        services.Configure<AttemptExpiryOptions>(configuration.GetSection(AttemptExpiryOptions.SectionName));
 
         services.AddQuartz(quartz =>
         {
@@ -105,6 +122,18 @@ public static class DependencyInjection
                     .ForJob(jobKey)
                     .WithSimpleSchedule(schedule => schedule
                         .WithInterval(TimeSpan.FromSeconds(outboxOptions.IntervalInSeconds))
+                        .RepeatForever());
+            });
+
+            var expiryKey = new JobKey(nameof(ExpireAttemptsJob));
+            quartz.AddJob<ExpireAttemptsJob>(job => job.WithIdentity(expiryKey));
+            quartz.AddTrigger<ExpireAttemptsJob>((sp, trigger) =>
+            {
+                var expiryOptions = sp.GetRequiredService<IOptions<AttemptExpiryOptions>>().Value;
+                trigger
+                    .ForJob(expiryKey)
+                    .WithSimpleSchedule(schedule => schedule
+                        .WithInterval(TimeSpan.FromSeconds(expiryOptions.ExpiryIntervalSeconds))
                         .RepeatForever());
             });
         });

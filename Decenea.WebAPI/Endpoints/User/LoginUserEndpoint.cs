@@ -21,7 +21,7 @@ public class LoginUserEndpoint : Endpoint<LoginUserRequest, ApiResponseResult<Lo
     public override async Task<ApiResponseResult<LoginUserResponse>> ExecuteAsync(LoginUserRequest req,
         CancellationToken ct)
     {
-        var result = await new LoginUserCommand(req.Email, req.Password, req.RememberMe ?? false)
+        var result = await new LoginUserCommand(req.Email, req.Password, req.RememberMe ?? false, HttpContext.Request.Headers.UserAgent.ToString())
             .ExecuteAsync(ct);
         return new ApiResponseResult<LoginUserResponse>(result.Value, result.IsError, result.ErrorsOrEmptyList.ToErrorDictionary());
     }

@@ -1,3 +1,4 @@
+using Decenea.Common.Enums;
 using Decenea.Common.Apis;
 using Decenea.Common.DataTransferObjects.Question.QuestionTypes;
 using Decenea.Common.Requests.Answer;
@@ -19,13 +20,14 @@ public partial class OnGoingTestPage
     [Inject] private IGlobalFunctionService GlobalFunctionService { get; set; }
     [Inject] private ITestApi TestApi { get; set; }
     [Inject] private ISnackbar Snackbar { get; set; }
+    [Inject] private NavigationManager NavigationManager { get; set; } = null!;
     [Parameter] public string? TestId { get; set; }
     private MudDialog MudDialog { get; set; }
     private int ActiveQuestionIndex = 0;
     private bool IsServerConnected = true;
     private bool SubmittedTest = false;
     private readonly Dictionary<int, GenericQuestionModel> _genericQuestionModels = new();
-    private bool TimeIsUp => TestContainer.OngoingTest?.SecondsRemaining == 0;
+    private bool TimeIsUp => TestContainer.OngoingTest?.SecondsRemaining == 0 && !SubmittedTest;
 
     private async Task StartTest()
     {
@@ -58,7 +60,7 @@ public partial class OnGoingTestPage
 
         // The server owns the clock: keep its times even when resuming from the local copy.
         var serverTimes = TestContainer.OngoingTest is { } loaded
-            ? (loaded.StartingTime, loaded.EndTime, loaded.SecondsRemaining)
+            ? (loaded.StartingTime, loaded.EndTime, loaded.SecondsRemaining, loaded.AttemptStatus, loaded.AttemptNumber, loaded.CanStartNewAttempt)
             : default;
 
         var keys = await IndexedDb.GetKeysAsync();
@@ -73,7 +75,9 @@ public partial class OnGoingTestPage
                 var onGoingTest = onGoingTests.Data.FirstOrDefault();
                 if (onGoingTest is not null)
                 {
-                    if (onGoingTest.Id == TestContainer.OngoingTest?.Id)
+                    // Resume local progress only for the same attempt.
+                    if (onGoingTest.Id == TestContainer.OngoingTest?.Id &&
+                        onGoingTest.AttemptNumber == TestContainer.OngoingTest.AttemptNumber)
                     {
                         TestContainer.OngoingTest = onGoingTest;
                     }
@@ -90,7 +94,9 @@ public partial class OnGoingTestPage
 
         if (TestContainer.OngoingTest is not null)
         {
-            (TestContainer.OngoingTest.StartingTime, TestContainer.OngoingTest.EndTime, TestContainer.OngoingTest.SecondsRemaining) = serverTimes;
+            (TestContainer.OngoingTest.StartingTime, TestContainer.OngoingTest.EndTime, TestContainer.OngoingTest.SecondsRemaining,
+                TestContainer.OngoingTest.AttemptStatus, TestContainer.OngoingTest.AttemptNumber, TestContainer.OngoingTest.CanStartNewAttempt) = serverTimes;
+            SubmittedTest = TestContainer.OngoingTest.AttemptStatus is AttemptStatus.Submitted or AttemptStatus.Expired;
         }
 
         for (int i = 0; i < TestContainer.OngoingTest?.GenericQuestionModels.Count; i++)
@@ -124,7 +130,7 @@ public partial class OnGoingTestPage
 
     private async Task Submit()
     {
-        var result = await TestApi.UpsertTestAnswers(new UpsertAnswersRequest
+        Common.Common.ApiResponseResult result = await TestApi.UpsertTestAnswers(new UpsertAnswersRequest
         {
             TestId = TestContainer.OngoingTest!.Id,
             Answers = TestContainer
@@ -136,12 +142,39 @@ public partial class OnGoingTestPage
 
         if (!result.IsError)
         {
+            // Saving answers keeps the attempt open; submitting locks it.
+            result = await SubmitAttempt();
+        }
+
+        if (!result.IsError)
+        {
             await IndexedDb.OngoingTest.DropTableAsync();
             await MudDialog.CloseAsync(DialogResult.Ok(result));
             Snackbar.Add(Messages.AnswerSaved, Severity.Success);
             SubmittedTest = true;
             StateHasChanged();
         }
+    }
+
+    private async Task StartNewAttempt()
+    {
+        var started = await TestApi.StartAttempt(new StartAttemptRequest { TestId = TestContainer.OngoingTest!.Id });
+        if (started.IsError)
+        {
+            Snackbar.Add(started.Messages.Values.FirstOrDefault() ?? "Couldn't start a new attempt.", MudBlazor.Severity.Error);
+            return;
+        }
+
+        await IndexedDb.OngoingTest.DropTableAsync();
+        NavigationManager.NavigateTo(NavigationManager.Uri, forceLoad: true);
+    }
+
+    private async Task<Common.Common.ApiResponseResult> SubmitAttempt()
+    {
+        var submitted = await TestApi.Submit(new SubmitTestRequest { TestId = TestContainer.OngoingTest!.Id });
+        if (submitted.IsError)
+            Snackbar.Add(submitted.Messages.Values.FirstOrDefault() ?? "Couldn't submit the test.", MudBlazor.Severity.Error);
+        return submitted;
     }
 
     private void PreviousQuestion()

@@ -25,13 +25,13 @@ public class Group : AuditableAggregateRoot
         return group;
     }
 
+    /// <summary>Makes the group's assigned tests match <paramref name="testIds"/>, keeping existing assignments' settings.</summary>
     public void SyncTests(List<string> testIds)
     {
-        _testGroups = testIds.Select(i => new TestGroup()
-        {
-            TestId = i,
-            GroupId = this.Id
-        }).ToList();
+        var wanted = testIds.ToHashSet();
+        _testGroups.RemoveAll(tg => !wanted.Contains(tg.TestId));
+        foreach (var testId in wanted.Where(id => _testGroups.All(tg => tg.TestId != id)))
+            _testGroups.Add(TestGroup.Create(Id, testId));
     }
 
     public void AddNewGroupMember(string userEmail, string groupId, GroupRole groupRole, string? alias = null)
@@ -43,5 +43,6 @@ public class Group : AuditableAggregateRoot
             GroupId = groupId,
             Alias = alias
         });
+        Raise(new GroupMemberAdded(groupId, userEmail, groupRole));
     }
 }

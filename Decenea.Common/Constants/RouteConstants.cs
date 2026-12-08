@@ -7,6 +7,12 @@ public static class RouteConstants
     public const string TestsDelete = "/tests/delete";
     public const string TestsGet = "/tests/get";
     public const string TestsGetActive = "/tests/get-active";
+    public const string TestsSubmit = "/tests/submit";
+    public const string TestsStartAttempt = "/tests/start-attempt";
+    public const string TestsAssigned = "/tests/assigned";
+    public const string TestsResults = "/tests/results";
+    public const string TestsGradebook = "/tests/gradebook";
+    public const string TestsGradebookExport = "/tests/gradebook/export";
     public const string TestsGetMany = "/tests/get-many";
     public const string TestsAddQuestions = "/tests/add-questions";
     public const string TestsRemoveQuestions = "/tests/remove-questions";
@@ -17,8 +23,14 @@ public static class RouteConstants
 
     public const string UsersGet = "/users/get";
     public const string UsersGetMany = "/users/get-many";
-    public const string UsersUpdate = "/users/update";
     public const string UsersRegister = "/users/register";
+    public const string UsersMe = "/users/me";
+    public const string UsersChangePassword = "/users/change-password";
+    public const string UsersChangeRole = "/users/change-role";
+    public const string UsersVerifyEmail = "/auth/verify-email";
+    public const string UsersResendVerification = "/auth/resend-verification";
+    public const string UsersForgotPassword = "/auth/forgot-password";
+    public const string UsersResetPassword = "/auth/reset-password";
 
     public const string GroupsCreate = "/groups/create";
     public const string GroupsGet = "/groups/get";
@@ -29,6 +41,7 @@ public static class RouteConstants
     public const string GroupsUpdateGroupMember = "/groups/update-group-member";
     public const string GroupsRemoveGroupMembers = "/groups/remove-group-members";
     public const string GroupsSyncTests = "/groups/sync-tests";
+    public const string GroupsUpdateTestAssignment = "/groups/update-test-assignment";
 
     public const string AnswersUpsert = "/answers/upsert";
 

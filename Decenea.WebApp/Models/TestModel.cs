@@ -1,3 +1,4 @@
+using Decenea.Common.Enums;
 using Decenea.Common.DataTransferObjects.Group;
 using Decenea.Common.DataTransferObjects.Question.QuestionTypes;
 using Decenea.Common.DataTransferObjects.Test;
@@ -12,11 +13,19 @@ public class TestModel
     public string Description { get; set; } = string.Empty;
     public string Version { get; set; } = string.Empty;
     public int MinutesToComplete { get; set; }
+    public ResultsVisibility ResultsVisibility { get; set; }
+    /// <summary>UTC; null releases results as soon as an attempt is graded.</summary>
+    public DateTime? ResultsReleaseAt { get; set; }
     public DateTime? StartingTime { get; set; }
     /// <summary>Server deadline (UTC) for the current user's attempt.</summary>
     public DateTime? EndTime { get; set; }
     /// <summary>Seconds left when the test was loaded, as computed by the server.</summary>
     public int? SecondsRemaining { get; set; }
+    /// <summary>The current user's attempt; Submitted or Expired means the answers are locked.</summary>
+    public AttemptStatus AttemptStatus { get; set; }
+    public int AttemptNumber { get; set; }
+    public int? MaxAttempts { get; set; }
+    public bool CanStartNewAttempt { get; set; }
     public DateTime? FinishTime => EndTime ?? StartingTime?.AddMinutes(MinutesToComplete);
     public bool IsActive { get; set; }
     public bool IsDraft { get; set; }

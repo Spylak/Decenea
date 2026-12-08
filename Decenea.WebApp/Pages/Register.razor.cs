@@ -37,7 +37,7 @@ public partial class Register
         var result = await UserService.RegisterUser(Request);
         if (!result.IsError)
         {
-            Snackbar.Add("Created Successfully!", Severity.Success);
+            Snackbar.Add(Decenea.Common.DataTransferObjects.User.RegistrationResponse.CheckYourEmail, Severity.Success);
 
         }
         else

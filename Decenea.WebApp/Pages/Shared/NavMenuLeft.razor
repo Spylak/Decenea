@@ -3,11 +3,28 @@
 <MudNavMenu>
     <AuthorizeView>
         <Authorized>
+            <MudNavLink Href="/assigned" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Assignment" IconColor="Color.Default">
+                Assigned Tests
+            </MudNavLink>
             <MudNavLink Href="/tests" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.AccountBalanceWallet" IconColor="Color.Default">
                 My Tests
             </MudNavLink>
             <MudNavLink Href="/groups" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Groups" IconColor="Color.Default">
                 Groups
+            </MudNavLink>
+        </Authorized>
+    </AuthorizeView>
+    <AuthorizeView>
+        <Authorized>
+            <MudNavLink Href="/profile" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Person" IconColor="Color.Default">
+                Profile
+            </MudNavLink>
+        </Authorized>
+    </AuthorizeView>
+    <AuthorizeView Policy="RequireAdmin">
+        <Authorized>
+            <MudNavLink Href="/admin/users" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.AdminPanelSettings" IconColor="Color.Default">
+                Users
             </MudNavLink>
         </Authorized>
     </AuthorizeView>

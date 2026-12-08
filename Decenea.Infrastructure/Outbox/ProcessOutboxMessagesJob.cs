@@ -1,67 +1,53 @@
-﻿using Decenea.Application.Abstractions.Persistance;
-using Decenea.Domain.Common;
-using FastEndpoints;
+using Decenea.Application.Abstractions.Persistance;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Quartz;
 using Serilog;
-using JsonSerializer = System.Text.Json.JsonSerializer;
 
 namespace Decenea.Infrastructure.Outbox;
 
+/// <summary>
+/// Publishes outbox messages to their domain event handlers, oldest first. Each message is saved
+/// on its own, so one failing handler does not hold back the rest; failures are retried on later runs.
+/// </summary>
 [DisallowConcurrentExecution]
-internal sealed class ProcessOutboxMessagesJob : IJob
+internal sealed class ProcessOutboxMessagesJob(
+    IDeceneaDbContext dbContext,
+    IServiceProvider services,
+    IOptions<OutboxOptions> options) : IJob
 {
-    private readonly IDeceneaDbContext _dbContext;
-
-    public ProcessOutboxMessagesJob(IDeceneaDbContext dbContext)
-    {
-        _dbContext = dbContext;
-    }
+    public const string ModifiedBy = "outbox";
 
     public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken = default)
     {
-        Log.Debug("Beginning to process outbox messages");
-
-        var outboxMessages = await _dbContext
-            .Set<OutboxMessage>()
-            .Where(i => i.ProcessedOnUtc == null)
+        var messages = await dbContext.Set<OutboxMessage>()
+            .Where(m => m.ProcessedOnUtc == null)
+            .OrderBy(m => m.OccurredOnUtc)
+            .Take(options.Value.BatchSize)
             .ToListAsync(cancellationToken);
 
-        await using var transaction = await _dbContext
-            .Database
-            .BeginTransactionAsync(cancellationToken);
+        if (messages.Count == 0)
+            return;
 
-        foreach (var outboxMessageGroup in outboxMessages.GroupBy(i => i.CreatedBy))
+        dbContext.ModifiedBy = ModifiedBy;
+        foreach (var message in messages)
         {
-            var error = string.Empty;
-            await transaction.CreateSavepointAsync("OuterLoop", cancellationToken);
             try
             {
-                foreach (var outboxMessage in outboxMessageGroup)
-                {
-                    var domainEvent = JsonSerializer.Deserialize<IDomainEvent>(outboxMessage.DomainEvent)!;
-                    await domainEvent.PublishAsync(Mode.WaitForAll, cancellationToken);
-                }
+                var domainEvent = message.ToDomainEvent();
+                await DomainEventDispatcher.DispatchAsync(services, domainEvent, cancellationToken);
+                message.MarkPublished(DateTime.UtcNow);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                await transaction.RollbackToSavepointAsync("OuterLoop", cancellationToken);
-                Log.Error(
-                    ex,
-                    "Exception while batch processing outbox messages with trace Id {traceId}",
-                    outboxMessageGroup.Key);
-                error = ex.Message;
+                Log.Error(ex, "Publishing outbox message {MessageId} ({Type}) failed, attempt {Attempt}",
+                    message.Id, message.Type, message.Attempts + 1);
+                message.MarkFailed(DateTime.UtcNow, ex.Message);
             }
 
-            foreach (var outboxMessage in outboxMessageGroup)
-            {
-                outboxMessage.ProcessedOnUtc = DateTime.UtcNow;
-                outboxMessage.Error = error;
-            }
+            await dbContext.SaveChangesAsync(cancellationToken);
         }
 
-        _dbContext.Set<OutboxMessage>().UpdateRange(outboxMessages);
-        await transaction.CommitAsync(cancellationToken);
-        Log.Debug("Completed processing outbox messages");
+        Log.Debug("Processed {Count} outbox messages", messages.Count);
     }
 }

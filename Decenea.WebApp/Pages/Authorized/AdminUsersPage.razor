@@ -1,0 +1,53 @@
+@attribute [Route($"/{Routes.AdminUsers}")]
+@attribute [Authorize(Policy = "RequireAdmin")]
+@using Decenea.Common.Apis
+@using Decenea.Common.DataTransferObjects.User
+@using Decenea.Common.Requests.User
+@inject IUserApi UserApi
+@inject ISnackbar Snackbar
+
+<PageTitle>Users</PageTitle>
+
+<MudGrid Style="max-width: 95%; margin: auto">
+    <MudItem xs="12">
+        <MudDataGrid T="UserDto" Items="@_users" Dense="true" Striped="true" Filterable="true" FilterMode="DataGridFilterMode.ColumnFilterRow">
+            <Columns>
+                <PropertyColumn Property="u => u.Email"/>
+                <PropertyColumn Property="u => u.FirstName" Title="First name"/>
+                <PropertyColumn Property="u => u.LastName" Title="Last name"/>
+                <PropertyColumn Property="u => u.EmailConfirmed" Title="Verified"/>
+                <TemplateColumn Title="Role" Filterable="false">
+                    <CellTemplate>
+                        <MudSelect T="UserRole" Value="@context.Item.Role" Dense="true"
+                                   ValueChanged="@(role => ChangeRole(context.Item, role))">
+                            @foreach (var role in Enum.GetValues<UserRole>())
+                            {
+                                <MudSelectItem Value="@role">@role</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </CellTemplate>
+                </TemplateColumn>
+            </Columns>
+        </MudDataGrid>
+        <MudText Typo="Typo.caption">Role changes apply the next time the user signs in or their session refreshes.</MudText>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private List<UserDto> _users = [];
+
+    protected override async Task OnInitializedAsync() => _users = (await UserApi.GetMany()).Data ?? [];
+
+    private async Task ChangeRole(UserDto user, UserRole role)
+    {
+        var result = await UserApi.ChangeRole(new ChangeUserRoleRequest(user.Id, role));
+        if (result.IsError)
+        {
+            Snackbar.Add(string.Join(" ", result.Messages.Values), Severity.Error);
+            return;
+        }
+
+        user.Role = result.Data!.Role;
+        Snackbar.Add($"{user.Email} is now {user.Role}.", Severity.Success);
+    }
+}

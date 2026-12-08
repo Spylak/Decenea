@@ -33,11 +33,10 @@ public sealed class ApiSession
         ExceptionFactory = _ => ValueTask.FromResult<Exception?>(null)
     };
 
-    private ApiSession(HttpClient http, string email, string userId)
+    private ApiSession(HttpClient http, string email)
     {
         Http = http;
         Email = email;
-        UserId = userId;
         Auth = RestService.ForGenerated<IAuthApi>(http, RefitSettings);
         Users = RestService.ForGenerated<IUserApi>(http, RefitSettings);
         Tests = RestService.ForGenerated<ITestApi>(http, RefitSettings);
@@ -46,7 +45,7 @@ public sealed class ApiSession
 
     public HttpClient Http { get; }
     public string Email { get; }
-    public string UserId { get; }
+    public string UserId { get; private set; } = string.Empty;
     public string? RefreshToken { get; private set; }
     public IAuthApi Auth { get; }
     public IUserApi Users { get; }
@@ -60,10 +59,10 @@ public sealed class ApiSession
         return http;
     }
 
-    public static async Task<ApiSession> CreateAsync(DeceneaApiFactory factory, UserRole role = UserRole.Guest)
+    public static async Task<ApiSession> CreateAsync(DeceneaApiFactory factory, UserRole role = UserRole.Guest, string? email = null)
     {
         var http = CreateClient(factory);
-        var email = $"{Guid.NewGuid():N}@decenea.test";
+        email ??= $"{Guid.NewGuid():N}@decenea.test";
 
         var users = RestService.ForGenerated<IUserApi>(http, RefitSettings);
         var registered = await users.Register(new RegisterUserRequest
@@ -81,14 +80,15 @@ public sealed class ApiSession
         if (role != UserRole.Guest)
             await SetRoleAsync(factory, email, role);
 
-        var session = new ApiSession(http, email, registered.Data!.Id!);
+        var session = new ApiSession(http, email);
         await session.LoginAsync();
+        session.UserId = (await session.Users.GetMe()).Data!.Id;
         return session;
     }
 
-    public async Task LoginAsync()
+    public async Task LoginAsync(string password = Password)
     {
-        var login = await Auth.Login(new LoginUserRequest { Email = Email, Password = Password, RememberMe = true });
+        var login = await Auth.Login(new LoginUserRequest { Email = Email, Password = password, RememberMe = true });
         login.IsError.ShouldBeFalse(string.Join(", ", login.Messages.Values));
         Http.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", login.Data!.AuthTokensResponse.AccessToken);

@@ -1,0 +1,59 @@
+@attribute [Route($"/{Routes.VerifyEmail}")]
+@using Decenea.Common.Apis
+@using Decenea.Common.Requests.User
+@inject IAuthApi AuthApi
+
+<PageTitle>Verify email</PageTitle>
+
+<MudCard Style="max-width: 480px; margin: 10vh auto">
+    <MudCardContent>
+        @switch (_state)
+        {
+            case State.Working:
+                <MudProgressLinear Indeterminate="true"/>
+                break;
+            case State.Done:
+                <MudAlert Severity="Severity.Success">Your email is confirmed. Sign in again to use your account.</MudAlert>
+                break;
+            default:
+                <MudAlert Severity="Severity.Error">This link is invalid or has expired.</MudAlert>
+                <MudTextField @bind-Value="_email" Label="Email" Class="mt-3"/>
+                <MudButton Class="mt-3" Variant="Variant.Filled" Color="Color.Primary" OnClick="Resend">Send a new link</MudButton>
+                @if (_resent)
+                {
+                    <MudText Class="mt-3">If that address has an unverified account, a new link is on its way.</MudText>
+                }
+                break;
+        }
+    </MudCardContent>
+    <MudCardActions><MudButton Href="/login">Sign in</MudButton></MudCardActions>
+</MudCard>
+
+@code {
+    private enum State { Working, Done, Failed }
+
+    [SupplyParameterFromQuery] public string? UserId { get; set; }
+    [SupplyParameterFromQuery] public string? Token { get; set; }
+
+    private State _state = State.Working;
+    private string _email = string.Empty;
+    private bool _resent;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (UserId is null || Token is null)
+        {
+            _state = State.Failed;
+            return;
+        }
+
+        var result = await AuthApi.VerifyEmail(new VerifyEmailRequest(UserId, Token));
+        _state = result.IsError ? State.Failed : State.Done;
+    }
+
+    private async Task Resend()
+    {
+        await AuthApi.ResendVerification(new EmailRequest(_email.Trim()));
+        _resent = true;
+    }
+}

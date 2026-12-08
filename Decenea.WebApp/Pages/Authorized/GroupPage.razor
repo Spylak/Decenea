@@ -140,6 +140,31 @@
                 </PagerContent>
             </MudDataGrid>
         </MudItem>
+        @if (Group.TestAssignments.Count > 0)
+        {
+            <MudItem xs="12">
+                <MudText Typo="Typo.h6">Availability</MudText>
+                <MudText Typo="Typo.caption">Times are in your local time zone. Leave a time empty for no limit.</MudText>
+                <MudSimpleTable Dense="true" Striped="true">
+                    <thead>
+                    <tr><th>Test</th><th>Opens</th><th>Closes</th><th>Max attempts</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var assignment in Group.TestAssignments)
+                    {
+                        var edit = EditFor(assignment);
+                        <tr>
+                            <td>@(string.IsNullOrEmpty(assignment.Title) ? assignment.TestId : assignment.Title)</td>
+                            <td><MudTextField T="DateTime?" @bind-Value="edit.OpensAt" InputType="InputType.DateTimeLocal" Format="yyyy-MM-ddTHH:mm" Clearable="true"/></td>
+                            <td><MudTextField T="DateTime?" @bind-Value="edit.ClosesAt" InputType="InputType.DateTimeLocal" Format="yyyy-MM-ddTHH:mm" Clearable="true"/></td>
+                            <td><MudNumericField T="int" @bind-Value="edit.MaxAttempts" Min="1" Max="100"/></td>
+                            <td><MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="@(() => SaveAssignment(edit))">Save</MudButton></td>
+                        </tr>
+                    }
+                    </tbody>
+                </MudSimpleTable>
+            </MudItem>
+        }
     </MudGrid>
     
     

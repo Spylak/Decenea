@@ -1,3 +1,4 @@
+using Decenea.Application.Helpers;
 using Decenea.Application.Abstractions.Persistance;
 using Decenea.Application.Mappers;
 using Decenea.Common.DataTransferObjects.Question;
@@ -16,6 +17,10 @@ public class CreateQuestionsCommandHandler : ICommandHandler<CreateQuestionsComm
 
     public async Task<ErrorOr<List<QuestionDto>>> ExecuteAsync(CreateQuestionsCommand command, CancellationToken ct)
     {
+        var contentErrors = ContentValidation.Validate(command.Questions);
+        if (contentErrors.Count > 0)
+            return contentErrors;
+
         var questions = command
             .Questions
             .Select(question => Domain.Aggregates.QuestionAggregate.Question.Create(

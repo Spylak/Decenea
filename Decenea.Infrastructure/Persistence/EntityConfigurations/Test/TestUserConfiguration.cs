@@ -14,8 +14,8 @@ public class TestUserConfiguration : AuditableEntityConfiguration<TestUser>
         builder.Property(tq => tq.TestId).IsRequired();
         builder.Property(tq => tq.UserId).IsRequired();
 
-        // One attempt per user and test.
-        builder.HasIndex(tu => new { tu.TestId, tu.UserId })
+        // Attempts are numbered per user and test.
+        builder.HasIndex(tu => new { tu.TestId, tu.UserId, tu.AttemptNumber })
             .IsUnique();
 
         builder.HasOne(tq => tq.Test)

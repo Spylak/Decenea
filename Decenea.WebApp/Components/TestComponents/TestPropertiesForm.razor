@@ -13,6 +13,24 @@
                               Variant="Variant.Outlined"
                               Label="Minutes To Complete"/>
             </MudItem>
+            <MudItem xs="6">
+                <MudSelect T="ResultsVisibility" @bind-Value="Test.ResultsVisibility"
+                           Variant="Variant.Outlined"
+                           ReadOnly="@ReadOnly"
+                           Label="Takers see">
+                    <MudSelectItem Value="ResultsVisibility.ScoreOnly">Their score only</MudSelectItem>
+                    <MudSelectItem Value="ResultsVisibility.WithCorrectAnswers">Their score and the correct answers</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="6">
+                <MudTextField T="DateTime?" Value="@Test.ResultsReleaseAt?.ToLocalTime()"
+                              ValueChanged="@((DateTime? local) => Test.ResultsReleaseAt = local is { } l ? DateTime.SpecifyKind(l, DateTimeKind.Local).ToUniversalTime() : null)"
+                              InputType="InputType.DateTimeLocal" Format="yyyy-MM-ddTHH:mm" Clearable="true"
+                              Variant="Variant.Outlined"
+                              ReadOnly="@ReadOnly"
+                              HelperText="Empty: as soon as an attempt is graded"
+                              Label="Release results at"/>
+            </MudItem>
             <MudItem xs="6" sm="12">
                 <MudTextField T="string" Lines="6"
                               @bind-Value="Test.Description"

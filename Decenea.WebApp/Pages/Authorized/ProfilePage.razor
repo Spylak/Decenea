@@ -1,0 +1,95 @@
+@attribute [Route($"/{Routes.Profile}")]
+@attribute [Authorize]
+@using Decenea.Common.Apis
+@using Decenea.Common.DataTransferObjects.User
+@using Decenea.Common.Requests.User
+@inject IUserApi UserApi
+@inject IAuthApi AuthApi
+@inject ISnackbar Snackbar
+
+<PageTitle>Profile</PageTitle>
+
+<MudGrid Style="max-width: 900px; margin: auto">
+    @if (_profile is null)
+    {
+        <MudItem xs="12"><MudProgressLinear Indeterminate="true"/></MudItem>
+    }
+    else
+    {
+        <MudItem xs="12">
+            <MudText Typo="Typo.h4">@_profile.Email</MudText>
+            <MudText Typo="Typo.subtitle1">Role: @_profile.Role</MudText>
+            @if (!_profile.EmailConfirmed)
+            {
+                <MudAlert Class="mt-2" Severity="Severity.Warning">
+                    Your email address isn't confirmed yet. Confirm it to create tests and groups.
+                    <MudButton Size="Size.Small" OnClick="ResendVerification">Send the link again</MudButton>
+                </MudAlert>
+            }
+        </MudItem>
+        <MudItem xs="12" md="6">
+            <MudCard>
+                <MudCardContent>
+                    <MudText Typo="Typo.h6">Details</MudText>
+                    <MudTextField @bind-Value="_profile.FirstName" Label="First name"/>
+                    <MudTextField @bind-Value="_profile.MiddleName" Label="Middle name"/>
+                    <MudTextField @bind-Value="_profile.LastName" Label="Last name"/>
+                    <MudTextField @bind-Value="_profile.UserName" Label="Username"/>
+                    <MudTextField @bind-Value="_profile.PhoneNumber" Label="Phone"/>
+                </MudCardContent>
+                <MudCardActions><MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Save">Save</MudButton></MudCardActions>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" md="6">
+            <MudCard>
+                <MudCardContent>
+                    <MudText Typo="Typo.h6">Change password</MudText>
+                    <MudTextField @bind-Value="_currentPassword" Label="Current password" InputType="InputType.Password"/>
+                    <MudTextField @bind-Value="_newPassword" Label="New password" InputType="InputType.Password"/>
+                </MudCardContent>
+                <MudCardActions><MudButton Variant="Variant.Filled" OnClick="ChangePassword">Change password</MudButton></MudCardActions>
+            </MudCard>
+        </MudItem>
+    }
+</MudGrid>
+
+@code {
+    private UserDto? _profile;
+    private string _currentPassword = string.Empty;
+    private string _newPassword = string.Empty;
+
+    protected override async Task OnInitializedAsync() => _profile = (await UserApi.GetMe()).Data;
+
+    private async Task Save()
+    {
+        var result = await UserApi.UpdateMe(new UpdateProfileRequest
+        {
+            Version = _profile!.Version,
+            FirstName = _profile.FirstName,
+            MiddleName = _profile.MiddleName ?? string.Empty,
+            LastName = _profile.LastName,
+            UserName = _profile.UserName,
+            PhoneNumber = _profile.PhoneNumber
+        });
+        Report(result.IsError, result.Messages, "Profile saved.");
+        if (result.Data is not null)
+            _profile = result.Data;
+    }
+
+    private async Task ChangePassword()
+    {
+        var result = await UserApi.ChangePassword(new ChangePasswordRequest(_currentPassword, _newPassword));
+        Report(result.IsError, result.Messages, "Password changed. Other devices have been signed out.");
+        if (!result.IsError)
+            _currentPassword = _newPassword = string.Empty;
+    }
+
+    private async Task ResendVerification()
+    {
+        await AuthApi.ResendVerification(new EmailRequest(_profile!.Email));
+        Snackbar.Add("A new confirmation link is on its way.", Severity.Info);
+    }
+
+    private void Report(bool isError, Dictionary<string, string> messages, string success) =>
+        Snackbar.Add(isError ? string.Join(" ", messages.Values) : success, isError ? Severity.Error : Severity.Success);
+}

@@ -1,3 +1,4 @@
+using Decenea.Common.Enums;
 using Decenea.Domain.Aggregates.QuestionAggregate;
 using Decenea.Domain.Aggregates.UserAggregate;
 using Decenea.Domain.Common;
@@ -21,6 +22,13 @@ public class Test : AuditableAggregateRoot
     public required string Title { get; set; }
     public required string Description { get; set; }
     public required int MinutesToComplete { get; set; }
+
+    public ResultsVisibility ResultsVisibility { get; set; }
+
+    /// <summary>When takers can see results; null means as soon as their attempt is graded.</summary>
+    public DateTime? ResultsReleaseAt { get; set; }
+
+    public bool ResultsReleasedAt(DateTime nowUtc) => ResultsReleaseAt is not { } release || release <= nowUtc;
     public static Test Create(
         string title,
         string descripton,
@@ -57,10 +65,12 @@ public class Test : AuditableAggregateRoot
     }
 
     public static Test Update(Test test, string title, string descripton,
-        List<Question>? questions = null)
+        List<Question>? questions = null, int? minutesToComplete = null)
     {
         test.Title = title;
         test.Description = descripton;
+        if (minutesToComplete is not null)
+            test.MinutesToComplete = minutesToComplete.Value;
 
         if (questions != null)
         {
@@ -68,6 +78,17 @@ public class Test : AuditableAggregateRoot
         }
 
         return test;
+    }
+
+    /// <summary>Sets how much a question counts and where it appears; unknown questions are ignored.</summary>
+    public void SetQuestionPlacement(string questionId, double? weight, int? order)
+    {
+        var testQuestion = _testQuestions.FirstOrDefault(tq => tq.QuestionId == questionId);
+        if (testQuestion is null)
+            return;
+
+        testQuestion.Weight = weight;
+        testQuestion.Order = order;
     }
 
     public void AddQuestion(string questionId)
@@ -130,10 +151,11 @@ public class Test : AuditableAggregateRoot
         _testQuestions.AddRange(questionsToAdd);
     }
 
-    /// <summary>Starts <paramref name="userId"/>'s attempt; the clock runs from <paramref name="startTimeUtc"/>.</summary>
-    public static TestUser AddTestUserToTest(Test test, string userId, DateTime startTimeUtc)
+    /// <summary>Starts an attempt for <paramref name="userId"/>; the clock runs from <paramref name="startTimeUtc"/>.</summary>
+    public static TestUser AddTestUserToTest(Test test, string userId, DateTime startTimeUtc,
+        int attemptNumber = 1, DateTime? closesAtUtc = null)
     {
-        var testUser = TestUser.Start(userId, test.Id, startTimeUtc, test.MinutesToComplete);
+        var testUser = TestUser.Start(userId, test.Id, startTimeUtc, test.MinutesToComplete, attemptNumber, closesAtUtc);
         test._testUsers.Add(testUser);
         return testUser;
     }

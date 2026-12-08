@@ -39,8 +39,6 @@ public class User : AuditableAggregateRoot
     public int AccessFailedCount { get; set; }
     public DateTime? LastAccessFailed { get; set; }
     public bool IsVerified { get; set; }
-    public string? RefreshToken { get; set; }
-    public DateTime? RefreshTokenExpiryTime { get; set; }
     public DateTime? DateVerified { get; set; }
     public static ErrorOr<User> Create(string firstName,
         string email,
@@ -62,6 +60,7 @@ public class User : AuditableAggregateRoot
             PasswordHash = passHash,
             LockoutEnabled = true
         };
+        user.Raise(new UserRegistered(user.Id, user.Email));
 
         return user;
     }
@@ -87,6 +86,45 @@ public class User : AuditableAggregateRoot
     {
         AccessFailedCount = 0;
         LockoutEnd = null;
+    }
+
+    /// <summary>
+    /// Confirms the email address. Verified guests become members; addresses listed as bootstrap
+    /// administrators become super admins.
+    /// </summary>
+    public void ConfirmEmail(DateTime nowUtc, bool isBootstrapSuperAdmin = false)
+    {
+        EmailConfirmed = true;
+        IsVerified = true;
+        DateVerified ??= nowUtc;
+
+        if (isBootstrapSuperAdmin)
+            Role = UserRole.SuperAdmin;
+        else if (Role == UserRole.Guest)
+            Role = UserRole.Member;
+    }
+
+    public void RequestEmailVerification() => Raise(new EmailVerificationRequested(Id));
+
+    public void RequestPasswordReset() => Raise(new PasswordResetRequested(Id));
+
+    public void NotifyRegistrationAttempt() => Raise(new RegistrationAttemptedForExistingAccount(Id));
+
+    /// <summary>Sets a new password hash and clears any lockout.</summary>
+    public void SetPassword(string passwordHash)
+    {
+        PasswordHash = passwordHash;
+        AccessFailedCount = 0;
+        LockoutEnd = null;
+    }
+
+    public void UpdateProfile(string firstName, string middleName, string lastName, string? userName, string? phoneNumber)
+    {
+        FirstName = firstName;
+        MiddleName = middleName;
+        LastName = lastName;
+        UserName = userName;
+        PhoneNumber = phoneNumber;
     }
 
     public static ErrorOr<User> Update(User user, string firstName,
