@@ -5,15 +5,26 @@ using Decenea.Infrastructure.Middleware;
 using Decenea.WebAPI.ExceptionHandling;
 using Decenea.WebAPI.RateLimiting;
 using FastEndpoints.Swagger;
+using Npgsql;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Trace;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.AddServiceDefaults();
 
-Log.Logger = new LoggerConfiguration()
-    .MinimumLevel.Information()
-    .WriteTo.Console()
-    .CreateLogger();
+// Serilog writes to the console and forwards every event to the remaining providers, which after
+// ClearProviders is only OpenTelemetry (added by the service defaults), so logs reach the Aspire dashboard.
+builder.Logging.ClearProviders();
+builder.AddServiceDefaults();
+builder.Services.AddSerilog((_, logger) => logger
+        .ReadFrom.Configuration(builder.Configuration)
+        .Enrich.FromLogContext()
+        .WriteTo.Console(),
+    writeToProviders: true);
+
+builder.Services.AddOpenTelemetry()
+    .WithTracing(tracing => tracing.AddNpgsql())
+    .WithMetrics(metrics => metrics.AddMeter("Npgsql"));
 
 builder.Services
     .AddFastEndpoints()
@@ -39,6 +50,14 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 app.UseExceptionHandler();
+app.UseSerilogRequestLogging(options =>
+{
+    options.EnrichDiagnosticContext = (diagnostics, httpContext) =>
+    {
+        diagnostics.Set("UserId", httpContext.User.FindFirst("userId")?.Value);
+        diagnostics.Set("ClientIp", httpContext.Connection.RemoteIpAddress?.ToString());
+    };
+});
 if (allowedOrigins.Length == 0)
     Log.Warning("No Cors:AllowedOrigins configured; browsers on other origins cannot call the API");
 app.UseCors(webAppCorsPolicy);

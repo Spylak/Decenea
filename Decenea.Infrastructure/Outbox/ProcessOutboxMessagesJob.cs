@@ -20,7 +20,7 @@ internal sealed class ProcessOutboxMessagesJob : IJob
 
     public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken = default)
     {
-        Log.Information("Beginning to process outbox messages");
+        Log.Debug("Beginning to process outbox messages");
         
         var outboxMessages = await _dbContext
             .Set<OutboxMessage>()
@@ -62,6 +62,6 @@ internal sealed class ProcessOutboxMessagesJob : IJob
 
         _dbContext.Set<OutboxMessage>().UpdateRange(outboxMessages);
         await transaction.CommitAsync(cancellationToken);
-        Log.Information("Completed processing outbox messages");
+        Log.Debug("Completed processing outbox messages");
     }
 }
