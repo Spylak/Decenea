@@ -14,6 +14,8 @@ public static class ContentValidation
             var parsed = QuestionContent.Parse(question.QuestionType, question.SerializedQuestionContent);
             if (parsed.IsError)
                 errors.Add(Error.Validation($"Questions[{index}].Content", parsed.FirstError.Description));
+            if (question.Weight is <= 0 or double.NaN)
+                errors.Add(Error.Validation($"Questions[{index}].Weight", "A question's weight must be greater than zero."));
         }
 
         return errors;

@@ -1,3 +1,4 @@
+using Decenea.Common.DataTransferObjects.Question;
 using Decenea.Common.DataTransferObjects.Answer;
 using Decenea.Common.DataTransferObjects.Group;
 using Decenea.Common.DataTransferObjects.Test;
@@ -32,7 +33,7 @@ public static class TestMapper
         testDto.Id = test.Id;
         testDto.Questions = includeQuestions ? test.TestQuestions
             .Where(i => i.Question != null)
-            .Select(i => i.Question!.QuestionToQuestionDto())
+            .Select(i => i.Question!.QuestionToQuestionDto().WithPlacement(i))
             .ToList() : [];
 
         testDto.TestUsers = includeTestUsers
@@ -82,7 +83,7 @@ public static class TestMapper
         activeTestDto.Id = test.Id;
         activeTestDto.Questions = test.TestQuestions
             .Where(i => i.Question != null)
-            .Select(i => i.Question!.QuestionToQuestionDto())
+            .Select(i => i.Question!.QuestionToQuestionDto().WithPlacement(i))
             .ToList();
 
         var attempt = test.TestUsers.FirstOrDefault(i => i.UserId == userId);
@@ -106,6 +107,13 @@ public static class TestMapper
             .ToList();
 
         return activeTestDto;
+    }
+
+    public static QuestionDto WithPlacement(this QuestionDto dto, TestQuestion testQuestion)
+    {
+        dto.Weight = testQuestion.Weight;
+        dto.Order = testQuestion.Order;
+        return dto;
     }
 
     public static TestAttemptDto ToAttemptDto(this TestUser attempt) => new()

@@ -26,6 +26,42 @@ public class TestUser : AuditableEntity, IHasDomainEvents
 
     public bool IsOpen => Status == AttemptStatus.InProgress;
 
+    public double? Score { get; set; }
+    public double? MaxScore { get; set; }
+    public DateTime? GradedAt { get; set; }
+    public bool IsGraded => GradedAt is not null;
+
+    /// <summary>
+    /// Scores every question of the test (each worth its weight, 1 by default); unanswered questions earn 0.
+    /// <paramref name="questions"/> must include each question and its answer key.
+    /// </summary>
+    public void Grade(IEnumerable<TestQuestion> questions, DateTime nowUtc)
+    {
+        if (IsOpen)
+            throw new InvalidOperationException("An attempt is graded only after it finishes.");
+
+        double score = 0, maxScore = 0;
+        foreach (var testQuestion in questions)
+        {
+            var weight = testQuestion.Weight ?? TestQuestion.DefaultWeight;
+            maxScore += weight;
+
+            var answer = TestAnswers.FirstOrDefault(a => a.QuestionId == testQuestion.QuestionId);
+            var question = testQuestion.Question;
+            if (answer is null || question?.Answer is null)
+                continue;
+
+            var fraction = Grading.AnswerGrader.Grade(question.QuestionType, question.Answer.SerializedAnsweredContent,
+                answer.SerializedQuestionContent);
+            answer.Score = Math.Round(fraction * weight, 4);
+            score += answer.Score.Value;
+        }
+
+        Score = Math.Round(score, 4);
+        MaxScore = maxScore;
+        GradedAt = nowUtc;
+    }
+
     private readonly List<IDomainEvent> _domainEvents = [];
     public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
     public void ClearDomainEvents() => _domainEvents.Clear();

@@ -274,6 +274,9 @@ namespace Decenea.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<double?>("Score")
+                        .HasColumnType("double precision");
+
                     b.Property<string>("SerializedQuestionContent")
                         .IsRequired()
                         .HasColumnType("jsonb");
@@ -398,6 +401,9 @@ namespace Decenea.Infrastructure.Migrations
                     b.Property<DateTime?>("FinishedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("GradedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("LastModifiedBy")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -405,6 +411,12 @@ namespace Decenea.Infrastructure.Migrations
 
                     b.Property<DateTime>("LastModifiedByTimestampUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<double?>("MaxScore")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Score")
+                        .HasColumnType("double precision");
 
                     b.Property<DateTime?>("StartTime")
                         .HasColumnType("timestamp with time zone");

@@ -21,6 +21,15 @@ public class CreateTestCommandHandler : ICommandHandler<CreateTestCommand, Error
         if (contentErrors.Count > 0)
             return contentErrors;
 
+        var questions = command.Questions?
+            .Select(dto => (Dto: dto, Question: Domain.Aggregates.QuestionAggregate.Question.Create(
+                dto.Description,
+                dto.Title,
+                command.UserId,
+                dto.QuestionType,
+                dto.SerializedQuestionContent)))
+            .ToList();
+
         var createResult = Domain
             .Aggregates
             .TestAggregate
@@ -29,13 +38,10 @@ public class CreateTestCommandHandler : ICommandHandler<CreateTestCommand, Error
                 command.Description,
                 command.UserId,
                 command.MinutesToComplete,
-                command.Questions?.Select(i => Domain.Aggregates.QuestionAggregate.Question.Create(
-                    i.Description,
-                    i.Title,
-                    command.UserId,
-                    i.QuestionType,
-                    i.SerializedQuestionContent
-                )).ToList());
+                questions?.Select(q => q.Question).ToList());
+
+        foreach (var (dto, question) in questions ?? [])
+            createResult.SetQuestionPlacement(question.Id, dto.Weight, dto.Order);
 
         _dbContext.ModifiedBy = command.UserId;
         await _dbContext.Set<Domain.Aggregates.TestAggregate.Test>()

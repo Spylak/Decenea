@@ -70,6 +70,17 @@ public class Test : AuditableAggregateRoot
         return test;
     }
 
+    /// <summary>Sets how much a question counts and where it appears; unknown questions are ignored.</summary>
+    public void SetQuestionPlacement(string questionId, double? weight, int? order)
+    {
+        var testQuestion = _testQuestions.FirstOrDefault(tq => tq.QuestionId == questionId);
+        if (testQuestion is null)
+            return;
+
+        testQuestion.Weight = weight;
+        testQuestion.Order = order;
+    }
+
     public void AddQuestion(string questionId)
     {
         _testQuestions.Add(new TestQuestion()

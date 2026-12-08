@@ -44,6 +44,12 @@ public class UpdateTestCommandHandler : ICommandHandler<UpdateTestCommand, Error
                 .Select(q => q.QuestionDtoToQuestion())
                 .ToList());
 
+        foreach (var dto in command.Questions ?? [])
+        {
+            if (dto.Id is not null)
+                existingTest.SetQuestionPlacement(dto.Id, dto.Weight, dto.Order);
+        }
+
         _dbContext.Set<Domain.Aggregates.TestAggregate.Test>().Update(existingTest);
         var result = await _dbContext.SaveChangesAsync(cancellationToken);
         if (result.IsError)
