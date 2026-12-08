@@ -49,3 +49,4 @@ app.UseSwaggerGen();
 app.UseMiddleware<HttpContextMiddleware>();
 
 app.Run();
+public partial class Program;
