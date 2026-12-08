@@ -1,16 +1,15 @@
 namespace Decenea.Domain.Common;
 
-public abstract class AuditableAggregateRoot : AuditableEntity
+public abstract class AuditableAggregateRoot : AuditableEntity, IHasDomainEvents
 {
     protected AuditableAggregateRoot() { }
 
-    protected readonly Queue<IDomainEvent> _domainEvents = new();
+    private readonly List<IDomainEvent> _domainEvents = [];
 
-    public Queue<IDomainEvent> PopDomainEvents()
-    {
-        var copy = _domainEvents.ToList();
-        _domainEvents.Clear();
+    public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
 
-        return new Queue<IDomainEvent>(copy);
-    }
+    /// <summary>Records an event; it is written to the outbox in the same transaction as this aggregate.</summary>
+    protected void Raise(IDomainEvent domainEvent) => _domainEvents.Add(domainEvent);
+
+    public void ClearDomainEvents() => _domainEvents.Clear();
 }

@@ -1,8 +1,8 @@
-using FastEndpoints;
-
 namespace Decenea.Domain.Common;
 
-public interface IDomainEvent : IEvent
+/// <summary>Something that happened in the domain, delivered after commit through the outbox.</summary>
+public interface IDomainEvent
 {
-    public string Id { get; init; }
+    string Id { get; init; }
+    DateTime OccurredOnUtc { get; init; }
 }

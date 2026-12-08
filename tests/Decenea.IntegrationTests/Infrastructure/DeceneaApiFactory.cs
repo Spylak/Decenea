@@ -1,4 +1,8 @@
+using Decenea.Application.Abstractions.Messaging;
+using Decenea.Domain.Aggregates.UserAggregate;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Testcontainers.PostgreSql;
 
@@ -34,6 +38,9 @@ public class DeceneaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Auth:JWTSigningKey", SigningKey);
         builder.UseSetting("Auth:Pepper", Convert.ToBase64String("integration-tests-pepper"u8.ToArray()));
         builder.UseSetting("Cors:AllowedOrigins:0", WebAppOrigin);
+        builder.UseSetting("Outbox:IntervalInSeconds", "1");
+        builder.ConfigureTestServices(services =>
+            services.AddScoped<IDomainEventHandler<UserRegistered>, CapturingUserRegisteredHandler>());
         // Every test client shares one address; keep auth throttling out of the way except where tested.
         builder.UseSetting("RateLimiting:Auth:PermitLimit", AuthPermitLimit.ToString());
     }

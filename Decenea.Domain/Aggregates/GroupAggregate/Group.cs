@@ -43,5 +43,6 @@ public class Group : AuditableAggregateRoot
             GroupId = groupId,
             Alias = alias
         });
+        Raise(new GroupMemberAdded(groupId, userEmail, groupRole));
     }
 }

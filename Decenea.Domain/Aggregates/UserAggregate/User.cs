@@ -60,6 +60,7 @@ public class User : AuditableAggregateRoot
             PasswordHash = passHash,
             LockoutEnabled = true
         };
+        user.Raise(new UserRegistered(user.Id, user.Email));
 
         return user;
     }

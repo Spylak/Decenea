@@ -15,6 +15,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\Decenea.Application\Decenea.Application.csproj" />
+        <ProjectReference Include="..\..\Decenea.Infrastructure\Decenea.Infrastructure.csproj" />
     </ItemGroup>
 
     <ItemGroup>
