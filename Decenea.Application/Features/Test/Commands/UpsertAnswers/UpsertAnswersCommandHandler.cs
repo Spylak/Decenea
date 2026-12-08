@@ -110,7 +110,7 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
         var result = savedAnswers
             .Select(i => new TestAnswerDto
             {
-                Id = i.QuestionId,
+                Id = i.Id,
                 QuestionId = i.QuestionId,
                 SerializedQuestionContent = i.SerializedQuestionContent,
                 Version = i.Version

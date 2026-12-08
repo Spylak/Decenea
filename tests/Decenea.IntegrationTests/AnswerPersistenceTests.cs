@@ -5,7 +5,7 @@ using Decenea.IntegrationTests.Infrastructure;
 
 namespace Decenea.IntegrationTests;
 
-/// <summary>Regression tests for #1: edits to answers must be persisted.</summary>
+/// <summary>Regression tests for #1 (edits persisted) and #7 (answer id and version returned).</summary>
 [Collection(ApiCollection.Name)]
 public sealed class AnswerPersistenceTests(DeceneaApiFactory factory)
 {
@@ -77,5 +77,33 @@ public sealed class AnswerPersistenceTests(DeceneaApiFactory factory)
         stale.IsError.ShouldBeTrue();
         var answer = (await ReloadAnswersAsync(scenario)).ShouldHaveSingleItem();
         TestScenario.PickedChoice(answer.SerializedQuestionContent).ShouldBe("Lyon");
+    }
+
+    [Fact]
+    public async Task Upsert_returns_the_answer_id_and_current_version()
+    {
+        var (scenario, questionId) = await OpenTestAsync(factory);
+
+        var first = (await SubmitAsync(scenario, questionId, "Lyon")).Data!.ShouldHaveSingleItem();
+        var stored = (await ReloadAnswersAsync(scenario)).ShouldHaveSingleItem();
+
+        first.Id.ShouldNotBe(questionId);
+        first.Id.ShouldBe(stored.Id);
+        first.Version.ShouldNotBeNullOrEmpty();
+        first.Version.ShouldBe(stored.Version);
+    }
+
+    [Fact]
+    public async Task The_returned_version_can_be_used_for_the_next_edit()
+    {
+        var (scenario, questionId) = await OpenTestAsync(factory);
+        var first = (await SubmitAsync(scenario, questionId, "Lyon")).Data!.Single();
+
+        var second = await SubmitAsync(scenario, questionId, "Paris", first.Version);
+
+        second.IsError.ShouldBeFalse(string.Join(", ", second.Messages.Values));
+        var updated = second.Data!.ShouldHaveSingleItem();
+        updated.Id.ShouldBe(first.Id);
+        updated.Version.ShouldNotBe(first.Version);
     }
 }

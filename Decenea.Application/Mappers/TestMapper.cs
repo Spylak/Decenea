@@ -87,7 +87,8 @@ public static class TestMapper
             {
                 QuestionId = i.QuestionId,
                 Id = i.Id,
-                SerializedQuestionContent = i.SerializedQuestionContent
+                SerializedQuestionContent = i.SerializedQuestionContent,
+                Version = i.Version
             })
             .ToList();
         
