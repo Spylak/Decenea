@@ -1,5 +1,6 @@
 using Decenea.Application.Abstractions.Persistance;
 using Decenea.Common.DataTransferObjects.Answer;
+using Decenea.Common.Extensions;
 using Decenea.Domain.Aggregates.TestAggregate;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
@@ -52,61 +53,61 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
         var testQuestionIds = testUser
             .Test?
             .TestQuestions
-            .Where(i => command.Answers.Select(j => j.QuestionId).Contains(i.QuestionId))
             .Select(i => i.QuestionId)
-            .ToList();
-        
+            .ToHashSet();
+
         if (testQuestionIds == null)
             return Error.NotFound(description:"Test questions not found");
 
-        var addAnswers = command
+        // One answer per question: the last one in the request wins.
+        var requestedAnswers = command
             .Answers
-            .Where(i => i.Version is null)
             .Where(i => testQuestionIds.Contains(i.QuestionId))
-            .Select(a => new TestAnswer()
+            .GroupBy(i => i.QuestionId)
+            .Select(g => g.Last())
+            .ToList();
+
+        var savedAnswers = new List<TestAnswer>();
+        foreach (var requested in requestedAnswers)
+        {
+            var existing = testUser.TestAnswers.FirstOrDefault(i => i.QuestionId == requested.QuestionId);
+            if (existing is null)
             {
-                QuestionId = a.QuestionId,
-                TestUserId = testUser.Id,
-                SerializedQuestionContent = a.SerializedQuestionContent,
-            })
-            .ToList();
-        
-        var updateAnswers = command
-            .Answers
-            .Where(i => i.Version is not null)
-            .Where(i => testQuestionIds.Contains(i.QuestionId))
-            .ToList();
-        
-        var existingAnswers = new List<TestAnswer>();
-        if (updateAnswers.Count > 0)
-        {
-            existingAnswers = testUser.TestAnswers
-                .Where(i => updateAnswers.Any(a => a.QuestionId == i.QuestionId))
-                .ToList();
-        }
-        
-        testUser.TestAnswers.AddRange(addAnswers);
-        
-        foreach (var answer in updateAnswers)
-        {
-            answer.SerializedQuestionContent = command
-                .Answers
-                .First(i => i.Id == answer.Id)
-                .SerializedQuestionContent;
+                existing = new TestAnswer
+                {
+                    QuestionId = requested.QuestionId,
+                    TestUserId = testUser.Id,
+                    SerializedQuestionContent = requested.SerializedQuestionContent,
+                };
+                testUser.TestAnswers.Add(existing);
+            }
+            else
+            {
+                if (requested.Version is not null && requested.Version != existing.Version)
+                    return ErrorOrExt.ConcurrencyError(new TestAnswerDto
+                    {
+                        Id = existing.Id,
+                        QuestionId = existing.QuestionId,
+                        SerializedQuestionContent = existing.SerializedQuestionContent,
+                        Version = existing.Version
+                    });
+
+                existing.SerializedQuestionContent = requested.SerializedQuestionContent;
+            }
+
+            savedAnswers.Add(existing);
         }
 
         if (isNewTestUser)
         {
             await _dbContext.Set<TestUser>().AddAsync(testUser, ct);
         }
-        else
-        {
-            _dbContext.Set<TestUser>().Update(testUser);
-        }
 
-        await _dbContext.SaveChangesAsync(ct);
+        var saveResult = await _dbContext.SaveChangesAsync(ct);
+        if (saveResult.IsError)
+            return saveResult.Errors;
 
-        var result = addAnswers.Union(existingAnswers)
+        var result = savedAnswers
             .Select(i => new TestAnswerDto
             {
                 Id = i.QuestionId,

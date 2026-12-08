@@ -290,7 +290,8 @@ namespace Decenea.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TestUserId");
+                    b.HasIndex("TestUserId", "QuestionId")
+                        .IsUnique();
 
                     b.ToTable("TestAnswers", (string)null);
                 });
