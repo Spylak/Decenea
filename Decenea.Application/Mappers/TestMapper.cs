@@ -60,6 +60,7 @@ public static class TestMapper
     /// </summary>
     public static ActiveTestDto TestToActiveTestDto(this Test test,
         string userId,
+        DateTime nowUtc,
         ActiveTestDto? activeTestDto = null)
     {
         if (activeTestDto != null)
@@ -83,6 +84,11 @@ public static class TestMapper
             .Where(i => i.Question != null)
             .Select(i => i.Question!.QuestionToQuestionDto())
             .ToList();
+
+        var attempt = test.TestUsers.FirstOrDefault(i => i.UserId == userId);
+        activeTestDto.StartingTime = attempt?.StartTime;
+        activeTestDto.EndTime = attempt is { HasTimeLimit: true } ? attempt.EndTime : null;
+        activeTestDto.SecondsRemaining = attempt?.SecondsRemainingAt(nowUtc);
 
         activeTestDto.TestAnswers = test
             .TestUsers

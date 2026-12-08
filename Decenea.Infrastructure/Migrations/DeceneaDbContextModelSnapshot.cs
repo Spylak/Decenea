@@ -403,6 +403,9 @@ namespace Decenea.Infrastructure.Migrations
                     b.Property<DateTime>("LastModifiedByTimestampUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("StartTime")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("TestId")
                         .IsRequired()
                         .HasColumnType("character varying(26)");

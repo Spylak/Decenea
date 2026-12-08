@@ -1,14 +1,19 @@
 @attribute [Route($"/{Routes.OnGoingTest}/{{testId}}")]
 @attribute [Authorize]
+@using Decenea.WebApp.Components.Countdown
 
 <PageTitle>OnGoingTestPage</PageTitle>
 
 <MudGrid Spacing="0">
     @if (!SubmittedTest)
     {
-        if (TestContainer.OngoingTest?.StartingTime > DateTime.Now)
+        if (TimeIsUp)
         {
-            <h4>The test is starting in @((TestContainer.OngoingTest.StartingTime.Value - DateTime.Now).ToString("mm:ss")))</h4>
+            <p>The time for this test is up.</p>
+        }
+        else if (TestContainer.OngoingTest?.StartingTime > DateTime.UtcNow)
+        {
+            <h4>The test is starting in @((TestContainer.OngoingTest.StartingTime.Value - DateTime.UtcNow).ToString("mm:ss")))</h4>
             <h4>Or you can start now</h4>
             <MudButton Size="Size.Medium" Color="Color.Primary" Variant="Variant.Filled" OnClick="@StartTest">Start Test!</MudButton>
         }
@@ -20,11 +25,12 @@
         }
         else
         {
-            @* <MudItem xs="12"> *@
-            @*     <Countdown TotalTimeInSeconds="@((int)((TestContainer.OngoingTest?.FinishTime - DateTime.Now)?.TotalSeconds??0))" *@
-            @*                Finished="b => Console.WriteLine(b)" *@
-            @*                ></Countdown> *@
-            @* </MudItem> *@
+            @if (TestContainer.OngoingTest?.SecondsRemaining is int secondsRemaining)
+            {
+                <MudItem xs="12">
+                    <Countdown TotalTimeInSeconds="@secondsRemaining" Finished="@(_ => OnTimeUp())"></Countdown>
+                </MudItem>
+            }
             if (TestContainer.OngoingTest?.GenericQuestionModels.Any() ?? false)
             {
                 <MudItem xs="12" Style="display: flex;">

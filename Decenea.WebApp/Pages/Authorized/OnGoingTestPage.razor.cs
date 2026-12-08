@@ -25,12 +25,13 @@ public partial class OnGoingTestPage
     private bool IsServerConnected = true;
     private bool SubmittedTest = false;
     private readonly Dictionary<int, GenericQuestionModel> _genericQuestionModels = new();
+    private bool TimeIsUp => TestContainer.OngoingTest?.SecondsRemaining == 0;
 
     private async Task StartTest()
     {
         if (TestContainer.OngoingTest is not null)
         {
-            TestContainer.OngoingTest.StartingTime = DateTime.Now;
+            TestContainer.OngoingTest.StartingTime = DateTime.UtcNow;
         }
 
         await IndexedDb.OngoingTest.AddAsync(TestContainer.OngoingTest);
@@ -54,6 +55,11 @@ public partial class OnGoingTestPage
 
             TestContainer.OngoingTest = testApiResponseResult.Data?.ToTestModel();
         }
+
+        // The server owns the clock: keep its times even when resuming from the local copy.
+        var serverTimes = TestContainer.OngoingTest is { } loaded
+            ? (loaded.StartingTime, loaded.EndTime, loaded.SecondsRemaining)
+            : default;
 
         var keys = await IndexedDb.GetKeysAsync();
         if (keys.IsSuccess)
@@ -82,6 +88,11 @@ public partial class OnGoingTestPage
                 return;
         }
 
+        if (TestContainer.OngoingTest is not null)
+        {
+            (TestContainer.OngoingTest.StartingTime, TestContainer.OngoingTest.EndTime, TestContainer.OngoingTest.SecondsRemaining) = serverTimes;
+        }
+
         for (int i = 0; i < TestContainer.OngoingTest?.GenericQuestionModels.Count; i++)
         {
             TestContainer.OngoingTest.GenericQuestionModels[i].Order = i;
@@ -97,6 +108,18 @@ public partial class OnGoingTestPage
         {
             ActiveQuestionIndex++;
         }
+    }
+
+    private async Task OnTimeUp()
+    {
+        await InvokeAsync(async () =>
+        {
+            if (SubmittedTest || TestContainer.OngoingTest is null)
+                return;
+
+            Snackbar.Add(Messages.TimeIsUp, Severity.Warning);
+            await Submit();
+        });
     }
 
     private async Task Submit()

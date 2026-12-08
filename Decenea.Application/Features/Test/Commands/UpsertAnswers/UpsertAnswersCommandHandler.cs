@@ -19,12 +19,13 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
     public async Task<ErrorOr<List<TestAnswerDto>>> ExecuteAsync(UpsertAnswersCommand command, CancellationToken ct)
     {
         _dbContext.ModifiedBy = command.UserId;
+        var now = DateTime.UtcNow;
         var testUser = await _dbContext.Set<TestUser>()
             .Include(i => i.TestAnswers)
             .Include(i => i.Test)
             .ThenInclude(i => i!.TestQuestions)
             .AsSplitQuery()
-            .FirstOrDefaultAsync(i => i.EndTime >= DateTime.UtcNow && i.UserId == command.UserId && i.TestId == command.TestId, ct);
+            .FirstOrDefaultAsync(i => i.UserId == command.UserId && i.TestId == command.TestId, ct);
         var isNewTestUser = false;
         
         if (testUser == null)
@@ -32,23 +33,22 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
             var testGroup = await _dbContext.Set<TestGroup>()
                 .Include(i => i.Test)
                 .ThenInclude(i => i!.TestQuestions)
-                .FirstOrDefaultAsync(i => i.TestId.Equals(command.TestId) 
+                .FirstOrDefaultAsync(i => i.TestId.Equals(command.TestId) && i.EndTime >= now
                                           && i.Group!.GroupMembers.Select(j => j.GroupUserEmail).Contains(command.UserEmail), ct);
             
-            if (testGroup is not null)
+            if (testGroup?.Test is not null)
             {
-                testUser = new TestUser()
-                {
-                    UserId = command.UserId,
-                    TestId = command.TestId,
-                    Test = testGroup.Test
-                };
+                testUser = TestUser.Start(command.UserId, command.TestId, now, testGroup.Test.MinutesToComplete);
+                testUser.Test = testGroup.Test;
                 isNewTestUser = true;
             }
         }
         
         if (testUser == null)
             return Error.NotFound(description:"Test user not found");
+
+        if (!testUser.AcceptsAnswersAt(now))
+            return Error.Forbidden(code: "Test.TimeUp", description: "The time limit for this test has passed.");
 
         var testQuestionIds = testUser
             .Test?

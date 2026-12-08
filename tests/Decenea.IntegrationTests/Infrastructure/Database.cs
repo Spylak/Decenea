@@ -19,4 +19,15 @@ public static class Database
             .AsNoTracking()
             .Where(u => u.TestId == testId)
             .ToListAsync());
+
+    /// <summary>Moves a taker's deadline, standing in for the clock running out.</summary>
+    public static async Task SetAttemptEndTimeAsync(this DeceneaApiFactory factory, string testId, string userId, DateTime endTimeUtc)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<IDeceneaDbContext>();
+        var updated = await db.Set<Domain.Aggregates.TestAggregate.TestUser>()
+            .Where(u => u.TestId == testId && u.UserId == userId)
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.EndTime, endTimeUtc));
+        updated.ShouldBe(1);
+    }
 }

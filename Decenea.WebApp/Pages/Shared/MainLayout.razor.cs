@@ -46,7 +46,7 @@ public partial class MainLayout
             var onGoingTest = onGoingTests.Data.FirstOrDefault();
             if (onGoingTest is not null)
             {
-                if (onGoingTest.FinishTime <= DateTime.Now)
+                if (onGoingTest.FinishTime <= DateTime.UtcNow)
                 {
                     var result = await IndexedDb.CompletedTests.AddAsync(onGoingTest);
                     if (result.IsSuccess)

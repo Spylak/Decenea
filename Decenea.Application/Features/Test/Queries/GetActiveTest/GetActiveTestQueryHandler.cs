@@ -39,12 +39,12 @@ public class GetActiveTestQueryHandler : ICommandHandler<GetActiveTestQuery, Err
         if (test.TestUsers.All(u => u.UserId != query.UserId))
         {
             _dbContext.ModifiedBy = query.UserId;
-            Domain.Aggregates.TestAggregate.Test.AddTestUserToTest(test, query.UserId);
+            Domain.Aggregates.TestAggregate.Test.AddTestUserToTest(test, query.UserId, now);
             var saveResult = await _dbContext.SaveChangesAsync(cancellationToken);
             if (saveResult.IsError)
                 return saveResult.Errors;
         }
 
-        return test.TestToActiveTestDto(query.UserId);
+        return test.TestToActiveTestDto(query.UserId, now);
     }
 }
