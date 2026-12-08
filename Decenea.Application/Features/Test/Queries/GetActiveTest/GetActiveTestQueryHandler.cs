@@ -69,6 +69,6 @@ public class GetActiveTestQueryHandler : ICommandHandler<GetActiveTestQuery, Err
             await _dbContext.SaveChangesAsync(cancellationToken);
         }
         
-        return test.TestToActiveTestDto();
+        return test.TestToActiveTestDto(query.UserId);
     }
 }

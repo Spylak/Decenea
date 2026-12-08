@@ -55,7 +55,11 @@ public static class TestMapper
         
         return testDto;
     }
+    /// <summary>
+    /// Maps a test for the user taking it. Only <paramref name="userId"/>'s own answers are included.
+    /// </summary>
     public static ActiveTestDto TestToActiveTestDto(this Test test,
+        string userId,
         ActiveTestDto? activeTestDto = null)
     {
         if (activeTestDto != null)
@@ -82,6 +86,7 @@ public static class TestMapper
 
         activeTestDto.TestAnswers = test
             .TestUsers
+            .Where(i => i.UserId == userId)
             .SelectMany(i => i.TestAnswers)
             .Select(i => new TestAnswerDto
             {
