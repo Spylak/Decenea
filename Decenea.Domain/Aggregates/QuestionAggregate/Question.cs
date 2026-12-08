@@ -9,7 +9,7 @@ public class Question : AuditableAggregateRoot
 {
     public required string UserId { get; set; }
     public QuestionAnswer? Answer { get; set; }
-    private List<TestQuestion> _testQuestions = new ();
+    private List<TestQuestion> _testQuestions = new();
     public IReadOnlyCollection<TestQuestion> TestQuestions => _testQuestions.AsReadOnly();
     public required string Description { get; set; }
     public required string Title { get; set; }
@@ -48,7 +48,7 @@ public class Question : AuditableAggregateRoot
         }
         return question;
     }
-    
+
     public Question Update(
         string description,
         string title,
@@ -56,7 +56,7 @@ public class Question : AuditableAggregateRoot
     {
         if (string.IsNullOrWhiteSpace(description))
             throw new ArgumentException("Description cannot be empty", nameof(description));
-        
+
         if (string.IsNullOrWhiteSpace(serializedAnsweredContent))
             throw new ArgumentException("Question content cannot be empty", nameof(serializedAnsweredContent));
 

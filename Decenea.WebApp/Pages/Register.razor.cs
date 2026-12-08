@@ -14,7 +14,7 @@ public partial class Register
     private RegisterUserRequest Request { get; set; } = new();
     private MudForm form;
     private RegisterUserRequestValidator RegisterUserRequestValidator = new RegisterUserRequestValidator();
-    
+
     private string? PasswordMatch(string arg)
     {
         if (Request.Password != arg)
@@ -49,5 +49,5 @@ public partial class Register
 
 public class RegisterUserRequestValidator : AbstractValidator<RegisterUserRequest>
 {
-    
+
 }

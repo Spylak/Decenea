@@ -7,7 +7,7 @@ namespace Decenea.Application.Helpers;
 public class PasswordHelper
 {
     private readonly PasswordOptions _passwordOptions;
-    private const int _keySize = 64; 
+    private const int _keySize = 64;
     private const int _iterations = 600000;
     private readonly HashAlgorithmName _hashAlgorithm = HashAlgorithmName.SHA512;
     private readonly byte[]? _pepper;
@@ -24,7 +24,7 @@ public class PasswordHelper
             RequireUppercase = true
         };
     }
-    
+
     public PasswordHelper(byte[] pepper, PasswordOptions? passwordOptions = null)
     {
         _passwordOptions = passwordOptions ?? new PasswordOptions()

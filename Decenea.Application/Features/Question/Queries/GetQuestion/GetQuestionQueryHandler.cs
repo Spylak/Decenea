@@ -18,12 +18,12 @@ public class GetQuestionQueryHandler : ICommandHandler<GetQuestionQuery, ErrorOr
         var questionDto = await _dbContext
             .Set<Domain.Aggregates.QuestionAggregate.Question>()
             .FirstOrDefaultAsync(i => i.UserId == query.UserId && i.Id == query.QuestionId, ct);
-        
+
         if (questionDto == null)
         {
-            return Error.NotFound(description:"Question not found");
+            return Error.NotFound(description: "Question not found");
         }
-        
+
         return questionDto.QuestionToQuestionDto();
     }
 }

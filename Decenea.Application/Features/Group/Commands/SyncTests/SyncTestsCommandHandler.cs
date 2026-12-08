@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Decenea.Application.Features.Group.Commands.SyncTests;
 
 public class SyncTestsCommandHandler : ICommandHandler<SyncTestsCommand, ErrorOr<bool>>
-{    
+{
     private readonly IDeceneaDbContext _dbContext;
 
     public SyncTestsCommandHandler(IDeceneaDbContext dbContext)
@@ -20,12 +20,12 @@ public class SyncTestsCommandHandler : ICommandHandler<SyncTestsCommand, ErrorOr
         var group = await _dbContext
             .Set<Domain.Aggregates.GroupAggregate.Group>()
             .Include(i => i.TestGroups)
-            .FirstOrDefaultAsync(i => i.Id == command.GroupId && 
+            .FirstOrDefaultAsync(i => i.Id == command.GroupId &&
                                       i.GroupMembers.Any(j => j.GroupUserEmail == command.UserEmail && j.GroupRole == GroupRole.Owner), cancellationToken);
-        
-        if(group is null)
+
+        if (group is null)
             return Error.NotFound(description: "Group not found.");
-        
+
         _dbContext.ModifiedBy = command.UserId;
         group.SyncTests(command.TestIds);
         _dbContext.Set<Domain.Aggregates.GroupAggregate.Group>().Update(group);

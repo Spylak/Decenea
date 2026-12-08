@@ -27,7 +27,7 @@ public class TestUserConfiguration : AuditableEntityConfiguration<TestUser>
             .WithMany(u => u.TestUsers)
             .HasForeignKey(tq => tq.UserId)
             .OnDelete(DeleteBehavior.Cascade);
-        
+
         builder.HasMany(tq => tq.TestAnswers)
             .WithOne(u => u.TestUser)
             .HasForeignKey(tq => tq.TestUserId)

@@ -15,15 +15,15 @@ public class UpsertAnswersEndpoint : Endpoint<UpsertAnswersRequest, ApiResponseR
     {
         Post(RouteConstants.AnswersUpsert);
     }
-    
+
     public override async Task<ApiResponseResult<List<TestAnswerDto>>> ExecuteAsync(UpsertAnswersRequest req, CancellationToken ct)
     {
         var userId = HttpContext.User.FindFirst("userId")?.Value;
         var userEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
-        
-        if(userId is null || userEmail is null)
+
+        if (userId is null || userEmail is null)
             return new ApiResponseResult<List<TestAnswerDto>>(null, true, "Invalid JWT.");
-        
+
         var result = await new UpsertAnswersCommand
         {
             UserId = userId,
@@ -31,7 +31,7 @@ public class UpsertAnswersEndpoint : Endpoint<UpsertAnswersRequest, ApiResponseR
             TestId = req.TestId,
             Answers = req.Answers
         }.ExecuteAsync(ct);
-        
+
         return new ApiResponseResult<List<TestAnswerDto>>(result.Value, result.IsError, result.ErrorsOrEmptyList.ToErrorDictionary());
     }
 }

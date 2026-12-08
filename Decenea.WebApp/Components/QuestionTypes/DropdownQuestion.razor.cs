@@ -11,7 +11,7 @@ public partial class DropdownQuestion
     public GenericQuestionModel? DropdownQuestionBaseModel { get; set; }
     [Parameter] public EventCallback<GenericQuestionModel> DropdownQuestionBaseModelChanged { get; set; }
     private GenericQuestionModel<Dropdown> DropdownQuestionModel { get; set; } = InitializeGenericQuestionModel();
-    
+
     protected override void OnParametersSet()
     {
         DropdownQuestionModel = GenericQuestionModel.ConvertToGenericModel<Dropdown>(DropdownQuestionBaseModel ?? InitializeGenericQuestionModel());
@@ -23,7 +23,7 @@ public partial class DropdownQuestion
         public string Input { get; set; } = "";
         public Dropdown.SubQuestion SubQuestion { get; set; } = new();
     }
-    
+
     private List<Field> Fields { get; set; } = [];
 
     private async Task CreateSample()
@@ -40,7 +40,7 @@ public partial class DropdownQuestion
             QuestionType = QuestionType.Dropdown,
         };
     }
-    
+
     private void Reset()
     {
         DropdownQuestionModel = InitializeGenericQuestionModel();
@@ -54,13 +54,13 @@ public partial class DropdownQuestion
 
     private void PopulateFields()
     {
-        Fields = DropdownQuestionModel.QuestionContent.SubQuestions.Select( i => new Field()
+        Fields = DropdownQuestionModel.QuestionContent.SubQuestions.Select(i => new Field()
         {
             Input = "",
             SubQuestion = i
         }).ToList();
     }
-    
+
     protected override void OnInitialized()
     {
         PopulateFields();
@@ -78,13 +78,13 @@ public partial class DropdownQuestion
             }
         });
     }
-    
+
     private void RemoveField(Field field)
     {
         Fields.Remove(field);
     }
-    
-    private void AddChoice(Field field,string input)
+
+    private void AddChoice(Field field, string input)
     {
         if (!field.SubQuestion.Choices.Select(i => i.Text).Contains(input))
         {
@@ -95,14 +95,14 @@ public partial class DropdownQuestion
             field.Input = "";
         }
     }
-    
-    private async Task OnValueChanged(string choice,string subQuestion)
+
+    private async Task OnValueChanged(string choice, string subQuestion)
     {
         var subQuestions = Fields.Select(i => i.SubQuestion).ToList();
         var subQ = subQuestions.FirstOrDefault(i => i.Text == subQuestion);
         foreach (var item in subQ?.Choices ?? new List<Dropdown.Choice>())
         {
-            if (item.Text==choice)
+            if (item.Text == choice)
             {
                 item.Checked = true;
             }

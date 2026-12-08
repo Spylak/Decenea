@@ -8,7 +8,7 @@ public class InTextDropdown : ValueObject
     public class SpaceOption
     {
         public int SpaceNo { get; set; }
-        public  List<Choice> Choices { get; set; }
+        public List<Choice> Choices { get; set; }
     }
     public class Choice
     {

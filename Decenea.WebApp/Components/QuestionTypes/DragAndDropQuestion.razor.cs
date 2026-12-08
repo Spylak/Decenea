@@ -31,7 +31,7 @@ public partial class DragAndDropQuestion
     {
         if (dropItem.Item is null)
             return;
-        
+
         dropItem.Item.Selector = dropItem.DropzoneIdentifier;
         await DragAndDropQuestionBaseModelChanged.InvokeAsync(
             GenericQuestionModel.ConvertToNonGenericModel(DragAndDropQuestionModel));

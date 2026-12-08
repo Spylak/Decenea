@@ -23,7 +23,7 @@ public class UpdateTestCommandHandler : ICommandHandler<UpdateTestCommand, Error
             .Set<Domain.Aggregates.TestAggregate.Test>()
             .Include(i => i.TestQuestions)
             .ThenInclude(i => i.Question)
-            .FirstOrDefaultAsync(i => i.Id == command.Id && 
+            .FirstOrDefaultAsync(i => i.Id == command.Id &&
                                       i.UserId == command.UserId, cancellationToken);
 
         if (existingTest is null)
@@ -43,7 +43,7 @@ public class UpdateTestCommandHandler : ICommandHandler<UpdateTestCommand, Error
         var result = await _dbContext.SaveChangesAsync(cancellationToken);
         if (result.IsError)
             return result.Errors;
-            
+
         return existingTest.TestToTestDto();
     }
 }

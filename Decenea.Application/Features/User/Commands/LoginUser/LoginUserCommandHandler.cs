@@ -30,10 +30,10 @@ public class LoginUserCommandHandler : ICommandHandler<LoginUserCommand, ErrorOr
     public async Task<ErrorOr<LoginUserResponse>> ExecuteAsync(LoginUserCommand command, CancellationToken cancellationToken)
     {
         var loginUserResponse = new LoginUserResponse();
-        
+
         var user = await _dbContext.Set<Domain.Aggregates.UserAggregate.User>()
-            .FirstOrDefaultAsync(i=> i.Email == command.Email, cancellationToken);
-        
+            .FirstOrDefaultAsync(i => i.Email == command.Email, cancellationToken);
+
         if (user is null)
         {
             CheckPassword(command.Password, UnknownUserHash);
@@ -43,11 +43,11 @@ public class LoginUserCommandHandler : ICommandHandler<LoginUserCommand, ErrorOr
         var now = DateTime.UtcNow;
         if (user.IsLockedOut(now))
             return Error.Failure(description: "User is locked.");
-        
+
         _dbContext.ModifiedBy = user.Id;
 
         var passCheck = CheckPassword(command.Password, user.PasswordHash);
-        
+
         if (passCheck.IsError)
         {
             user.RegisterFailedLogin(now);
@@ -59,7 +59,7 @@ public class LoginUserCommandHandler : ICommandHandler<LoginUserCommand, ErrorOr
         user.RegisterSuccessfulLogin();
 
         var (jwtToken, accessTokenExpiryTime) = AccessTokenFactory.Create(user, _authOptions.JWTSigningKey);
-        
+
         if (command.RememberMe)
         {
             var refreshToken = AuthTokenHelper.GenerateRefreshToken();
@@ -68,23 +68,23 @@ public class LoginUserCommandHandler : ICommandHandler<LoginUserCommand, ErrorOr
             user.RefreshToken = refreshToken.RefreshToken;
             user.RefreshTokenExpiryTime = refreshToken.RefreshTokenExpiryTime;
         }
-        
+
         loginUserResponse.AuthTokensResponse.AccessToken = jwtToken;
         loginUserResponse.AuthTokensResponse.AccessTokenExpiryTime = accessTokenExpiryTime;
-        
+
         var result = await _dbContext.SaveChangesAsync(cancellationToken);
 
         if (result.IsError)
             return result.Errors;
-        
+
         return loginUserResponse;
     }
-    
+
     private ErrorOr<bool> CheckPassword(string password,
         string passwordHash)
     {
         var passwordHelper = new PasswordHelper(_authOptions.PepperBytes);
-        
+
         if (!passwordHelper.VerifyPassword(password, passwordHash))
         {
             return Error.Failure(description: "Credentials don't match.");

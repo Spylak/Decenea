@@ -4,7 +4,7 @@ namespace Decenea.WebApp;
 
 public static class Themes
 {
-    
+
     public static MudTheme DarkTheme = new MudTheme()
     {
         PaletteDark = new PaletteDark()

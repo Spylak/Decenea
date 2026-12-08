@@ -17,9 +17,9 @@ public class UserService : IUserService
         _userApi = userApi;
         _authStateProvider = authStateProvider;
     }
-    public async  Task SetThemeLocalStorage(string theme)
+    public async Task SetThemeLocalStorage(string theme)
     {
-        await  _localStorage.SetItemAsync(SD.ThemeColor, theme);
+        await _localStorage.SetItemAsync(SD.ThemeColor, theme);
     }
 
     public async Task<string> GetThemeLocalStorage()
@@ -27,7 +27,7 @@ public class UserService : IUserService
         var theme = await _localStorage.GetItemAsync<string>(SD.ThemeColor);
         return theme ?? string.Empty;
     }
-    
+
     public async Task<ErrorOr<object>> RegisterUser(RegisterUserRequest user)
     {
         try
@@ -35,8 +35,8 @@ public class UserService : IUserService
             var response = await _userApi.Register(user);
             if (response.IsError)
                 return Error.Failure(description:
-                    response.Messages.FirstOrDefault().Value, metadata: response.Messages.ToDictionary(i=>i.Key, i => (object)i.Value));
-            
+                    response.Messages.FirstOrDefault().Value, metadata: response.Messages.ToDictionary(i => i.Key, i => (object)i.Value));
+
             _authStateProvider.NotifyAuthenticationStateChanged();
             return true;
         }

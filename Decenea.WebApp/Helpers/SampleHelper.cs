@@ -237,11 +237,13 @@ public static class SampleHelper
                 },
                 AnswerZone = new OrderingDragAndDrop.DropZone()
                 {
-                    Identifier = "1", Name = "Ordered Steps"
+                    Identifier = "1",
+                    Name = "Ordered Steps"
                 },
                 OptionZone = new OrderingDragAndDrop.DropZone()
                 {
-                    Identifier = "0", Name = "Unordered Steps"
+                    Identifier = "0",
+                    Name = "Unordered Steps"
                 }
             },
             Description = "Arrange the steps to bake a cake in the correct order."

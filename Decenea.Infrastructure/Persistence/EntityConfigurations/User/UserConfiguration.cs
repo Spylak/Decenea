@@ -11,7 +11,7 @@ public class UserConfiguration : AuditableAggregateConfiguration<Domain.Aggregat
         base.Configure(builder);
 
         builder.ToTable(name: "Users");
-        
+
         builder.HasIndex(u => u.Email)
             .IsUnique();
     }

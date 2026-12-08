@@ -24,11 +24,11 @@ public static class DependencyInjection
         AddSecrets(services, configuration);
 
         AddPersistence(services, configuration);
-        
+
         AddAuthentication(services, configuration);
 
         AddBackgroundJobs(services, configuration);
-        
+
         return services;
     }
 
@@ -49,17 +49,17 @@ public static class DependencyInjection
             throw new InvalidOperationException(
                 "ConnectionStrings:DeceneaDbConnectionString is missing. Set it via user-secrets (development) " +
                 "or the ConnectionStrings__DeceneaDbConnectionString environment variable.");
-        
+
         services.AddDbContext<DeceneaDbContext>(options =>
         {
             options.UseNpgsql(connectionString);
         });
-        
+
         services.AddScoped<IDeceneaDbContext, DeceneaDbContext>();
 
         services.AddHealthChecks()
             .AddDbContextCheck<DeceneaDbContext>("database");
-        
+
         services.AddSingleton<ISqlConnectionFactory>(_ =>
             new SqlConnectionFactory(connectionString));
 
@@ -84,7 +84,7 @@ public static class DependencyInjection
                 o.TokenValidationParameters.ValidateAudience = false;
                 o.TokenValidationParameters.ValidIssuer = null;
                 o.TokenValidationParameters.ValidateIssuer = false;
-                
+
                 //correct any user mistake
                 o.TokenValidationParameters.ValidateAudience = o.TokenValidationParameters.ValidAudience is not null;
                 o.TokenValidationParameters.ValidateIssuer = o.TokenValidationParameters.ValidIssuer is not null;

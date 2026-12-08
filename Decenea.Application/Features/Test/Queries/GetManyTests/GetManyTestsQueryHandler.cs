@@ -21,12 +21,12 @@ public class GetManyTestsQueryHandler : ICommandHandler<GetManyTestsQuery, Error
         var dbQuery = _dbContext
             .Set<Domain.Aggregates.TestAggregate.Test>()
             .AsQueryable();
-            
+
         if (query.Skip.HasValue)
         {
             dbQuery = dbQuery.Skip(query.Skip.Value);
         }
-            
+
         if (query.Take.HasValue)
         {
             dbQuery = dbQuery.Take(query.Take.Value);
@@ -41,9 +41,9 @@ public class GetManyTestsQueryHandler : ICommandHandler<GetManyTestsQuery, Error
 
         var testDtos = await dbQuery
             .Where(i => i.UserId == query.UserId)
-            .Select(i => i.TestToTestDto(null,query.IncludeDetails,query.IncludeDetails, query.IncludeDetails))
+            .Select(i => i.TestToTestDto(null, query.IncludeDetails, query.IncludeDetails, query.IncludeDetails))
             .ToListAsync(cancellationToken);
-        
+
         return testDtos;
     }
 }

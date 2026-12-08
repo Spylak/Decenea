@@ -34,10 +34,10 @@ public static class QuestionMapper
             questionDto.Weight = null;
             questionDto.Id = question.Id;
         }
-        
+
         return questionDto;
     }
-    
+
     public static Question QuestionDtoToQuestion(this QuestionDto questionDto, Question? question = null)
     {
         if (question is null)
@@ -75,7 +75,7 @@ public static class QuestionMapper
         {
             question.Answer.SerializedAnsweredContent = questionDto.SerializedQuestionContent;
         }
-        
+
         return question;
     }
 }

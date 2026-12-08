@@ -8,7 +8,7 @@ public class OrderingDragAndDrop : QuestionBase
 {
     public OrderingDragAndDrop() : base(QuestionType.OrderingDragAndDrop)
     {
-        
+
     }
     public List<DropItem> Choices { get; set; } = new List<DropItem>();
     public DropZone AnswerZone { get; set; } = new DropZone()

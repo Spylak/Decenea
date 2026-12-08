@@ -9,7 +9,7 @@ namespace Decenea.WebApp.Pages;
 
 public partial class Login
 {
-    private LoginUserRequest Request { get; init; } = new ();
+    private LoginUserRequest Request { get; init; } = new();
     private MudForm form;
 
     [CascadingParameter]
@@ -28,7 +28,7 @@ public partial class Login
             }
         }
     }
-    
+
     private async Task Submit()
     {
         await form.ValidateAsync();
@@ -50,5 +50,5 @@ public partial class Login
 
 public class LoginUserRequestValidator : AbstractValidator<LoginUserRequest>
 {
-    
+
 }

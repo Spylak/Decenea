@@ -21,7 +21,7 @@ public partial class Countdown : IDisposable
     {
         Timer?.Dispose();
     }
-    
+
     private void OnTimerElapsed(object? state)
     {
         if (TimeRemaining <= 0)

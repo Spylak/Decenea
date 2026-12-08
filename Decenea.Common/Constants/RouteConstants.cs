@@ -10,16 +10,16 @@ public static class RouteConstants
     public const string TestsGetMany = "/tests/get-many";
     public const string TestsAddQuestions = "/tests/add-questions";
     public const string TestsRemoveQuestions = "/tests/remove-questions";
-    
+
     public const string UsersLogin = "/auth/login";
     public const string UsersLogout = "/auth/logout";
     public const string UsersRegenerateAuthTokens = "/auth/regenerate-auth-tokens";
-    
+
     public const string UsersGet = "/users/get";
     public const string UsersGetMany = "/users/get-many";
     public const string UsersUpdate = "/users/update";
     public const string UsersRegister = "/users/register";
-    
+
     public const string GroupsCreate = "/groups/create";
     public const string GroupsGet = "/groups/get";
     public const string GroupsDelete = "/groups/delete";
@@ -29,9 +29,9 @@ public static class RouteConstants
     public const string GroupsUpdateGroupMember = "/groups/update-group-member";
     public const string GroupsRemoveGroupMembers = "/groups/remove-group-members";
     public const string GroupsSyncTests = "/groups/sync-tests";
-    
+
     public const string AnswersUpsert = "/answers/upsert";
-    
+
     public const string QuestionsCreate = "/questions/create";
     public const string QuestionsUpdate = "/questions/update";
     public const string QuestionsDelete = "/questions/delete";

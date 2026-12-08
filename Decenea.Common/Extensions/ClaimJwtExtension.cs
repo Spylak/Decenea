@@ -19,20 +19,20 @@ public static class ClaimJwtExtension
             .FirstOrDefault(i => i.Key == ClaimTypes.Email)?
             .Value;
     }
-    
-    public static string? GetClaimValueByKey(this List<ClaimJwt> listClaims,string key)
+
+    public static string? GetClaimValueByKey(this List<ClaimJwt> listClaims, string key)
     {
         return listClaims
             .FirstOrDefault(i => i.Key == key)?
             .Value;
     }
-    
+
     public static ErrorOr<string> GetClaimValueByKey(this string jwtString, string key)
     {
         var listClaims = jwtString.GetTokenClaimJwts();
         if (listClaims.IsError)
             return listClaims.Errors;
-        
+
         var claim = listClaims.Value.FirstOrDefault(c => c.Key == key);
 
         return claim is null ? Error.NotFound(description: $"No value found for key {key}") : claim.Value;
@@ -54,7 +54,7 @@ public static class ClaimJwtExtension
     {
         if (string.IsNullOrWhiteSpace(jwtString))
             return Error.NotFound(description: "The given token string is empty or null.");
-            
+
         var handler = new JwtSecurityTokenHandler();
         if (!handler.CanReadToken(jwtString))
             return Error.Failure(description: "The given token string cannot be read");
@@ -69,12 +69,12 @@ public static class ClaimJwtExtension
             var claims = jwtString.GetTokenClaims();
             if (claims.IsError)
                 return claims.Errors;
-            
+
             var claimJwts = new List<ClaimJwt>();
-            
+
             foreach (var claim in claims.Value)
             {
-                claimJwts.Add(new ClaimJwt(claim.Type,claim.Value));
+                claimJwts.Add(new ClaimJwt(claim.Type, claim.Value));
             }
 
             return claimJwts;

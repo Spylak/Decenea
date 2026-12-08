@@ -10,7 +10,7 @@ public class UserVersionConfiguration : EntityVersionConfiguration<UserVersion>
     public override void Configure(EntityTypeBuilder<UserVersion> builder)
     {
         base.Configure(builder);
-        
+
         builder.ToTable(name: "UserVersions");
     }
 }

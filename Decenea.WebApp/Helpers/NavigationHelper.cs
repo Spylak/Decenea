@@ -14,5 +14,5 @@ public static class NavigationHelper
         string uri = testId is null ? $"/{Routes.UpsertTest}" : $"/{Routes.UpsertTest}/{testId}";
         return uri;
     }
-    
+
 }

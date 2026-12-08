@@ -9,7 +9,7 @@ public class AuditLogConfiguration : EntityVersionConfiguration<AuditLog>
     public override void Configure(EntityTypeBuilder<AuditLog> builder)
     {
         base.Configure(builder);
-        
+
         builder.ToTable(name: "AuditLogs");
     }
 }

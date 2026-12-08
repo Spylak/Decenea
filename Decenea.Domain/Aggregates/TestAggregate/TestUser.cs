@@ -13,7 +13,7 @@ public class TestUser : AuditableEntity
     public User? User { get; set; }
     public required string TestId { get; set; }
     public Test? Test { get; set; }
-    public List<TestAnswer> TestAnswers { get; set; } = new ();
+    public List<TestAnswer> TestAnswers { get; set; } = new();
 
     public DateTime? StartTime { get; set; }
     public DateTime EndTime { get; set; } = DateTime.MaxValue;

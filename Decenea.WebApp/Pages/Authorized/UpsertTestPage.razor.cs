@@ -25,7 +25,7 @@ public partial class UpsertTestPage
         if (TestId is not null)
         {
             var testApiResponseResult =
-                await TestApi.Get(new GetTestRequest() { Id = TestId, IncludeQuestions = true, IncludeUsers = true, IncludeGroups = true});
+                await TestApi.Get(new GetTestRequest() { Id = TestId, IncludeQuestions = true, IncludeUsers = true, IncludeGroups = true });
 
             TestContainer.UpsertTestModel = testApiResponseResult.Data?.ToTestModel();
         }
@@ -42,8 +42,8 @@ public partial class UpsertTestPage
                 var test = tests.Data?
                     .FirstOrDefault(i => i.Id == TestId);
 
-                TestContainer.UpsertTestModel = test ?? new TestModel(){ Title = "Test Name"};
-            
+                TestContainer.UpsertTestModel = test ?? new TestModel() { Title = "Test Name" };
+
                 if (test is null)
                 {
                     var upsertTests = await IndexedDb.UpsertTest.GetAllAsync();
@@ -98,11 +98,11 @@ public partial class UpsertTestPage
                 SampleHelper.GetMultipleYesOrNoQuestionSample(),
             },
         };
-        
+
         TestContainer.UpsertTestModel.Description = $"Test with id: {TestId ?? TestContainer.UpsertTestModel.Id}";
         await IndexedDb.UpsertTest.DropTableAsync();
         await IndexedDb.UpsertTest.AddAsync(TestContainer.UpsertTestModel);
-        
+
         NavigationManager.NavigateTo($"/{Routes.UpsertTest}/{TestContainer.UpsertTestModel.Id}");
     }
 
@@ -114,7 +114,7 @@ public partial class UpsertTestPage
     {
         if (TestContainer.UpsertTestModel is null)
             throw new ApplicationException("UpsertTestModel is null");
-        
+
         if (string.IsNullOrWhiteSpace(TestContainer.UpsertTestModel.Version))
         {
             return await TestApi.Create(new CreateTestRequest()
@@ -129,7 +129,7 @@ public partial class UpsertTestPage
                     .ToList()
             });
         }
-        
+
         return await TestApi.Update(new UpdateTestRequest()
         {
             Id = TestContainer.UpsertTestModel.Id,
@@ -175,16 +175,16 @@ public partial class UpsertTestPage
             ["Color"] = Color.Success,
             ["TestModel"] = TestContainer.UpsertTestModel
         };
-        
+
         var dialogOptions = new DialogOptions()
         {
             BackdropClick = false,
             CloseOnEscapeKey = true
         };
-        
+
         if (questionType is not null && questionId is not null)
             parameters.Add("GenericQuestion", TestContainer.UpsertTestModel?.GenericQuestionModels.FirstOrDefault(i => i.Id == questionId));
-        
+
         var dialog = await DialogService.ShowAsync<QuestionTypesDialog>(null, parameters, dialogOptions);
         var result = await dialog.Result;
         await IndexedDb.UpsertTest.UpdateAsync(TestContainer.UpsertTestModel);

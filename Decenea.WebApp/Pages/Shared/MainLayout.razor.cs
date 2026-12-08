@@ -15,7 +15,7 @@ public partial class MainLayout
         "/login", "/register", "/profile", "/recipeform"
     };
     bool _drawerRightOpen = false;
-    
+
     bool _drawerLeftOpen = true;
     private EventCallback drawerRightOpen => EventCallback.Factory.Create(this, DrawerRightToggle);
 
@@ -23,7 +23,7 @@ public partial class MainLayout
     {
         var lsTheme = await UserService.GetThemeLocalStorage();
         {
-            
+
             switch (lsTheme)
             {
                 case SD.DarkTheme:
@@ -64,7 +64,7 @@ public partial class MainLayout
     {
         NavigationManager.NavigateTo($"{buttonName}");
     }
-   
+
 
     void DrawerLeftToggle()
     {
@@ -77,7 +77,7 @@ public partial class MainLayout
 
     void DarkMode()
     {
-        if (currentTheme==Themes.DefaultTheme)
+        if (currentTheme == Themes.DefaultTheme)
         {
             currentTheme = Themes.DarkTheme;
             UserService.SetThemeLocalStorage("darkTheme");

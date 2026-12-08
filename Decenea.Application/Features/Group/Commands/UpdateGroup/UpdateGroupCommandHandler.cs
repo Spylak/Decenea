@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Decenea.Application.Features.Group.Commands.UpdateGroup;
 
 public class UpdateGroupCommandHandler : ICommandHandler<UpdateGroupCommand, ErrorOr<GroupDto>>
-{    
+{
     private readonly IDeceneaDbContext _dbContext;
 
     public UpdateGroupCommandHandler(IDeceneaDbContext dbContext)
@@ -21,10 +21,10 @@ public class UpdateGroupCommandHandler : ICommandHandler<UpdateGroupCommand, Err
         var group = await _dbContext
             .Set<Domain.Aggregates.GroupAggregate.Group>()
             .FirstOrDefaultAsync(i => i.Id == command.GroupId && i.GroupMembers.Any(j => j.GroupUserEmail == command.UserEmail && j.GroupRole == GroupRole.Owner), cancellationToken);
-        
-        if(group is null)
+
+        if (group is null)
             return Error.NotFound(description: "Group not found.");
-        
+
         _dbContext.ModifiedBy = command.UserId;
         group.Name = command.Name;
         _dbContext.Set<Domain.Aggregates.GroupAggregate.Group>()

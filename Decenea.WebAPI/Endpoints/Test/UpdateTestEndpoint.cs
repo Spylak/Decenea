@@ -18,22 +18,22 @@ public class UpdateTestEndpoint : Endpoint<UpdateTestRequest, ApiResponseResult<
             nameof(UserRole.Admin),
             nameof(UserRole.Member));
     }
-    
+
     public override async Task<ApiResponseResult<object>> ExecuteAsync(UpdateTestRequest req, CancellationToken ct)
     {
         var accessToken = HttpContext.Request.Headers["Authorization"]
             .ToString()
-            .Replace("Bearer ","");
+            .Replace("Bearer ", "");
 
         var claims = accessToken.GetTokenClaimJwts();
 
         var userId = claims.Value?.GetClaimValueByKey("userId");
-        
+
         var userEmail = claims.Value?.GetClaimValueByKey(ClaimTypes.Email);
-        
-        if(userId is null || userEmail is null)
+
+        if (userId is null || userEmail is null)
             return new ApiResponseResult<object>(null, true, "Invalid JWT.");
-        
+
         var result = await new UpdateTestCommand()
         {
             Id = req.Id,
@@ -44,7 +44,7 @@ public class UpdateTestEndpoint : Endpoint<UpdateTestRequest, ApiResponseResult<
             UserEmail = userEmail,
             Questions = req.Questions
         }.ExecuteAsync(ct);
-        
+
         return new ApiResponseResult<object>(result.Value, result.IsError, result.ErrorsOrEmptyList.ToErrorDictionary());
     }
 }

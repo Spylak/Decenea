@@ -14,12 +14,12 @@ public class DeleteQuestionsEndpoint : Endpoint<DeleteQuestionsRequest, ApiRespo
         Get(RouteConstants.QuestionsDelete);
         Roles(UserRoleExtensions.GetAuthorizedRoles());
     }
-    
+
     public override async Task<ApiResponseResult<object>> ExecuteAsync(DeleteQuestionsRequest req, CancellationToken ct)
     {
         var userId = HttpContext.User.FindFirst("userId")?.Value;
-        
-        if(userId is null)
+
+        if (userId is null)
             return new ApiResponseResult<object>(null, true, "Invalid JWT.");
 
         var result = await new DeleteQuestionsCommand()
@@ -27,7 +27,7 @@ public class DeleteQuestionsEndpoint : Endpoint<DeleteQuestionsRequest, ApiRespo
             UserId = userId,
             QuestionIds = req.QuestionIds
         }.ExecuteAsync(ct);
-        
+
         return new ApiResponseResult<object>(result.Value, result.IsError, result.ErrorsOrEmptyList.ToErrorDictionary());
     }
 }

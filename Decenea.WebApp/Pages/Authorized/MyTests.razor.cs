@@ -47,7 +47,7 @@ public partial class MyTests
     private async Task RemoveTest(string testId)
     {
         var test = Tests.FirstOrDefault(i => i.Id == testId);
-        if(test is null)
+        if (test is null)
             return;
         var remResult = await IndexedDb.Tests.RemoveAsync(test);
         if (remResult.IsSuccess)

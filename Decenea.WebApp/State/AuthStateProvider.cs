@@ -11,12 +11,12 @@ public class AuthStateProvider : AuthenticationStateProvider, IAuthStateProvider
 {
     public string UserEmailRole { get; set; } = string.Empty;
     private readonly ILocalStorageService _localStorage;
-    public AuthTokensResponse AuthTokensResponse { get; private set; } = new ();
+    public AuthTokensResponse AuthTokensResponse { get; private set; } = new();
     public AuthStateProvider(ILocalStorageService localStorage)
     {
         _localStorage = localStorage;
     }
-    
+
     public override async Task<AuthenticationState> GetAuthenticationStateAsync()
     {
         var response = await _localStorage.GetItemAsync<AuthTokensResponse>("session");
@@ -34,7 +34,7 @@ public class AuthStateProvider : AuthenticationStateProvider, IAuthStateProvider
         UserEmailRole = $"{userEmail} - {userRole}";
         return new AuthenticationState(principal);
     }
-    
+
     public void NotifyAuthenticationStateChanged()
     {
         NotifyAuthenticationStateChanged(GetAuthenticationStateAsync());

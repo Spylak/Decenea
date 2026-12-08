@@ -16,7 +16,7 @@ public partial class QuestionTypes
     {
         QuestionTypesContainer.MultipleChoiceSingle = newValue;
     }
-    private Dictionary<string, bool> Visibility = new ()
+    private Dictionary<string, bool> Visibility = new()
     {
         { nameof(QuestionType.DragAndDrop), true },
         { nameof(QuestionType.OrderingDragAndDrop), false },

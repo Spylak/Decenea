@@ -10,20 +10,20 @@ public class User : AuditableAggregateRoot
     public const int MaxFailedAccessAttempts = 5;
     public static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
 
-    private List<TestUser> _testUsers = new ();
-    public IReadOnlyCollection<TestUser> TestUsers  => _testUsers.AsReadOnly();
-    
-    private List<Test> _tests = new ();
+    private List<TestUser> _testUsers = new();
+    public IReadOnlyCollection<TestUser> TestUsers => _testUsers.AsReadOnly();
+
+    private List<Test> _tests = new();
     public IReadOnlyCollection<Test> Tests => _tests.AsReadOnly();
-    private readonly List<string> _userClaimIds = new ();
-    private readonly List<string> _userTokenIds = new ();
+    private readonly List<string> _userClaimIds = new();
+    private readonly List<string> _userTokenIds = new();
     public int? CountryId { get; set; }
     public required UserRole Role { get; set; }
     public required string Email { get; set; }
     public required string FirstName { get; set; }
     public required string LastName { get; set; }
     public required string MiddleName { get; set; }
-    
+
     public required string PasswordHash { get; set; }
     public string FullName => $"{FirstName} {MiddleName} {LastName}";
     public string? UserName { get; set; }
@@ -62,10 +62,10 @@ public class User : AuditableAggregateRoot
             PasswordHash = passHash,
             LockoutEnabled = true
         };
-        
+
         return user;
     }
-    
+
     /// <summary>Locked while <see cref="LockoutEnd"/> is in the future. <see cref="LockoutEnabled"/> only allows locking.</summary>
     public bool IsLockedOut(DateTime nowUtc) => LockoutEnd is { } end && end > nowUtc;
 
@@ -102,7 +102,7 @@ public class User : AuditableAggregateRoot
         user.LastName = lastName;
         user.MiddleName = middleName;
         user.PhoneNumber = phoneNumber;
-        
+
         return user;
     }
-}   
+}

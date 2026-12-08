@@ -23,7 +23,7 @@ public static class QuestionModelMapper
             Version = model.Version
         };
     }
-    
+
     public static TestAnswerDto ToAnswerDto(this GenericQuestionModel model)
     {
         return new TestAnswerDto

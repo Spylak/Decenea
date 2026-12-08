@@ -27,7 +27,7 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
             .AsSplitQuery()
             .FirstOrDefaultAsync(i => i.UserId == command.UserId && i.TestId == command.TestId, ct);
         var isNewTestUser = false;
-        
+
         if (testUser == null)
         {
             var testGroup = await _dbContext.Set<TestGroup>()
@@ -35,7 +35,7 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
                 .ThenInclude(i => i!.TestQuestions)
                 .FirstOrDefaultAsync(i => i.TestId.Equals(command.TestId) && i.EndTime >= now
                                           && i.Group!.GroupMembers.Select(j => j.GroupUserEmail).Contains(command.UserEmail), ct);
-            
+
             if (testGroup?.Test is not null)
             {
                 testUser = TestUser.Start(command.UserId, command.TestId, now, testGroup.Test.MinutesToComplete);
@@ -43,9 +43,9 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
                 isNewTestUser = true;
             }
         }
-        
+
         if (testUser == null)
-            return Error.NotFound(description:"Test user not found");
+            return Error.NotFound(description: "Test user not found");
 
         if (!testUser.AcceptsAnswersAt(now))
             return Error.Forbidden(code: "Test.TimeUp", description: "The time limit for this test has passed.");
@@ -57,7 +57,7 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
             .ToHashSet();
 
         if (testQuestionIds == null)
-            return Error.NotFound(description:"Test questions not found");
+            return Error.NotFound(description: "Test questions not found");
 
         // One answer per question: the last one in the request wins.
         var requestedAnswers = command
@@ -115,7 +115,7 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
                 SerializedQuestionContent = i.SerializedQuestionContent,
                 Version = i.Version
             }).ToList();
-        
+
         return result;
     }
 }

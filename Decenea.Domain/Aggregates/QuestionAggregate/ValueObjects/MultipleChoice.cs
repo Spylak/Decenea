@@ -8,7 +8,7 @@ public class MultipleChoice : ValueObject
     public class SubQuestion
     {
         public string Text { get; set; }
-        public List<Choice> Choices { get; set; } 
+        public List<Choice> Choices { get; set; }
     }
     public class Choice
     {

@@ -20,7 +20,7 @@ public class GetManyQuestionsQueryHandler : ICommandHandler<GetManyQuestionsQuer
             .Where(i => i.UserId == query.UserId)
             .Select(i => i.QuestionToQuestionDto(null))
             .ToListAsync(ct);
-        
+
         return questionDtos;
     }
 }

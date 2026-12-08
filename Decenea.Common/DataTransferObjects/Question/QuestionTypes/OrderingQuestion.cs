@@ -7,7 +7,7 @@ public class Ordering : QuestionBase
 {
     public Ordering() : base(QuestionType.Ordering)
     {
-        
+
     }
     public List<Choice> Choices { get; set; } = new List<Choice>();
 

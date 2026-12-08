@@ -20,7 +20,7 @@ public static class TestModelMapper
             Questions = model.GenericQuestionModels.Select(q => q.ToDto()).ToList()
         };
     }
-    
+
     public static TestModel ToTestModel(this TestDto dto)
     {
         return new TestModel
@@ -39,10 +39,10 @@ public static class TestModelMapper
             Groups = dto.Groups
         };
     }
-    
+
     public static TestModel ToTestModel(this ActiveTestDto dto)
     {
-        var tesModel =  new TestModel
+        var tesModel = new TestModel
         {
             Id = dto.Id,
             Title = dto.Title,
@@ -57,7 +57,7 @@ public static class TestModelMapper
                 .Select(q => q.ToGenericQuestionModel())
                 .ToList()
         };
-        
+
         return tesModel;
     }
 }

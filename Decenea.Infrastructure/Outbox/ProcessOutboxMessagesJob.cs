@@ -21,12 +21,12 @@ internal sealed class ProcessOutboxMessagesJob : IJob
     public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken = default)
     {
         Log.Debug("Beginning to process outbox messages");
-        
+
         var outboxMessages = await _dbContext
             .Set<OutboxMessage>()
             .Where(i => i.ProcessedOnUtc == null)
             .ToListAsync(cancellationToken);
-        
+
         await using var transaction = await _dbContext
             .Database
             .BeginTransactionAsync(cancellationToken);

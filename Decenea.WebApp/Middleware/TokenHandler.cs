@@ -23,12 +23,12 @@ public class TokenHandler : DelegatingHandler
         {
             bool.TryParse(values.FirstOrDefault(), out allowAnonymousValue); ;
         }
-        
+
         if (!allowAnonymousValue && _authStateProvider.AuthTokensResponse.AccessToken is null)
         {
             throw new ArgumentNullException(nameof(_authStateProvider.AuthTokensResponse.AccessToken));
         }
-        
+
         request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _authStateProvider.AuthTokensResponse.AccessToken);
 
         var response = await base.SendAsync(request, cancellationToken);
@@ -40,7 +40,7 @@ public class TokenHandler : DelegatingHandler
                 await _authStateProvider.NotifyUserLogout();
                 return new HttpResponseMessage(System.Net.HttpStatusCode.Unauthorized);
             }
-            
+
             var refreshTokenResponse = await _authApi.RefreshToken(new RegenerateAuthTokensRequest(_authStateProvider.AuthTokensResponse.RefreshToken, _authStateProvider.AuthTokensResponse.AccessToken));
 
             if (refreshTokenResponse is { IsError: true, Data: not null })

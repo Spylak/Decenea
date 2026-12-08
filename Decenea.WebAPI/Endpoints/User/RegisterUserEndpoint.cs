@@ -10,7 +10,7 @@ using Decenea.WebAPI.RateLimiting;
 namespace Decenea.WebAPI.Endpoints.User;
 
 public class RegisterUserEndpoint : Endpoint<RegisterUserRequest, ApiResponseResult<UserDto>>
-{ 
+{
     public override void Configure()
     {
         Post(RouteConstants.UsersRegister);
@@ -27,7 +27,7 @@ public class RegisterUserEndpoint : Endpoint<RegisterUserRequest, ApiResponseRes
             req.MiddleName,
             req.PhoneNumber,
             req.Password).ExecuteAsync(ct);
-        
-        return new ApiResponseResult<UserDto>(result.Value,result.IsError,result.ErrorsOrEmptyList.ToErrorDictionary());
+
+        return new ApiResponseResult<UserDto>(result.Value, result.IsError, result.ErrorsOrEmptyList.ToErrorDictionary());
     }
 }

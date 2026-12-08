@@ -54,7 +54,7 @@ public class RegenerateAuthTokensCommandHandler : ICommandHandler<RegenerateAuth
 
         if (user.RefreshTokenExpiryTime < DateTime.UtcNow)
             return Error.Failure(description: "Expired refresh token.");
-        
+
         var (jwtToken, accessTokenExpiryTime) = AccessTokenFactory.Create(user, _authOptions.JWTSigningKey);
 
         var refreshToken = AuthTokenHelper.GenerateRefreshToken();

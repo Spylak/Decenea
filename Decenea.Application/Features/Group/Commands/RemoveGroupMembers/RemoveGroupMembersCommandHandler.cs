@@ -18,10 +18,10 @@ public class RemoveGroupMembersCommandHandler : ICommandHandler<RemoveGroupMembe
     {
         var groupMembers = await _dbContext
             .Set<GroupMember>()
-            .Where(j => j.GroupId == command.GroupId 
+            .Where(j => j.GroupId == command.GroupId
                         && (command.GroupUserEmails.Contains(j.GroupUserEmail) || command.UserEmail == j.GroupUserEmail))
             .ToListAsync(ct);
-        
+
         if (groupMembers.Count == 1)
         {
             return Error.Conflict(description: "Last group member.");
@@ -29,14 +29,14 @@ public class RemoveGroupMembersCommandHandler : ICommandHandler<RemoveGroupMembe
 
         var groupMemberAccess = groupMembers.FirstOrDefault(i =>
             i.GroupUserEmail == command.UserEmail && i.GroupRole == GroupRole.Owner);
-        
+
         if (groupMemberAccess is null)
         {
             return Error.Unauthorized(description: "You are not authorized to remove group members");
         }
 
         var groupMembersToRemove = groupMembers.Where(i => command.GroupUserEmails.Contains(i.GroupUserEmail));
-        
+
         _dbContext.ModifiedBy = command.UserId;
         _dbContext.Set<GroupMember>().RemoveRange(groupMembersToRemove);
         await _dbContext.SaveChangesAsync(ct);

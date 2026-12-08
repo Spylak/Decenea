@@ -28,7 +28,7 @@ public class RegisterUserCommandHandler : ICommandHandler<RegisterUserCommand, E
         {
             return Error.NotFound(description: "Email already in use.");
         }
-        
+
         var passwordHelper = new PasswordHelper(_authOptions.PepperBytes);
         var validatePassword = passwordHelper.ValidatePassword(command.Password);
 
@@ -46,17 +46,17 @@ public class RegisterUserCommandHandler : ICommandHandler<RegisterUserCommand, E
 
         if (user.IsError)
             return user.Errors;
-        
+
         _dbContext.ModifiedBy = user.Value.Id;
 
         await _dbContext.Set<Domain.Aggregates.UserAggregate.User>()
             .AddAsync(user.Value, cancellationToken);
-        
+
         var result = await _dbContext.SaveChangesAsync(cancellationToken);
 
         if (result.IsError)
             return result.Errors;
-        
+
         var userDto = user.Value.UserToUserDto();
         return userDto;
     }

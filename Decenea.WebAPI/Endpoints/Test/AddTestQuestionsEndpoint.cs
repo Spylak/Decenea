@@ -16,19 +16,19 @@ public class AddTestQuestionsEndpoint : Endpoint<AddTestQuestionsRequest, ApiRes
             nameof(UserRole.Admin),
             nameof(UserRole.Member));
     }
-    
+
     public override async Task<ApiResponseResult<object>> ExecuteAsync(AddTestQuestionsRequest req, CancellationToken ct)
     {
 
         var accessToken = HttpContext.Request.Headers["Authorization"]
             .ToString()
-            .Replace("Bearer ","");
+            .Replace("Bearer ", "");
 
         var claims = accessToken.GetTokenClaimJwts();
 
         var userId = claims.Value?.GetClaimValueByKey("userId");
-        
-        if(userId is null)
+
+        if (userId is null)
             return new ApiResponseResult<object>(null, true, "Invalid JWT.");
 
         var result = await new AddTestQuestionsCommand()
@@ -37,7 +37,7 @@ public class AddTestQuestionsEndpoint : Endpoint<AddTestQuestionsRequest, ApiRes
             TestId = req.TestId,
             QuestionIds = req.QuestionIds
         }.ExecuteAsync(ct);
-        
+
         return new ApiResponseResult<object>(result.Value, result.IsError, result.ErrorsOrEmptyList.ToErrorDictionary());
     }
 }

@@ -22,7 +22,7 @@ public class DeleteTestsEndpoint : Endpoint<DeleteTestsRequest, ApiResponseResul
             UserId = HttpContext.User.FindFirst("userId")?.Value ?? "",
             TestIds = req.Ids
         }.ExecuteAsync(ct);
-        
+
         return new ApiResponseResult<object>(result.Value, result.IsError, result.ErrorsOrEmptyList.ToErrorDictionary());
     }
 }

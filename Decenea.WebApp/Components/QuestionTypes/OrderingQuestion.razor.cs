@@ -27,15 +27,15 @@ public partial class OrderingQuestion
             .QuestionContent
             .Choices
             .FirstOrDefault(i => i.Text == name);
-        
+
         if (choice is null)
             return;
-        
+
         ListHelper.UpdateOrders(choice, OrderingQuestionModel.QuestionContent.Choices.Count - 1,
             OrderingQuestionModel.QuestionContent.Choices);
-        
+
         choice.Active = true;
-        
+
         await OrderingQuestionBaseModelChanged.InvokeAsync(
             GenericQuestionModel.ConvertToNonGenericModel(OrderingQuestionModel));
     }
@@ -43,15 +43,15 @@ public partial class OrderingQuestion
     private async Task OnClickLeft(string name)
     {
         var choice = OrderingQuestionModel.QuestionContent.Choices.FirstOrDefault(i => i.Text == name);
-       
+
         if (choice is null)
             return;
-        
+
         ListHelper.UpdateOrders(choice, OrderingQuestionModel.QuestionContent.Choices.Count(i => !i.Active),
             OrderingQuestionModel.QuestionContent.Choices);
-        
+
         choice.Active = false;
-        
+
         await OrderingQuestionBaseModelChanged.InvokeAsync(
             GenericQuestionModel.ConvertToNonGenericModel(OrderingQuestionModel));
     }
@@ -62,12 +62,12 @@ public partial class OrderingQuestion
             .QuestionContent
             .Choices
             .FirstOrDefault(i => i.Text == name);
-        
+
         if (item is null)
             return;
-        
+
         ListHelper.UpdateOrders(item, item.Order - 1, OrderingQuestionModel.QuestionContent.Choices);
-        
+
         await OrderingQuestionBaseModelChanged.InvokeAsync(
             GenericQuestionModel.ConvertToNonGenericModel(OrderingQuestionModel));
     }
@@ -80,7 +80,7 @@ public partial class OrderingQuestion
             .FirstOrDefault(i => i.Text == name);
         if (item is null)
             return;
-        
+
         ListHelper.UpdateOrders(item, item.Order + 1, OrderingQuestionModel.QuestionContent.Choices);
         await OrderingQuestionBaseModelChanged.InvokeAsync(
             GenericQuestionModel.ConvertToNonGenericModel(OrderingQuestionModel));

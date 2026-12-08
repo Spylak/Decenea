@@ -29,11 +29,11 @@ public partial class GroupsPage
         var groupDtos = Groups
             .Where(i => string.IsNullOrWhiteSpace(i.Version))
             .Select(i => new GroupDto()
-        {
-            Id = i.Id,
-            Name = i.Name,
-            Version = string.Empty
-        }).ToList();
+            {
+                Id = i.Id,
+                Name = i.Name,
+                Version = string.Empty
+            }).ToList();
         await GroupApi.Create(new CreateGroupsRequest(groupDtos));
         var result = await GroupApi.Get();
         if (!result.IsError)

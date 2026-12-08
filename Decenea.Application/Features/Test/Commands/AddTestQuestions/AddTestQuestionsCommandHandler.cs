@@ -17,22 +17,22 @@ public class AddTestQuestionsCommandHandler : ICommandHandler<AddTestQuestionsCo
     {
         if (command.QuestionIds.Count == 0)
             return Error.Failure(description: "No questions to add.");
-        
+
         var test = await _dbContext
             .Set<Domain.Aggregates.TestAggregate.Test>()
-            .FirstOrDefaultAsync(i => i.Id == command.TestId && 
+            .FirstOrDefaultAsync(i => i.Id == command.TestId &&
                                       i.UserId == command.UserId, cancellationToken);
-        
-        if(test is null)
+
+        if (test is null)
             return Error.NotFound(description: "Test not found.");
-        
+
         _dbContext.ModifiedBy = command.UserId;
-        
+
         foreach (var questionId in command.QuestionIds)
         {
             test.AddQuestion(questionId);
         }
-        
+
         _dbContext.Set<Domain.Aggregates.TestAggregate.Test>().Update(test);
         await _dbContext.SaveChangesAsync(cancellationToken);
         return true;

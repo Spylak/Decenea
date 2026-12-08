@@ -25,11 +25,11 @@ public sealed class RateLimitingTests(RateLimitedApiFactory factory) : IClassFix
 
         for (var i = 0; i < RateLimitedApiFactory.Limit; i++)
         {
-            var allowed = await http.PutAsJsonAsync("api/auth/login", login);
+            var allowed = await http.PutAsJsonAsync("api/auth/login", login, cancellationToken: TestContext.Current.CancellationToken);
             allowed.StatusCode.ShouldNotBe(HttpStatusCode.TooManyRequests);
         }
 
-        var throttled = await http.PutAsJsonAsync("api/auth/regenerate-auth-tokens", new { refreshToken = "x", accessToken = "y" });
+        var throttled = await http.PutAsJsonAsync("api/auth/regenerate-auth-tokens", new { refreshToken = "x", accessToken = "y" }, cancellationToken: TestContext.Current.CancellationToken);
         throttled.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
         throttled.Headers.RetryAfter.ShouldNotBeNull();
         throttled.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
@@ -47,6 +47,6 @@ public sealed class RateLimitingTests(RateLimitedApiFactory factory) : IClassFix
         var http = ApiSession.CreateClient(factory);
 
         for (var i = 0; i < RateLimitedApiFactory.Limit * 3; i++)
-            (await http.GetAsync("api/tests/get-many")).StatusCode.ShouldNotBe(HttpStatusCode.TooManyRequests);
+            (await http.GetAsync("api/tests/get-many", TestContext.Current.CancellationToken)).StatusCode.ShouldNotBe(HttpStatusCode.TooManyRequests);
     }
 }

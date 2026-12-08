@@ -42,17 +42,17 @@ public static class TestMapper
                 UserId = i.UserId,
             }).ToList()
             : [];
-        
+
         testDto.Groups = includeTestGroups
             ? test.TestGroups
                 .Select(i => new GroupDto
-            {
-                Id = i.GroupId,
-                Name = i.Group?.Name ?? "Not Found",
-                Version = i.Group?.Version ?? "Not Found"
-            }).ToList()
+                {
+                    Id = i.GroupId,
+                    Name = i.Group?.Name ?? "Not Found",
+                    Version = i.Group?.Version ?? "Not Found"
+                }).ToList()
             : [];
-        
+
         return testDto;
     }
     /// <summary>
@@ -102,7 +102,7 @@ public static class TestMapper
                 Version = i.Version
             })
             .ToList();
-        
+
         return activeTestDto;
     }
 }

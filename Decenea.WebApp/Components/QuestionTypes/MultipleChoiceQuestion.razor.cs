@@ -22,14 +22,14 @@ public partial class MultipleChoiceQuestion
     {
         public string Input { get; set; } = "";
         public IReadOnlyCollection<string> SelectedChoices { get; set; } = [];
-        public MultipleChoice.SubQuestion SubQuestion { get; set; } = new ();
+        public MultipleChoice.SubQuestion SubQuestion { get; set; } = new();
     }
-    
+
     private List<Field> Fields { get; set; } = [];
 
     protected override void OnInitialized()
     {
-        Fields = MultipleChoiceQuestionModel.QuestionContent.SubQuestions.Select( i => new Field()
+        Fields = MultipleChoiceQuestionModel.QuestionContent.SubQuestions.Select(i => new Field()
         {
             Input = "",
             SubQuestion = i
@@ -48,7 +48,7 @@ public partial class MultipleChoiceQuestion
             }
         });
     }
-    
+
     private async Task CreateSample()
     {
         MultipleChoiceQuestionModel = SampleHelper.GetMultipleChoiceQuestionSample();
@@ -63,13 +63,13 @@ public partial class MultipleChoiceQuestion
             QuestionType = QuestionType.MultipleChoice
         };
     }
-    
+
     private void Reset()
     {
         MultipleChoiceQuestionModel = InitializeGenericQuestionModel();
         PopulateFields();
     }
-    
+
     private void RemoveChoices(Field item)
     {
         var remaining = item
@@ -82,13 +82,13 @@ public partial class MultipleChoiceQuestion
 
     private void PopulateFields()
     {
-        Fields = MultipleChoiceQuestionModel.QuestionContent.SubQuestions.Select( i => new Field()
+        Fields = MultipleChoiceQuestionModel.QuestionContent.SubQuestions.Select(i => new Field()
         {
             Input = "",
             SubQuestion = i
         }).ToList();
     }
-    
+
     private void RemoveField(Field field)
     {
         Fields.Remove(field);
@@ -98,8 +98,8 @@ public partial class MultipleChoiceQuestion
     {
         await MultipleChoiceQuestionBaseModelChanged.InvokeAsync(GenericQuestionModel.ConvertToNonGenericModel(MultipleChoiceQuestionModel));
     }
-    
-    private void AddChoice(Field field,string input)
+
+    private void AddChoice(Field field, string input)
     {
         if (!field.SubQuestion.Choices.Select(i => i.Text).Contains(input))
         {

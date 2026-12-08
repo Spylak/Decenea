@@ -26,16 +26,16 @@ builder.Services.AddSingleton<IAuthStateProvider>(provider => provider.GetRequir
 builder.Services.AddAuthorizationCore(options =>
 {
     // Define policies based on roles
-    options.AddPolicy("RequireAdmin", policy => 
+    options.AddPolicy("RequireAdmin", policy =>
         policy.RequireClaim("role", new[] { "Admin", "SuperAdmin" }));
 });
 builder.Services.AddSingleton<IndexedDb>();
 builder.Services.AddBlazoredLocalStorageAsSingleton();
-builder.Services.AddTransient<IUserService,UserService>();
-builder.Services.AddTransient<IAuthService,AuthService>();
-builder.Services.AddTransient<IGlobalFunctionService,GlobalFunctionService>();
-builder.Services.AddTransient<IGlobalFunctionService,GlobalFunctionService>();
-builder.Services.AddTransient<ICookieService,CookieService>();
+builder.Services.AddTransient<IUserService, UserService>();
+builder.Services.AddTransient<IAuthService, AuthService>();
+builder.Services.AddTransient<IGlobalFunctionService, GlobalFunctionService>();
+builder.Services.AddTransient<IGlobalFunctionService, GlobalFunctionService>();
+builder.Services.AddTransient<ICookieService, CookieService>();
 builder.Services.AddSingleton<TestContainer>();
 builder.Services.AddSingleton<QuestionTypesContainer>();
 builder.Services.AddMudServices(config =>

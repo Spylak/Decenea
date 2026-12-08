@@ -7,6 +7,7 @@ using Decenea.Common.Requests.Test;
 using Refit;
 
 namespace Decenea.Common.Apis;
+
 [Headers("Content-Type: application/json")]
 public interface ITestApi
 {

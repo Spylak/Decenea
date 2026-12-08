@@ -10,7 +10,7 @@ public static class RandomStringGenerator
     {
         if (size <= 0)
             return string.Empty;
-        
+
         char[] result = new char[size];
         Random.Value ??= new Random(_seed);
         for (int i = 0; i < size; i++)

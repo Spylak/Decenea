@@ -19,5 +19,5 @@ public class TestGroup : LinkingTable
         };
 
         return testGroup;
-    } 
+    }
 }

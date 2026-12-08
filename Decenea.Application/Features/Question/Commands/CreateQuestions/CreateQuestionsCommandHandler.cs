@@ -22,8 +22,8 @@ public class CreateQuestionsCommandHandler : ICommandHandler<CreateQuestionsComm
                 question.Description,
                 question.Title,
                 command.UserId,
-                question.QuestionType, 
-                question.SerializedQuestionContent, 
+                question.QuestionType,
+                question.SerializedQuestionContent,
                 command.TestId))
             .ToList();
 
@@ -31,7 +31,7 @@ public class CreateQuestionsCommandHandler : ICommandHandler<CreateQuestionsComm
         await _dbContext
             .Set<Domain.Aggregates.QuestionAggregate.Question>()
             .AddRangeAsync(questions, ct);
-        
+
         await _dbContext.SaveChangesAsync(ct);
         return questions.Select(i => i.QuestionToQuestionDto()).ToList();
     }

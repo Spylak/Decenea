@@ -19,34 +19,34 @@ public class GetTestQueryHandler : ICommandHandler<GetTestQuery, ErrorOr<TestDto
     {
         var testQuery = _dbContext.Set<Domain.Aggregates.TestAggregate.Test>()
             .AsQueryable();
-        
+
         if (query.IncludeQuestions)
         {
             testQuery = testQuery.Include(i => i.TestQuestions)
                 .ThenInclude(i => i.Question)
                 .AsSplitQuery();
         }
-        
+
         if (query.IncludeGroups)
         {
             testQuery = testQuery.Include(i => i.TestGroups)
                 .ThenInclude(i => i.Group)
                 .AsSplitQuery();
         }
-        
+
         if (query.IncludeUsers)
         {
             testQuery = testQuery.Include(i => i.TestUsers)
                 .ThenInclude(i => i.User)
                 .AsSplitQuery();
         }
-        
+
         var test = await testQuery
             .FirstOrDefaultAsync(i => i.Id.Equals(query.Id) &&
                                       (i.UserId == query.UserId
                                        || i.TestUsers.Select(j => j.UserId).Contains(query.UserId)),
                 cancellationToken);
-        
+
         if (test is null)
         {
             var testGroup = await _dbContext.Set<TestGroup>()
@@ -56,7 +56,7 @@ public class GetTestQueryHandler : ICommandHandler<GetTestQuery, ErrorOr<TestDto
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(i => i.TestId.Equals(query.Id) && i.EndTime >= DateTime.UtcNow &&
                     i.Group!.GroupMembers.Select(j => j.GroupUserEmail).Contains(query.UserEmail), cancellationToken);
-            
+
             test = testGroup?.Test;
         }
 
@@ -68,13 +68,13 @@ public class GetTestQueryHandler : ICommandHandler<GetTestQuery, ErrorOr<TestDto
                 .ThenInclude(i => i.Question)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(i => i.EndTime >= DateTime.UtcNow && i.UserId == query.UserId && i.TestId == query.Id, cancellationToken);
-            
+
             test = testUser?.Test;
         }
-        
-        if(test is null)
+
+        if (test is null)
             return Error.NotFound(description: "Test not found.");
-        
+
         return test.TestToTestDto(null, query.IncludeQuestions, query.IncludeUsers, query.IncludeGroups);
     }
 }

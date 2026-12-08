@@ -18,15 +18,15 @@ public class GetTestEndpoint : Endpoint<GetTestRequest, ApiResponseResult<TestDt
         Roles(UserRoleExtensions.GetAuthorizedRoles());
 
     }
-    
+
     public override async Task<ApiResponseResult<TestDto>> ExecuteAsync(GetTestRequest req, CancellationToken ct)
     {
         var userId = HttpContext.User.FindFirst("userId")?.Value;
         var userEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
-        
-        if(userId is null || userEmail is null)
+
+        if (userId is null || userEmail is null)
             return new ApiResponseResult<TestDto>(null, true, "Invalid JWT.");
-        
+
         var result = await new GetTestQuery()
         {
             Id = req.Id,
@@ -36,7 +36,7 @@ public class GetTestEndpoint : Endpoint<GetTestRequest, ApiResponseResult<TestDt
             IncludeGroups = req.IncludeGroups,
             IncludeUsers = req.IncludeUsers
         }.ExecuteAsync(ct);
-        
+
         return new ApiResponseResult<TestDto>(result.Value, result.IsError, result.ErrorsOrEmptyList.ToErrorDictionary());
     }
 }

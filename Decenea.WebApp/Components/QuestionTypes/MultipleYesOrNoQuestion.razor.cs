@@ -11,7 +11,7 @@ public partial class MultipleYesOrNoQuestion
     [Parameter] public EventCallback<GenericQuestionModel> MultipleYesOrNoQuestionBaseModelChanged { get; set; }
 
     private GenericQuestionModel<MultipleYesOrNo> MultipleYesOrNoQuestionModel { get; set; } = InitializeGenericQuestionModel();
-    
+
     protected override void OnParametersSet()
     {
         MultipleYesOrNoQuestionModel = GenericQuestionModel
@@ -52,7 +52,7 @@ public partial class MultipleYesOrNoQuestion
             QuestionType = QuestionType.MultipleYesOrNo
         };
     }
-    
+
     private void Reset()
     {
         MultipleYesOrNoQuestionModel = InitializeGenericQuestionModel();

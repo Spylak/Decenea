@@ -12,7 +12,7 @@ public partial class GroupPage
     private string? TestIdToAdd { get; set; }
     private MudDialog MudDialog { get; set; }
 
-    private GroupDto Group { get; set; } = new ()
+    private GroupDto Group { get; set; } = new()
     {
         Name = "Initial"
     };
@@ -22,15 +22,15 @@ public partial class GroupPage
         var testIds = Group.TestDtos
             .Select(i => i.Id)
             .ToList();
-        
+
         testIds.Add(TestIdToAdd);
         await GroupApi.SyncTests(new SyncTestsRequest
         {
             GroupId = Group.Id,
             TestIds = testIds
         });
-        
-        var result  = await GroupApi.Get(new GetGroupRequest(GroupId));
+
+        var result = await GroupApi.Get(new GetGroupRequest(GroupId));
         if (result is { IsError: false, Data: not null })
             Group = result.Data;
         StateHasChanged();
@@ -41,7 +41,7 @@ public partial class GroupPage
     {
         if (GroupId is not null)
         {
-            var result  = await GroupApi.Get(new GetGroupRequest(GroupId));
+            var result = await GroupApi.Get(new GetGroupRequest(GroupId));
             if (result is { IsError: false, Data: not null })
                 Group = result.Data;
         }
@@ -71,7 +71,7 @@ public partial class GroupPage
         });
         if (GroupId is not null)
         {
-            var result  = await GroupApi.Get(new GetGroupRequest(GroupId));
+            var result = await GroupApi.Get(new GetGroupRequest(GroupId));
             if (result is { IsError: false, Data: not null })
                 Group = result.Data;
             StateHasChanged();
@@ -106,17 +106,17 @@ public partial class GroupPage
             GroupId = Group.Id,
             TestIds = Group.TestDtos.Select(i => i.Id).ToList()
         });
-        var result  = await GroupApi.Get(new GetGroupRequest(GroupId));
+        var result = await GroupApi.Get(new GetGroupRequest(GroupId));
         if (result is { IsError: false, Data: not null })
             Group = result.Data;
         StateHasChanged();
     }
-    
+
     private async Task UpdateGroupMember(GroupMemberDto groupMemberDto)
     {
-        if(groupMemberDto.Version is null)
+        if (groupMemberDto.Version is null)
             return;
-        
+
         await GroupApi.UpdateMember(new UpdateGroupMemberRequest
         {
             GroupId = Group.Id,
