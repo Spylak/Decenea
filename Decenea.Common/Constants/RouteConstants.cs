@@ -2,8 +2,6 @@ namespace Decenea.Common.Constants;
 
 public static class RouteConstants
 {
-    public const string BaseApiUrl = "http://localhost:5080/api";
-    
     public const string TestsCreate = "/tests/create";
     public const string TestsUpdate = "/tests/update";
     public const string TestsDelete = "/tests/delete";

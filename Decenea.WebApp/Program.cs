@@ -1,6 +1,5 @@
 using Blazored.LocalStorage;
 using Decenea.Common.Apis;
-using Decenea.Common.Constants;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using MudBlazor;
@@ -52,23 +51,26 @@ builder.Services.AddMudServices(config =>
     config.SnackbarConfiguration.SnackbarVariant = Variant.Filled;
 });
 
+// wwwroot/appsettings.{Environment}.json; a relative value resolves against the app's own origin.
+var apiBaseUrl = ApiConfiguration.ResolveBaseUrl(builder.Configuration["Api:BaseUrl"], builder.HostEnvironment.BaseAddress);
+
 builder.Services.AddRefitGeneratedClient<IAuthApi>(RefitHelper.GetSettings())
-    .ConfigureHttpClient(client => client.BaseAddress = new Uri(RouteConstants.BaseApiUrl));
+    .ConfigureHttpClient(client => client.BaseAddress = apiBaseUrl);
 
 builder.Services.AddRefitGeneratedClient<IUserApi>(RefitHelper.GetSettings())
-    .ConfigureHttpClient(client => client.BaseAddress = new Uri(RouteConstants.BaseApiUrl))
+    .ConfigureHttpClient(client => client.BaseAddress = apiBaseUrl)
     .AddTokenHandler();
 
 builder.Services.AddRefitGeneratedClient<IGroupApi>(RefitHelper.GetSettings())
-    .ConfigureHttpClient(client => client.BaseAddress = new Uri(RouteConstants.BaseApiUrl))
+    .ConfigureHttpClient(client => client.BaseAddress = apiBaseUrl)
     .AddTokenHandler();
 
 builder.Services.AddRefitGeneratedClient<ITestApi>(RefitHelper.GetSettings())
-    .ConfigureHttpClient(client => client.BaseAddress = new Uri(RouteConstants.BaseApiUrl))
+    .ConfigureHttpClient(client => client.BaseAddress = apiBaseUrl)
     .AddTokenHandler();
 
 builder.Services.AddRefitGeneratedClient<IQuestionApi>(RefitHelper.GetSettings())
-    .ConfigureHttpClient(client => client.BaseAddress = new Uri(RouteConstants.BaseApiUrl))
+    .ConfigureHttpClient(client => client.BaseAddress = apiBaseUrl)
     .AddTokenHandler();
 
 await builder.Build().RunAsync();
