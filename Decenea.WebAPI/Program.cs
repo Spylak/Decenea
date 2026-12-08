@@ -2,6 +2,7 @@ global using FastEndpoints;
 using Decenea.Application;
 using Decenea.Infrastructure;
 using Decenea.Infrastructure.Middleware;
+using Decenea.WebAPI.ExceptionHandling;
 using FastEndpoints.Swagger;
 using Serilog;
 
@@ -18,6 +19,9 @@ builder.Services
     .AddAuthorization()
     .AddApplication();
 
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
 builder.Services.SwaggerDocument();
 builder.Services.AddCors(options =>
 {
@@ -32,12 +36,9 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+app.UseExceptionHandler();
 app.UseCors("AllowAll");
 await app.ExecuteInfrastructureOnStartup();
-if (!app.Environment.IsDevelopment())
-{
-    app.UseDefaultExceptionHandler(useGenericReason: true);
-}
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseFastEndpoints(c =>

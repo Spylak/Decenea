@@ -9,7 +9,7 @@ public static class RefitHelper
 {
     public static RefitSettings GetSettings()
     {
-        return new RefitSettings()
+        var settings = new RefitSettings()
         {
             ContentSerializer = new SystemTextJsonContentSerializer(new JsonSerializerOptions()
             {
@@ -21,5 +21,21 @@ public static class RefitHelper
                 WriteIndented = true
             })
         };
+
+        // Server errors come back as ProblemDetails that also carry isError/messages, so let them
+        // deserialize into ApiResponseResult instead of throwing and crashing the page.
+        var defaultFactory = settings.ExceptionFactory;
+        settings.ExceptionFactory = async response =>
+        {
+            if ((int)response.StatusCode >= 500 &&
+                response.Content.Headers.ContentType?.MediaType == "application/problem+json")
+            {
+                return null;
+            }
+
+            return await defaultFactory(response);
+        };
+
+        return settings;
     }
 }

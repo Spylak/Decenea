@@ -8,7 +8,6 @@ using FastEndpoints.Security;
 using Microsoft.EntityFrameworkCore;
 using Decenea.Application.Options;
 using Microsoft.Extensions.Options;
-using Serilog;
 
 namespace Decenea.Application.Features.User.Commands.LoginUser;
 
@@ -23,55 +22,47 @@ public class LoginUserCommandHandler : ICommandHandler<LoginUserCommand, ErrorOr
     }
     public async Task<ErrorOr<LoginUserResponse>> ExecuteAsync(LoginUserCommand command, CancellationToken cancellationToken)
     {
-        try
+        var loginUserResponse = new LoginUserResponse();
+        
+        var user = await _dbContext.Set<Domain.Aggregates.UserAggregate.User>()
+            .FirstOrDefaultAsync(i=> i.Email == command.Email, cancellationToken);
+        
+        if(user is null)
+            return Error.NotFound(description: "User not found.");
+
+        if(user.LockoutEnabled)
+            return Error.Failure(description: "User is locked.");
+        
+        _dbContext.ModifiedBy = user.Id;
+
+        var passCheck = CheckPassword(command.Password, user.PasswordHash);
+        
+        if (passCheck.IsError)
         {
-            var loginUserResponse = new LoginUserResponse();
-            
-            var user = await _dbContext.Set<Domain.Aggregates.UserAggregate.User>()
-                .FirstOrDefaultAsync(i=> i.Email == command.Email, cancellationToken);
-            
-            if(user is null)
-                return Error.NotFound(description: "User not found.");
-
-            if(user.LockoutEnabled)
-                return Error.Failure(description: "User is locked.");
-            
-            _dbContext.ModifiedBy = user.Id;
-
-            var passCheck = CheckPassword(command.Password, user.PasswordHash);
-            
-            if (passCheck.IsError)
-            {
-                return passCheck.Errors;
-            }
-
-            var (jwtToken, accessTokenExpiryTime) = AccessTokenFactory.Create(user, _authOptions.JWTSigningKey);
-            
-            if (command.RememberMe)
-            {
-                var refreshToken = AuthTokenHelper.GenerateRefreshToken();
-                loginUserResponse.AuthTokensResponse.RefreshToken = refreshToken.RefreshToken;
-                loginUserResponse.AuthTokensResponse.RefreshTokenExpiryTime = refreshToken.RefreshTokenExpiryTime;
-                user.RefreshToken = refreshToken.RefreshToken;
-                user.RefreshTokenExpiryTime = refreshToken.RefreshTokenExpiryTime;
-                _dbContext.Set<Domain.Aggregates.UserAggregate.User>().Update(user);
-            }
-            
-            loginUserResponse.AuthTokensResponse.AccessToken = jwtToken;
-            loginUserResponse.AuthTokensResponse.AccessTokenExpiryTime = accessTokenExpiryTime;
-            
-            var result = await _dbContext.SaveChangesAsync(cancellationToken);
-
-            if (result.IsError)
-                return result.Errors;
-            
-            return loginUserResponse;
+            return passCheck.Errors;
         }
-        catch (Exception ex)
+
+        var (jwtToken, accessTokenExpiryTime) = AccessTokenFactory.Create(user, _authOptions.JWTSigningKey);
+        
+        if (command.RememberMe)
         {
-            Log.Error("Didn't manage to login user: {email} : {ex}",command.Email,ex);
-            return Error.Unexpected(description: $"Didn't manage to login user: {command.Email}");
+            var refreshToken = AuthTokenHelper.GenerateRefreshToken();
+            loginUserResponse.AuthTokensResponse.RefreshToken = refreshToken.RefreshToken;
+            loginUserResponse.AuthTokensResponse.RefreshTokenExpiryTime = refreshToken.RefreshTokenExpiryTime;
+            user.RefreshToken = refreshToken.RefreshToken;
+            user.RefreshTokenExpiryTime = refreshToken.RefreshTokenExpiryTime;
+            _dbContext.Set<Domain.Aggregates.UserAggregate.User>().Update(user);
         }
+        
+        loginUserResponse.AuthTokensResponse.AccessToken = jwtToken;
+        loginUserResponse.AuthTokensResponse.AccessTokenExpiryTime = accessTokenExpiryTime;
+        
+        var result = await _dbContext.SaveChangesAsync(cancellationToken);
+
+        if (result.IsError)
+            return result.Errors;
+        
+        return loginUserResponse;
     }
     
     private ErrorOr<bool> CheckPassword(string password,
