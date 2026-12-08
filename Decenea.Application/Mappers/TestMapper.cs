@@ -31,6 +31,8 @@ public static class TestMapper
             };
         }
         testDto.Id = test.Id;
+        testDto.ResultsVisibility = test.ResultsVisibility;
+        testDto.ResultsReleaseAt = test.ResultsReleaseAt;
         testDto.Questions = includeQuestions ? test.TestQuestions
             .Where(i => i.Question != null)
             .Select(i => i.Question!.QuestionToQuestionDto().WithPlacement(i))

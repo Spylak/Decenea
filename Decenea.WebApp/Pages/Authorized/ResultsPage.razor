@@ -1,0 +1,92 @@
+@attribute [Route($"/{Routes.Results}/{{testId}}")]
+@attribute [Authorize]
+@using Decenea.Common.DataTransferObjects.Question.QuestionTypes
+@using Decenea.Common.DataTransferObjects.Test
+@using Decenea.WebApp.Models
+
+<PageTitle>Results</PageTitle>
+
+<MudGrid Style="margin: auto; max-width: 90%">
+    @if (_result is null)
+    {
+        <MudItem xs="12"><MudProgressLinear Indeterminate="true"/></MudItem>
+    }
+    else
+    {
+        <MudItem xs="12">
+            <MudText Typo="Typo.h4">@_result.Title</MudText>
+            <MudText Typo="Typo.subtitle1">Attempt @_result.AttemptNumber · @_result.Status</MudText>
+        </MudItem>
+
+        @if (!_result.Released)
+        {
+            <MudItem xs="12">
+                <MudAlert Severity="Severity.Info">
+                    @(_result.ReleaseAt is { } release && release > DateTime.UtcNow
+                        ? $"Results are released on {release.ToLocalTime():g}."
+                        : "Your attempt is being graded. Check back shortly.")
+                </MudAlert>
+            </MudItem>
+        }
+        else
+        {
+            <MudItem xs="12">
+                <MudText Typo="Typo.h5">Score: @Points(_result.Score) / @Points(_result.MaxScore) (@_result.Percentage%)</MudText>
+            </MudItem>
+            @foreach (var question in _result.Questions)
+            {
+                <MudItem xs="12">
+                    <MudCard>
+                        <MudCardHeader>
+                            <CardHeaderContent>
+                                <MudText Typo="Typo.h6">@question.Title</MudText>
+                            </CardHeaderContent>
+                            <CardHeaderActions>
+                                <MudChip T="string" Color="@(question.Score >= question.Weight ? Color.Success : question.Score > 0 ? Color.Warning : Color.Error)">
+                                    @Points(question.Score) / @Points(question.Weight)
+                                </MudChip>
+                            </CardHeaderActions>
+                        </MudCardHeader>
+                        @if (question.CorrectAnswer is not null)
+                        {
+                            <MudCardContent>
+                                <MudGrid>
+                                    <MudItem xs="12" md="6">
+                                        <MudText Typo="Typo.subtitle2">Your answer</MudText>
+                                        @if (question.YourAnswer is null)
+                                        {
+                                            <MudText Typo="Typo.body2">Not answered</MudText>
+                                        }
+                                        else
+                                        {
+                                            <QuestionTypesComponent TestModel="_readOnlyTest" PresentationOnly="true" Question="@AsModel(question, question.YourAnswer)"/>
+                                        }
+                                    </MudItem>
+                                    <MudItem xs="12" md="6">
+                                        <MudText Typo="Typo.subtitle2">Correct answer</MudText>
+                                        <QuestionTypesComponent TestModel="_readOnlyTest" PresentationOnly="true" Question="@AsModel(question, question.CorrectAnswer)"/>
+                                    </MudItem>
+                                </MudGrid>
+                            </MudCardContent>
+                        }
+                    </MudCard>
+                </MudItem>
+            }
+        }
+    }
+</MudGrid>
+
+@code {
+    private readonly TestModel _readOnlyTest = new();
+
+    private static string Points(double? value) => value?.ToString("0.##") ?? "-";
+
+    private static GenericQuestionModel AsModel(QuestionResultDto question, string content) => new()
+    {
+        Id = question.QuestionId,
+        Title = question.Title,
+        Description = question.Description,
+        QuestionType = question.QuestionType,
+        SerializedQuestionContent = content
+    };
+}

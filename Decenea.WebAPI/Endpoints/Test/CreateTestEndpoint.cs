@@ -32,6 +32,8 @@ public class CreateTestEndpoint : Endpoint<CreateTestRequest, ApiResponseResult<
             UserId = userId,
             Title = req.Title,
             MinutesToComplete = req.MinutesToComplete,
+            ResultsVisibility = req.ResultsVisibility,
+            ResultsReleaseAt = req.ResultsReleaseAt,
             Description = req.Description,
             Questions = req.Questions
         }.ExecuteAsync(ct);

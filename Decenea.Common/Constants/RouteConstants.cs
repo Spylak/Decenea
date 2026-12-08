@@ -10,6 +10,9 @@ public static class RouteConstants
     public const string TestsSubmit = "/tests/submit";
     public const string TestsStartAttempt = "/tests/start-attempt";
     public const string TestsAssigned = "/tests/assigned";
+    public const string TestsResults = "/tests/results";
+    public const string TestsGradebook = "/tests/gradebook";
+    public const string TestsGradebookExport = "/tests/gradebook/export";
     public const string TestsGetMany = "/tests/get-many";
     public const string TestsAddQuestions = "/tests/add-questions";
     public const string TestsRemoveQuestions = "/tests/remove-questions";

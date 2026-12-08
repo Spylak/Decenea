@@ -1,3 +1,4 @@
+using Decenea.Common.Enums;
 using Decenea.Domain.Aggregates.QuestionAggregate;
 using Decenea.Domain.Aggregates.UserAggregate;
 using Decenea.Domain.Common;
@@ -21,6 +22,13 @@ public class Test : AuditableAggregateRoot
     public required string Title { get; set; }
     public required string Description { get; set; }
     public required int MinutesToComplete { get; set; }
+
+    public ResultsVisibility ResultsVisibility { get; set; }
+
+    /// <summary>When takers can see results; null means as soon as their attempt is graded.</summary>
+    public DateTime? ResultsReleaseAt { get; set; }
+
+    public bool ResultsReleasedAt(DateTime nowUtc) => ResultsReleaseAt is not { } release || release <= nowUtc;
     public static Test Create(
         string title,
         string descripton,
@@ -57,10 +65,12 @@ public class Test : AuditableAggregateRoot
     }
 
     public static Test Update(Test test, string title, string descripton,
-        List<Question>? questions = null)
+        List<Question>? questions = null, int? minutesToComplete = null)
     {
         test.Title = title;
         test.Description = descripton;
+        if (minutesToComplete is not null)
+            test.MinutesToComplete = minutesToComplete.Value;
 
         if (questions != null)
         {

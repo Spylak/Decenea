@@ -42,7 +42,9 @@ public class UpdateTestCommandHandler : ICommandHandler<UpdateTestCommand, Error
         Domain.Aggregates.TestAggregate.Test.Update(existingTest, command.Title,
             command.Description, command.Questions?
                 .Select(q => q.QuestionDtoToQuestion())
-                .ToList());
+                .ToList(), command.MinutesToComplete);
+        existingTest.ResultsVisibility = command.ResultsVisibility;
+        existingTest.ResultsReleaseAt = command.ResultsReleaseAt?.ToUniversalTime();
 
         foreach (var dto in command.Questions ?? [])
         {

@@ -122,6 +122,8 @@ public partial class UpsertTestPage
                 Title = TestContainer.UpsertTestModel.Title,
                 Description = TestContainer.UpsertTestModel.Description,
                 MinutesToComplete = TestContainer.UpsertTestModel.MinutesToComplete,
+                ResultsVisibility = TestContainer.UpsertTestModel.ResultsVisibility,
+                ResultsReleaseAt = TestContainer.UpsertTestModel.ResultsReleaseAt,
                 Questions = TestContainer
                     .UpsertTestModel
                     .GenericQuestionModels
@@ -137,6 +139,8 @@ public partial class UpsertTestPage
             Description = TestContainer.UpsertTestModel.Description,
             Version = TestContainer.UpsertTestModel.Version,
             MinutesToComplete = TestContainer.UpsertTestModel.MinutesToComplete,
+            ResultsVisibility = TestContainer.UpsertTestModel.ResultsVisibility,
+            ResultsReleaseAt = TestContainer.UpsertTestModel.ResultsReleaseAt,
             Questions = TestContainer
                 .UpsertTestModel
                 .GenericQuestionModels

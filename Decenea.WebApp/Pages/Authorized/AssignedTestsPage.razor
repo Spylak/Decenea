@@ -49,6 +49,10 @@
                             {
                                 <MudButton Variant="Variant.Outlined" OnClick="@(() => Open(test.TestId))">View</MudButton>
                             }
+                            @if (test.AttemptsUsed > 0 && !test.CanContinue)
+                            {
+                                <MudButton Variant="Variant.Text" Href="@($"{Routes.Results}/{test.TestId}")">Results</MudButton>
+                            }
                         </MudCardActions>
                     </MudCard>
                 </MudItem>

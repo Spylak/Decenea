@@ -226,6 +226,12 @@ namespace Decenea.Infrastructure.Migrations
                     b.Property<int>("MinutesToComplete")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("ResultsReleaseAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ResultsVisibility")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(500)

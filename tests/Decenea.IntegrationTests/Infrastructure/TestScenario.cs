@@ -29,7 +29,8 @@ public sealed class TestScenario
     public ApiSession Taker => Takers[0];
 
     public static async Task<TestScenario> CreateAsync(DeceneaApiFactory factory, int takers = 1, int minutesToComplete = 30,
-        double? franceWeight = null, double? italyWeight = null)
+        double? franceWeight = null, double? italyWeight = null,
+        ResultsVisibility resultsVisibility = ResultsVisibility.ScoreOnly, DateTime? resultsReleaseAt = null)
     {
         var author = await ApiSession.CreateAsync(factory, UserRole.Member);
         var takerSessions = new List<ApiSession>();
@@ -41,6 +42,8 @@ public sealed class TestScenario
             Title = "Geography",
             Description = "Capitals",
             MinutesToComplete = minutesToComplete,
+            ResultsVisibility = resultsVisibility,
+            ResultsReleaseAt = resultsReleaseAt,
             Questions =
             [
                 SingleChoiceQuestion("Capital of France", ["Paris", "Lyon"], "Paris", franceWeight),

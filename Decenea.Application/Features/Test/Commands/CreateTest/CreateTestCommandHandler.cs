@@ -40,6 +40,9 @@ public class CreateTestCommandHandler : ICommandHandler<CreateTestCommand, Error
                 command.MinutesToComplete,
                 questions?.Select(q => q.Question).ToList());
 
+        createResult.ResultsVisibility = command.ResultsVisibility;
+        createResult.ResultsReleaseAt = command.ResultsReleaseAt?.ToUniversalTime();
+
         foreach (var (dto, question) in questions ?? [])
             createResult.SetQuestionPlacement(question.Id, dto.Weight, dto.Order);
 

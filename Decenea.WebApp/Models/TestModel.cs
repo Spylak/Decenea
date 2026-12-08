@@ -13,6 +13,9 @@ public class TestModel
     public string Description { get; set; } = string.Empty;
     public string Version { get; set; } = string.Empty;
     public int MinutesToComplete { get; set; }
+    public ResultsVisibility ResultsVisibility { get; set; }
+    /// <summary>UTC; null releases results as soon as an attempt is graded.</summary>
+    public DateTime? ResultsReleaseAt { get; set; }
     public DateTime? StartingTime { get; set; }
     /// <summary>Server deadline (UTC) for the current user's attempt.</summary>
     public DateTime? EndTime { get; set; }
