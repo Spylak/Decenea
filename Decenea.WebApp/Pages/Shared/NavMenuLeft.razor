@@ -14,6 +14,20 @@
             </MudNavLink>
         </Authorized>
     </AuthorizeView>
+    <AuthorizeView>
+        <Authorized>
+            <MudNavLink Href="/profile" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Person" IconColor="Color.Default">
+                Profile
+            </MudNavLink>
+        </Authorized>
+    </AuthorizeView>
+    <AuthorizeView Policy="RequireAdmin">
+        <Authorized>
+            <MudNavLink Href="/admin/users" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.AdminPanelSettings" IconColor="Color.Default">
+                Users
+            </MudNavLink>
+        </Authorized>
+    </AuthorizeView>
     <MudNavLink Href="/questiontypes" Icon="@Icons.Material.Filled.ListAlt" IconColor="Color.Default">
         Question Types
     </MudNavLink>

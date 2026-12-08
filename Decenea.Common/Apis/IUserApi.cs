@@ -12,4 +12,19 @@ public interface IUserApi
     [Post(RouteConstants.UsersRegister)]
     [Headers("AllowAnonymous: true")]
     Task<ApiResponseResult<UserDto>> Register([Body] RegisterUserRequest request);
+
+    [Get(RouteConstants.UsersMe)]
+    Task<ApiResponseResult<UserDto>> GetMe();
+
+    [Put(RouteConstants.UsersMe)]
+    Task<ApiResponseResult<UserDto>> UpdateMe([Body] UpdateProfileRequest request);
+
+    [Post(RouteConstants.UsersChangePassword)]
+    Task<ApiResponseResult<object>> ChangePassword([Body] ChangePasswordRequest request);
+
+    [Get(RouteConstants.UsersGetMany)]
+    Task<ApiResponseResult<List<UserDto>>> GetMany();
+
+    [Put(RouteConstants.UsersChangeRole)]
+    Task<ApiResponseResult<UserDto>> ChangeRole([Body] ChangeUserRoleRequest request);
 }

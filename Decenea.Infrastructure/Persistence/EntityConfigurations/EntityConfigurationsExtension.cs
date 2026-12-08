@@ -18,6 +18,7 @@ public static class EntityConfigurationsExtension
         builder.ApplyConfiguration(new UserClaimConfiguration());
         builder.ApplyConfiguration(new UserTokenConfiguration());
         builder.ApplyConfiguration(new RefreshTokenConfiguration());
+        builder.ApplyConfiguration(new AccountTokenConfiguration());
 
         builder.ApplyConfiguration(new QuestionConfiguration());
         builder.ApplyConfiguration(new QuestionAnswerConfiguration());

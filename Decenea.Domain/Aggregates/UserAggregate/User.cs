@@ -88,6 +88,43 @@ public class User : AuditableAggregateRoot
         LockoutEnd = null;
     }
 
+    /// <summary>
+    /// Confirms the email address. Verified guests become members; addresses listed as bootstrap
+    /// administrators become super admins.
+    /// </summary>
+    public void ConfirmEmail(DateTime nowUtc, bool isBootstrapSuperAdmin = false)
+    {
+        EmailConfirmed = true;
+        IsVerified = true;
+        DateVerified ??= nowUtc;
+
+        if (isBootstrapSuperAdmin)
+            Role = UserRole.SuperAdmin;
+        else if (Role == UserRole.Guest)
+            Role = UserRole.Member;
+    }
+
+    public void RequestEmailVerification() => Raise(new EmailVerificationRequested(Id));
+
+    public void RequestPasswordReset() => Raise(new PasswordResetRequested(Id));
+
+    /// <summary>Sets a new password hash and clears any lockout.</summary>
+    public void SetPassword(string passwordHash)
+    {
+        PasswordHash = passwordHash;
+        AccessFailedCount = 0;
+        LockoutEnd = null;
+    }
+
+    public void UpdateProfile(string firstName, string middleName, string lastName, string? userName, string? phoneNumber)
+    {
+        FirstName = firstName;
+        MiddleName = middleName;
+        LastName = lastName;
+        UserName = userName;
+        PhoneNumber = phoneNumber;
+    }
+
     public static ErrorOr<User> Update(User user, string firstName,
         string email,
         string userName,

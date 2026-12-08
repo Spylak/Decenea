@@ -23,8 +23,14 @@ public static class RouteConstants
 
     public const string UsersGet = "/users/get";
     public const string UsersGetMany = "/users/get-many";
-    public const string UsersUpdate = "/users/update";
     public const string UsersRegister = "/users/register";
+    public const string UsersMe = "/users/me";
+    public const string UsersChangePassword = "/users/change-password";
+    public const string UsersChangeRole = "/users/change-role";
+    public const string UsersVerifyEmail = "/auth/verify-email";
+    public const string UsersResendVerification = "/auth/resend-verification";
+    public const string UsersForgotPassword = "/auth/forgot-password";
+    public const string UsersResetPassword = "/auth/reset-password";
 
     public const string GroupsCreate = "/groups/create";
     public const string GroupsGet = "/groups/get";

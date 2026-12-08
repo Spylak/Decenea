@@ -1,3 +1,4 @@
+using Decenea.Application.Abstractions.Email;
 using Decenea.Application.Abstractions.Messaging;
 using Decenea.Domain.Aggregates.UserAggregate;
 using Microsoft.AspNetCore.Hosting;
@@ -16,7 +17,11 @@ public class DeceneaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public const string SigningKey = "integration-tests-signing-key-0123456789abcdef";
     public const string WebAppOrigin = "https://app.decenea.test";
 
+    public const string BootstrapSuperAdminEmail = "root@decenea.test";
+
     protected virtual int AuthPermitLimit => 100_000;
+
+    public CapturingEmailSender Emails { get; } = new();
 
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:17-alpine").Build();
 
@@ -40,8 +45,13 @@ public class DeceneaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Cors:AllowedOrigins:0", WebAppOrigin);
         builder.UseSetting("Outbox:IntervalInSeconds", "1");
         builder.UseSetting("Attempts:ExpiryIntervalSeconds", "1");
+        builder.UseSetting("Accounts:WebAppBaseUrl", WebAppOrigin);
+        builder.UseSetting("Accounts:SuperAdminEmails:0", BootstrapSuperAdminEmail);
         builder.ConfigureTestServices(services =>
-            services.AddScoped<IDomainEventHandler<UserRegistered>, CapturingUserRegisteredHandler>());
+        {
+            services.AddScoped<IDomainEventHandler<UserRegistered>, CapturingUserRegisteredHandler>();
+            services.AddSingleton<IEmailSender>(Emails);
+        });
         // Every test client shares one address; keep auth throttling out of the way except where tested.
         builder.UseSetting("RateLimiting:Auth:PermitLimit", AuthPermitLimit.ToString());
     }
