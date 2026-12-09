@@ -1,0 +1,112 @@
+@using Decenea.Common.Apis
+@using Decenea.Common.DataTransferObjects.Question
+@using Decenea.Common.Requests.Question
+@using Microsoft.AspNetCore.Components.Forms
+@inject IQuestionApi QuestionApi
+@inject IJSRuntime Js
+@inject ISnackbar Snackbar
+
+<MudExpansionPanels>
+    <MudExpansionPanel Text="Import and export">
+        <MudGrid>
+            <MudItem xs="12" md="6">
+                <MudText Typo="Typo.subtitle1">Import</MudText>
+                <MudText Typo="Typo.caption">
+                    CSV columns: Type (single, multiple, truefalse, short, essay, ordering), Title, Question, Choices (A|B|C),
+                    Correct (A, or A|B), Tags, Rubric. GIFT files from Moodle work too. Nothing is imported if any line has a problem.
+                </MudText>
+                <MudSelect T="string" @bind-Value="_format" Label="Format" Class="mt-2">
+                    <MudSelectItem Value="@("csv")">CSV</MudSelectItem>
+                    <MudSelectItem Value="@("gift")">GIFT</MudSelectItem>
+                </MudSelect>
+                <InputFile OnChange="LoadFile" accept=".csv,.txt,.gift" class="mt-2"/>
+                <MudTextField T="string" @bind-Value="_content" Lines="6" Label="…or paste the content" Class="mt-2" Variant="Variant.Outlined"/>
+                <MudTextField T="string" @bind-Value="_tags" Label="Tags for every imported question (comma separated)"/>
+                <MudStack Row="true" Class="mt-2">
+                    <MudButton Variant="Variant.Outlined" Disabled="@string.IsNullOrWhiteSpace(_content)" OnClick="@(() => Import(dryRun: true))">Check</MudButton>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@string.IsNullOrWhiteSpace(_content)" OnClick="@(() => Import(dryRun: false))">Import</MudButton>
+                </MudStack>
+                @if (_report is not null)
+                {
+                    @if (_report.Errors.Count > 0)
+                    {
+                        <MudAlert Severity="Severity.Error" Class="mt-2">
+                            Nothing was imported. Fix these lines and try again:
+                            <ul>
+                                @foreach (var error in _report.Errors)
+                                {
+                                    <li>Line @error.Line: @error.Message</li>
+                                }
+                            </ul>
+                        </MudAlert>
+                    }
+                    else
+                    {
+                        <MudAlert Severity="Severity.Success" Class="mt-2">
+                            @(_report.DryRun ? $"{_report.Valid} question(s) ready to import." : $"Imported {_report.Imported} question(s).")
+                        </MudAlert>
+                    }
+                }
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudText Typo="Typo.subtitle1">Export</MudText>
+                <MudText Typo="Typo.caption">Questions with several parts, and types these formats can't describe, are left out.</MudText>
+                <MudStack Row="true" Class="mt-2">
+                    <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Download" OnClick="@(() => Export("csv"))">CSV</MudButton>
+                    <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Download" OnClick="@(() => Export("gift"))">GIFT</MudButton>
+                </MudStack>
+            </MudItem>
+        </MudGrid>
+    </MudExpansionPanel>
+</MudExpansionPanels>
+
+@code {
+    /// <summary>Called after a successful import, so the list can refresh.</summary>
+    [Parameter] public EventCallback Imported { get; set; }
+
+    private string _format = "csv";
+    private string? _content;
+    private string? _tags;
+    private ImportReportDto? _report;
+
+    private async Task LoadFile(InputFileChangeEventArgs e)
+    {
+        using var reader = new StreamReader(e.File.OpenReadStream(maxAllowedSize: 2_000_000));
+        _content = await reader.ReadToEndAsync();
+        if (e.File.Name.EndsWith(".csv", StringComparison.OrdinalIgnoreCase))
+            _format = "csv";
+        else if (e.File.Name.EndsWith(".gift", StringComparison.OrdinalIgnoreCase) || e.File.Name.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
+            _format = "gift";
+    }
+
+    private async Task Import(bool dryRun)
+    {
+        var result = await QuestionApi.Import(new ImportQuestionsRequest { Format = _format, Content = _content!, Tags = _tags, DryRun = dryRun });
+        if (result.IsError)
+        {
+            Snackbar.Add(string.Join(" ", result.Messages.Values), Severity.Error);
+            return;
+        }
+
+        _report = result.Data;
+        if (!dryRun && _report is { Imported: > 0 })
+        {
+            _content = null;
+            await Imported.InvokeAsync();
+        }
+    }
+
+    private async Task Export(string format)
+    {
+        try
+        {
+            var text = await QuestionApi.Export(new ExportQuestionsRequest { Format = format });
+            await Js.InvokeVoidAsync("decenea.downloadText", format == "csv" ? "questions.csv" : "questions.gift.txt",
+                format == "csv" ? "text/csv" : "text/plain", text);
+        }
+        catch (Exception)
+        {
+            Snackbar.Add("Couldn't export the questions.", Severity.Error);
+        }
+    }
+}

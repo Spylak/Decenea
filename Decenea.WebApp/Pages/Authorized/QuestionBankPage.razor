@@ -10,6 +10,14 @@
         <MudText Typo="Typo.body2">Every question you've written. Edits create a new version; past attempts keep the version they were given.</MudText>
     </MudItem>
     <MudItem xs="12">
-        <QuestionBankBrowser/>
+        <QuestionImportExport Imported="@(() => _browserKey++)"/>
+    </MudItem>
+    <MudItem xs="12">
+        <QuestionBankBrowser @key="_browserKey"/>
     </MudItem>
 </MudGrid>
+
+@code {
+    // Changing the key re-creates the list so it reloads after an import.
+    private int _browserKey;
+}
