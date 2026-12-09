@@ -37,6 +37,7 @@ public class GetResultsQueryHandler(IDeceneaDbContext dbContext) : ICommandHandl
             Status = attempt.Status,
             FinishedAt = attempt.FinishedAt,
             Released = released,
+            PendingReviews = attempt.PendingReviews,
             ReleaseAt = test.ResultsReleaseAt,
             Visibility = test.ResultsVisibility
         };
@@ -64,7 +65,8 @@ public class GetResultsQueryHandler(IDeceneaDbContext dbContext) : ICommandHandl
                     Weight = p.Weight,
                     Score = answer?.Score ?? 0,
                     YourAnswer = answer?.SerializedQuestionContent,
-                    CorrectAnswer = showAnswers ? p.QuestionVersion.SerializedAnsweredContent : null
+                    CorrectAnswer = showAnswers ? p.QuestionVersion.SerializedAnsweredContent : null,
+                    ReviewerComment = answer?.ReviewerComment
                 };
             })
             .ToList();

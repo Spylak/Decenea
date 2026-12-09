@@ -17,7 +17,7 @@ public static class AttemptGrading
     /// <summary>Grades a finished attempt once; returns false when there is nothing to do.</summary>
     public static bool GradeIfFinished(this TestUser attempt, DateTime nowUtc)
     {
-        if (attempt.IsOpen || attempt.IsGraded)
+        if (attempt.IsOpen || attempt.AutoGradedAt is not null)
             return false;
 
         attempt.Grade(nowUtc);

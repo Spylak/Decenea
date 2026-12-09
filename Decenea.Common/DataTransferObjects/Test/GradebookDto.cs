@@ -33,5 +33,6 @@ public class GradebookRowDto
     public double? Score { get; set; }
     public double? Percentage { get; set; }
     public DateTime? FinishedAt { get; set; }
+    public int PendingReviews { get; set; }
     public Dictionary<string, double?> QuestionScores { get; set; } = [];
 }

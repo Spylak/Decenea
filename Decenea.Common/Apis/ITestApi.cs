@@ -44,6 +44,10 @@ public interface ITestApi
     Task<ApiResponseResult<ActiveTestDto>> Preview(GetTestRequest request);
     [Post(RouteConstants.TestsPreviewCheck)]
     Task<ApiResponseResult<PreviewCheckDto>> CheckPreview([Body] CheckPreviewAnswersRequest request);
+    [Get(RouteConstants.TestsReviewQueue)]
+    Task<ApiResponseResult<List<ReviewItemDto>>> GetReviewQueue(ReviewQueueRequest request);
+    [Post(RouteConstants.TestsReview)]
+    Task<ApiResponseResult<ReviewItemDto>> Review([Body] ReviewAnswerRequest request);
     [Post(RouteConstants.TestsSubmit)]
     Task<ApiResponseResult<TestAttemptDto>> Submit([Body] SubmitTestRequest request);
     [Post(RouteConstants.AnswersUpsert)]

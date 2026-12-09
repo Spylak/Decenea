@@ -49,8 +49,14 @@ public class TestUser : AuditableEntity, IHasDomainEvents
 
     public double? Score { get; set; }
     public double? MaxScore { get; set; }
+    /// <summary>When every answer had a score; results are only released after this.</summary>
     public DateTime? GradedAt { get; set; }
     public bool IsGraded => GradedAt is not null;
+
+    /// <summary>When automatic grading ran; answers needing review may still be pending.</summary>
+    public DateTime? AutoGradedAt { get; set; }
+
+    public int PendingReviews => TestAnswers.Count(a => a.NeedsReview);
 
     /// <summary>
     /// Scores every question on the attempt's paper against the version it was given; unanswered questions
@@ -72,15 +78,47 @@ public class TestUser : AuditableEntity, IHasDomainEvents
             if (answer is null || version is null)
                 continue;
 
-            var fraction = Grading.AnswerGrader.Grade(version.QuestionType, version.SerializedAnsweredContent,
+            var fraction = Grading.AnswerGrader.Evaluate(version.QuestionType, version.SerializedAnsweredContent,
                 answer.SerializedQuestionContent);
-            answer.Score = Math.Round(fraction * weight, 4);
-            score += answer.Score.Value;
+            answer.NeedsReview = fraction is null;
+            answer.Score = fraction is { } f ? Math.Round(f * weight, 4) : null;
+            score += answer.Score ?? 0;
         }
 
         Score = Math.Round(score, 4);
         MaxScore = maxScore;
-        GradedAt = nowUtc;
+        AutoGradedAt = nowUtc;
+        GradedAt = PendingReviews == 0 ? nowUtc : null;
+    }
+
+    /// <summary>
+    /// Scores a reviewed answer (0 to the question's weight) with an optional comment. When the last review is in,
+    /// the attempt's total is final. Reviewed answers can be re-scored.
+    /// </summary>
+    public ErrorOr<Success> Review(string answerId, double points, string? comment, string reviewerId, DateTime nowUtc)
+    {
+        if (AutoGradedAt is null)
+            return Error.Conflict("Review.NotGraded", "The attempt hasn't been graded yet.");
+
+        var answer = TestAnswers.FirstOrDefault(a => a.Id == answerId);
+        var paperQuestion = answer is null ? null : Paper.FirstOrDefault(p => p.QuestionId == answer.QuestionId);
+        if (answer is null || paperQuestion?.QuestionVersion is null)
+            return Error.NotFound("Review.NotFound", "Answer not found.");
+        if (paperQuestion.QuestionVersion.QuestionType is not (QuestionType.ShortAnswer or QuestionType.LongAnswer))
+            return Error.Validation("Review.AutoGraded", "Only written answers are reviewed.");
+        if (points < 0 || points > paperQuestion.Weight)
+            return Error.Validation("Review.Score", $"The score must be between 0 and {paperQuestion.Weight}.");
+
+        answer.Score = Math.Round(points, 4);
+        answer.NeedsReview = false;
+        answer.ReviewerComment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim();
+        answer.ReviewedBy = reviewerId;
+        answer.ReviewedAt = nowUtc;
+
+        Score = Math.Round(TestAnswers.Sum(a => a.Score ?? 0), 4);
+        if (PendingReviews == 0)
+            GradedAt ??= nowUtc;
+        return Result.Success;
     }
 
     private readonly List<IDomainEvent> _domainEvents = [];

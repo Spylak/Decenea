@@ -71,6 +71,22 @@
                                          MultipleYesOrNoQuestionBaseModelChanged="async (question) => await UpdateQuestion(question)">
                 </MultipleYesOrNoQuestion>
             }
+            else if (VisibleQuestionType == nameof(QuestionType.ShortAnswer))
+            {
+                <ShortAnswerQuestion EditMode="@(!PresentationOnly && !EditMode)"
+                                     SaveCallback="SaveQuestionToTest"
+                                     ShortAnswerQuestionBaseModel="@Question"
+                                     ShortAnswerQuestionBaseModelChanged="async (question) => await UpdateQuestion(question)">
+                </ShortAnswerQuestion>
+            }
+            else if (VisibleQuestionType == nameof(QuestionType.LongAnswer))
+            {
+                <LongAnswerQuestion EditMode="@(!PresentationOnly && !EditMode)"
+                                    SaveCallback="SaveQuestionToTest"
+                                    LongAnswerQuestionBaseModel="@Question"
+                                    LongAnswerQuestionBaseModelChanged="async (question) => await UpdateQuestion(question)">
+                </LongAnswerQuestion>
+            }
             else if (VisibleQuestionType == nameof(QuestionType.Ordering))
             {
                 <OrderingQuestion EditMode="@(!PresentationOnly && !EditMode)"

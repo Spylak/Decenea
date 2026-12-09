@@ -24,7 +24,9 @@
                 <MudAlert Severity="Severity.Info">
                     @(_result.ReleaseAt is { } release && release > DateTime.UtcNow
                         ? $"Results are released on {release.ToLocalTime():g}."
-                        : "Your attempt is being graded. Check back shortly.")
+                        : _result.PendingReviews > 0
+                            ? $"Your written answers are waiting for review ({_result.PendingReviews} left). Results appear once they're marked."
+                            : "Your attempt is being graded. Check back shortly.")
                 </MudAlert>
             </MudItem>
         }
@@ -47,6 +49,10 @@
                                 </MudChip>
                             </CardHeaderActions>
                         </MudCardHeader>
+                        @if (question.ReviewerComment is not null)
+                        {
+                            <MudCardContent><MudAlert Severity="Severity.Normal" Dense="true">Reviewer: @question.ReviewerComment</MudAlert></MudCardContent>
+                        }
                         @if (question.CorrectAnswer is not null)
                         {
                             <MudCardContent>

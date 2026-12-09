@@ -90,8 +90,9 @@ public class GetGradebookQueryHandler(IDeceneaDbContext dbContext) : ICommandHan
             Status = shown?.Status ?? AttemptStatus.NotStarted,
             AttemptsUsed = attempts.Count,
             AttemptNumber = shown?.AttemptNumber,
-            Score = shown?.Score,
-            Percentage = GetResultsQueryHandler.Percentage(shown?.Score, shown?.MaxScore),
+            Score = shown is { IsGraded: true } ? shown.Score : null,
+            Percentage = shown is { IsGraded: true } ? GetResultsQueryHandler.Percentage(shown.Score, shown.MaxScore) : null,
+            PendingReviews = shown?.PendingReviews ?? 0,
             FinishedAt = shown?.FinishedAt,
             QuestionScores = shown is { IsGraded: true }
                 ? questions.ToDictionary(tq => tq.QuestionId,

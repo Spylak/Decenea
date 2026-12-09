@@ -13,6 +13,9 @@ public class AttemptResultDto
 
     /// <summary>False until the attempt is graded and the release time has passed.</summary>
     public bool Released { get; set; }
+
+    /// <summary>Written answers still waiting for the author's review; results are released once this reaches 0.</summary>
+    public int PendingReviews { get; set; }
     public DateTime? ReleaseAt { get; set; }
 
     public double? Score { get; set; }
@@ -36,4 +39,7 @@ public class QuestionResultDto
 
     /// <summary>The answer key; only when the test shows correct answers.</summary>
     public string? CorrectAnswer { get; set; }
+
+    /// <summary>The reviewer's feedback on a written answer.</summary>
+    public string? ReviewerComment { get; set; }
 }

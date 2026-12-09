@@ -1,0 +1,88 @@
+@attribute [Route($"/{Routes.Reviews}")]
+@attribute [Authorize]
+@using Decenea.Common.Apis
+@using Decenea.Common.DataTransferObjects.Test
+@using Decenea.Common.Requests.Test
+@inject ITestApi TestApi
+@inject ISnackbar Snackbar
+
+<PageTitle>Reviews</PageTitle>
+
+<MudGrid Style="margin: auto; max-width: 90%">
+    <MudItem xs="12">
+        <MudText Typo="Typo.h4">Answers to review</MudText>
+        <MudText Typo="Typo.body2">Written answers on your tests that need a score. Takers see their results once every answer is marked.</MudText>
+    </MudItem>
+    @if (_items is null)
+    {
+        <MudItem xs="12"><MudProgressLinear Indeterminate="true"/></MudItem>
+    }
+    else if (_items.Count == 0)
+    {
+        <MudItem xs="12"><MudAlert Severity="Severity.Success">Nothing to review.</MudAlert></MudItem>
+    }
+    else
+    {
+        @foreach (var item in _items)
+        {
+            var draft = DraftFor(item);
+            <MudItem xs="12">
+                <MudCard>
+                    <MudCardHeader>
+                        <CardHeaderContent>
+                            <MudText Typo="Typo.h6">@item.QuestionTitle</MudText>
+                            <MudText Typo="Typo.caption">@item.TestTitle · @(item.TakerName ?? item.TakerEmail) · submitted @item.FinishedAt?.ToLocalTime().ToString("g")</MudText>
+                        </CardHeaderContent>
+                    </MudCardHeader>
+                    <MudCardContent>
+                        <MudText Typo="Typo.body2" Class="mb-2">@item.QuestionDescription</MudText>
+                        <MudPaper Outlined="true" Class="pa-3 mb-2" Style="white-space: pre-wrap">@item.Answer</MudPaper>
+                        @if (!string.IsNullOrWhiteSpace(item.Rubric))
+                        {
+                            <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2">Rubric: @item.Rubric</MudAlert>
+                        }
+                        <MudStack Row="true" AlignItems="AlignItems.Center">
+                            <MudNumericField T="double" @bind-Value="draft.Score" Label="@($"Score (0 - {item.Weight:0.##})")" Min="0" Max="@item.Weight" Step="0.5"/>
+                            <MudTextField T="string" @bind-Value="draft.Comment" Label="Comment for the taker" Style="flex: 1"/>
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => Save(item, draft))">Save</MudButton>
+                        </MudStack>
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+        }
+    }
+</MudGrid>
+
+@code {
+    private sealed class Draft
+    {
+        public double Score { get; set; }
+        public string? Comment { get; set; }
+    }
+
+    private List<ReviewItemDto>? _items;
+    private readonly Dictionary<string, Draft> _drafts = new();
+
+    protected override async Task OnInitializedAsync() =>
+        _items = (await TestApi.GetReviewQueue(new ReviewQueueRequest())).Data ?? [];
+
+    private Draft DraftFor(ReviewItemDto item)
+    {
+        if (!_drafts.TryGetValue(item.AnswerId, out var draft))
+            _drafts[item.AnswerId] = draft = new Draft { Score = item.Score ?? 0, Comment = item.Comment };
+        return draft;
+    }
+
+    private async Task Save(ReviewItemDto item, Draft draft)
+    {
+        var result = await TestApi.Review(new ReviewAnswerRequest { AnswerId = item.AnswerId, Score = draft.Score, Comment = draft.Comment });
+        if (result.IsError)
+        {
+            Snackbar.Add(string.Join(" ", result.Messages.Values), Severity.Error);
+            return;
+        }
+
+        _items!.Remove(item);
+        Snackbar.Add("Saved.", Severity.Success);
+    }
+}

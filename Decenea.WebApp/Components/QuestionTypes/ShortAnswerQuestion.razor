@@ -1,0 +1,36 @@
+@using Decenea.Common.DataTransferObjects.Question.QuestionTypes
+@inherits QuestionBaseComponent
+
+<MudGrid>
+    @if (EditMode)
+    {
+        <MudItem xs="12">
+            <MudTextField T="string" Lines="4" Label="Question" Value="@Model.Description"
+                          ValueChanged="@(v => { Model.Description = v; Notify(); })" Variant="Variant.Outlined"/>
+        </MudItem>
+            <MudItem xs="12">
+                <MudTextField T="string" Label="Accepted answers (comma separated, graded automatically)"
+                              Value="@string.Join(", ", Model.QuestionContent.AcceptedAnswers)"
+                              ValueChanged="@(v => Change(c => c.AcceptedAnswers = v.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList()))"
+                              Variant="Variant.Outlined"/>
+            </MudItem>
+        <MudItem xs="12">
+            <MudTextField T="string" Lines="3" Label="Rubric for reviewers (hidden from takers)" Value="@Model.QuestionContent.Rubric"
+                          ValueChanged="@(v => Change(c => c.Rubric = v))" Variant="Variant.Outlined"/>
+        </MudItem>
+        <MudItem xs="12" Style="text-align: end">
+            <MudButton Color="Color.Secondary" Variant="Variant.Filled" OnClick="CreateSample">Sample</MudButton>
+            <MudButton Color="Color.Tertiary" Variant="Variant.Filled" OnClick="@(async () => await Save(GenericQuestionModel.ConvertToNonGenericModel(Model)))">Save</MudButton>
+        </MudItem>
+    }
+    else
+    {
+        <MudItem xs="12">
+            <MudField Variant="Variant.Outlined" Label="Question">@Model.Description</MudField>
+        </MudItem>
+        <MudItem xs="12">
+            <MudTextField T="string" Lines="1" Label="Your answer" Value="@Model.QuestionContent.Answer"
+                          ValueChanged="@(v => Change(c => c.Answer = v))" Variant="Variant.Outlined" Immediate="true" DebounceInterval="300"/>
+        </MudItem>
+    }
+</MudGrid>

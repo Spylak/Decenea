@@ -418,8 +418,20 @@ namespace Decenea.Infrastructure.Migrations
                     b.Property<DateTime>("LastModifiedByTimestampUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("NeedsReview")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("QuestionId")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReviewedBy")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ReviewerComment")
                         .HasColumnType("text");
 
                     b.Property<double?>("Score")
@@ -579,6 +591,9 @@ namespace Decenea.Infrastructure.Migrations
 
                     b.Property<int>("AttemptNumber")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime?>("AutoGradedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()

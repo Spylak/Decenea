@@ -22,6 +22,8 @@ public static class QuestionContent
         [QuestionType.MultipleYesOrNo] = typeof(MultipleYesOrNo),
         [QuestionType.OrderingDragAndDrop] = typeof(OrderingDragAndDrop),
         [QuestionType.Ordering] = typeof(Ordering),
+        [QuestionType.ShortAnswer] = typeof(ShortAnswer),
+        [QuestionType.LongAnswer] = typeof(LongAnswer),
     };
 
     public static Type ModelType(QuestionType type) =>
