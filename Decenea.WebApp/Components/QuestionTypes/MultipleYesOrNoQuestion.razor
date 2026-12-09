@@ -5,12 +5,7 @@
     @if (EditMode)
     {
         <MudItem xs="12">
-            <MudTextField T="string" Lines="6"
-                          Style="width: 100%"
-                          Value="MultipleYesOrNoQuestionModel.Description"
-                          ValueChanged="@(s => { MultipleYesOrNoQuestionModel.Description = s; })"
-                          Variant="Variant.Outlined"
-                          Label="Question"/>
+            <Decenea.WebApp.Components.Markdown.MarkdownEditor Value="MultipleYesOrNoQuestionModel.Description" ValueChanged="@(s => { MultipleYesOrNoQuestionModel.Description = s; })" Label="Question"/>
         </MudItem>
         <MudItem xs="12" sm="4">
             <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="AddNewField">Add Sub Question</MudButton>
@@ -32,7 +27,7 @@
     {
         <MudItem xs="12">
             <MudField Variant="Variant.Outlined" Label="Question">
-                @MultipleYesOrNoQuestionModel.Description
+                <Decenea.WebApp.Components.Markdown.MarkdownView Text="@MultipleYesOrNoQuestionModel.Description"/>
             </MudField>
         </MudItem>
     }

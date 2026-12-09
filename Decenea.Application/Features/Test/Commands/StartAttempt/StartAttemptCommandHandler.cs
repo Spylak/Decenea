@@ -30,7 +30,8 @@ public class StartAttemptCommandHandler(IDeceneaDbContext dbContext) : ICommandH
             return allowed.Errors;
 
         var attemptNumber = (attempts.Latest()?.AttemptNumber ?? 0) + 1;
-        Domain.Aggregates.TestAggregate.Test.AddTestUserToTest(test, command.UserId, now, attemptNumber, allowed.Value?.ClosesAt);
+        var paper = await dbContext.ComposePaperAsync(test, ct);
+        Domain.Aggregates.TestAggregate.Test.AddTestUserToTest(test, command.UserId, now, attemptNumber, allowed.Value?.ClosesAt, paper);
 
         dbContext.ModifiedBy = command.UserId;
         var saved = await dbContext.SaveChangesAsync(ct);

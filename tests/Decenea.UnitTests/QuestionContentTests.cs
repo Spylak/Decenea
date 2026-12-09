@@ -38,6 +38,8 @@ public sealed class QuestionContentTests
             Choices = [new OrderingDragAndDrop.DropItem(1) { Name = "First", Selector = "1" }]
         },
         QuestionType.Ordering => new Ordering { Choices = [new Ordering.Choice { Text = "First", Order = 0 }] },
+        QuestionType.ShortAnswer => new ShortAnswer { AcceptedAnswers = ["Paris"], Rubric = "City" },
+        QuestionType.LongAnswer => new LongAnswer { Rubric = "Structure", MaxWords = 200 },
         _ => throw new ArgumentOutOfRangeException(nameof(type))
     };
 

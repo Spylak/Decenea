@@ -13,4 +13,11 @@ public class TestAnswer : AuditableEntity
 
     /// <summary>Points earned: the graded fraction times the question's weight. Null until graded.</summary>
     public double? Score { get; set; }
+
+    /// <summary>Set when grading needs a person (written answers); the score stays null until reviewed.</summary>
+    public bool NeedsReview { get; set; }
+
+    public string? ReviewerComment { get; set; }
+    public string? ReviewedBy { get; set; }
+    public DateTime? ReviewedAt { get; set; }
 }

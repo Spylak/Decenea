@@ -21,8 +21,15 @@ var mailpit = builder.AddContainer("mailpit", "axllent/mailpit", "v1.34.1")
     .WithEndpoint(targetPort: 1025, name: "smtp", scheme: "tcp");
 var smtp = mailpit.GetEndpoint("smtp");
 
+// Images in question text; Azurite emulates Azure Blob Storage locally.
+var media = builder.AddAzureStorage("storage")
+    .RunAsEmulator(emulator => emulator.WithDataVolume().WithLifetime(ContainerLifetime.Persistent))
+    .AddBlobs("media");
+
 var api = builder.AddProject<Projects.Decenea_WebAPI>("webapi", launchProfileName: "Dev")
     .WithReference(database, connectionName: "DeceneaDbConnectionString")
+    .WithReference(media)
+    .WaitFor(media)
     .WithEnvironment("Auth__JWTSigningKey", jwtSigningKey)
     .WithEnvironment("Auth__Pepper", pepper)
     .WithEnvironment("Email__Host", smtp.Property(EndpointProperty.Host))

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Testcontainers.Azurite;
 using Testcontainers.PostgreSql;
 
 namespace Decenea.IntegrationTests.Infrastructure;
@@ -24,22 +25,25 @@ public class DeceneaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public CapturingEmailSender Emails { get; } = new();
 
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:17-alpine").Build();
+    private readonly AzuriteContainer _blobs = new AzuriteBuilder("mcr.microsoft.com/azure-storage/azurite:3.38.0").WithInMemoryPersistence().Build();
 
     public async ValueTask InitializeAsync()
     {
-        await _database.StartAsync();
+        await Task.WhenAll(_database.StartAsync(), _blobs.StartAsync());
     }
 
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
         await _database.DisposeAsync();
+        await _blobs.DisposeAsync();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:DeceneaDbConnectionString", _database.GetConnectionString());
+        builder.UseSetting("ConnectionStrings:media", _blobs.GetConnectionString());
         builder.UseSetting("Auth:JWTSigningKey", SigningKey);
         builder.UseSetting("Auth:Pepper", Convert.ToBase64String("integration-tests-pepper"u8.ToArray()));
         builder.UseSetting("Cors:AllowedOrigins:0", WebAppOrigin);

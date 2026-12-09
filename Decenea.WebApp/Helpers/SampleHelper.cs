@@ -249,4 +249,18 @@ public static class SampleHelper
             Description = "Arrange the steps to bake a cake in the correct order."
         };
     }
+
+    public static GenericQuestionModel<ShortAnswer> GetShortAnswerQuestionSample() =>
+        new(new ShortAnswer { AcceptedAnswers = ["Paris"], Rubric = "Accept the city name with minor misspellings." })
+        {
+            QuestionType = QuestionType.ShortAnswer,
+            Description = "What is the capital of France?"
+        };
+
+    public static GenericQuestionModel<LongAnswer> GetLongAnswerQuestionSample() =>
+        new(new LongAnswer { Rubric = "1 point for a clear thesis, 1 point for two supporting examples.", MaxWords = 300 })
+        {
+            QuestionType = QuestionType.LongAnswer,
+            Description = "Explain why the water cycle matters for agriculture."
+        };
 }

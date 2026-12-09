@@ -35,6 +35,14 @@
                         <MudIconButton Icon="@Icons.Material.Filled.Description"
                                        Color="Color.Primary"
                                        OnClick="@(() => { if (context.Item.Id is not null) { TakeTest(context.Item.Id);} })"/>
+                        <MudIconButton Icon="@Icons.Material.Filled.Visibility"
+                                       Color="Color.Info"
+                                       title="Preview as a taker"
+                                       Href="@($"{Routes.Preview}/{context.Item.Id}")"/>
+                        <MudIconButton Icon="@Icons.Material.Filled.ContentCopy"
+                                       Color="Color.Default"
+                                       title="Duplicate"
+                                       OnClick="@(() => Duplicate(context.Item.Id))"/>
                         <MudIconButton Icon="@Icons.Material.Filled.Grading"
                                        Color="Color.Secondary"
                                        title="Gradebook"

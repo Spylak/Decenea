@@ -18,6 +18,8 @@ public sealed class QuestionTypeComponentTests : BunitContext
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddMudServices();
         Services.AddSingleton<IGlobalFunctionService, NoopGlobalFunctionService>();
+        Services.AddSingleton(new ApiEndpoint(new Uri("http://api.test/api")));
+        Services.AddSingleton<Decenea.Common.Apis.IQuestionApi>(Refit.RestService.ForGenerated<Decenea.Common.Apis.IQuestionApi>(new HttpClient { BaseAddress = new Uri("http://api.test/api") }, RefitHelper.GetSettings()));
         Render<MudPopoverProvider>();
     }
 
@@ -34,6 +36,8 @@ public sealed class QuestionTypeComponentTests : BunitContext
         Case.For<MultipleYesOrNoQuestion>(c => c.MultipleYesOrNoQuestionBaseModel, Model(SampleHelper.GetMultipleYesOrNoQuestionSample()), QuestionType.MultipleYesOrNo),
         Case.For<OrderingQuestion>(c => c.OrderingQuestionBaseModel, Model(SampleHelper.GetOrderingQuestionSample()), QuestionType.Ordering),
         Case.For<OrderingDnDQuestion>(c => c.OrderingDnDQuestionBaseModel, Model(SampleHelper.GetOrderingDnDQuestionSample()), QuestionType.OrderingDragAndDrop),
+        Case.For<ShortAnswerQuestion>(c => c.ShortAnswerQuestionBaseModel, Model(SampleHelper.GetShortAnswerQuestionSample()), QuestionType.ShortAnswer),
+        Case.For<LongAnswerQuestion>(c => c.LongAnswerQuestionBaseModel, Model(SampleHelper.GetLongAnswerQuestionSample()), QuestionType.LongAnswer),
     }.ToDictionary(c => c.Name);
 
     [Theory]

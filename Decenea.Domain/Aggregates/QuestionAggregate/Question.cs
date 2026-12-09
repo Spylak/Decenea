@@ -20,6 +20,63 @@ public class Question : AuditableAggregateRoot
 
     public QuestionBase UnansweredContent => QuestionContent.Parse(QuestionType, SerializedUnAnsweredContent).Value;
 
+    public const int MaxTags = 20;
+    public const int MaxTagLength = 50;
+
+    /// <summary>Lower-case labels for organising the question bank.</summary>
+    public List<string> Tags { get; set; } = [];
+
+    /// <summary>Set when the author deletes the question; it leaves the bank but past attempts still show it.</summary>
+    public DateTime? ArchivedAt { get; set; }
+
+    private readonly List<QuestionVersion> _versions = [];
+    public IReadOnlyCollection<QuestionVersion> Versions => _versions.AsReadOnly();
+
+    /// <summary>The latest version's number; versions are only ever added, so the latest is current.</summary>
+    public int CurrentVersionNumber { get; set; }
+
+    /// <summary>Needs the latest version loaded (see the loaders' Include of Versions).</summary>
+    public QuestionVersion? CurrentVersion => _versions.FirstOrDefault(v => v.Number == CurrentVersionNumber);
+
+    /// <summary>Records the current state as a new version if it differs from the latest one.</summary>
+    public QuestionVersion Snapshot()
+    {
+        if (CurrentVersionNumber > 0 && CurrentVersion is null)
+            throw new InvalidOperationException($"Load question {Id}'s current version before changing it.");
+
+        var answerKey = Answer?.SerializedAnsweredContent ?? SerializedUnAnsweredContent;
+        var latest = CurrentVersion;
+        if (latest is not null && latest.Title == Title && latest.Description == Description &&
+            latest.QuestionType == QuestionType && QuestionContent.SameJson(latest.SerializedAnsweredContent, answerKey))
+            return latest;
+
+        var version = new QuestionVersion
+        {
+            QuestionId = Id,
+            Number = CurrentVersionNumber + 1,
+            Title = Title,
+            Description = Description,
+            QuestionType = QuestionType,
+            SerializedUnAnsweredContent = SerializedUnAnsweredContent,
+            SerializedAnsweredContent = answerKey
+        };
+        _versions.Add(version);
+        CurrentVersionNumber = version.Number;
+        return version;
+    }
+
+    public void SetTags(IEnumerable<string> tags) => Tags = NormalizeTags(tags);
+
+    public static List<string> NormalizeTags(IEnumerable<string> tags) => tags
+        .Select(t => t.Trim().ToLowerInvariant())
+        .Where(t => t.Length > 0)
+        .Select(t => t.Length > MaxTagLength ? t[..MaxTagLength] : t)
+        .Distinct()
+        .Take(MaxTags)
+        .ToList();
+
+    public void Archive(DateTime nowUtc) => ArchivedAt ??= nowUtc;
+
     public static Question Create(string description,
         string title,
         string userId,
@@ -42,6 +99,7 @@ public class Question : AuditableAggregateRoot
             Question = question,
             SerializedAnsweredContent = serializedQuestionContent
         };
+        question.Snapshot();
         if (testId != null)
         {
             question._testQuestions.Add(new TestQuestion()
@@ -66,7 +124,7 @@ public class Question : AuditableAggregateRoot
 
         Description = description;
         Title = title;
-        if (Answer?.SerializedAnsweredContent != serializedAnsweredContent)
+        if (!QuestionContent.SameJson(Answer?.SerializedAnsweredContent, serializedAnsweredContent))
         {
             SerializedUnAnsweredContent = QuestionHelper.SetUnAnsweredContent(QuestionType, serializedAnsweredContent);
             if (Answer != null)
@@ -74,6 +132,7 @@ public class Question : AuditableAggregateRoot
                 Answer.SerializedAnsweredContent = serializedAnsweredContent;
             }
         }
+        Snapshot();
         return this;
     }
 }

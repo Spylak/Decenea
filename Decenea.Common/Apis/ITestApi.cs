@@ -38,6 +38,16 @@ public interface ITestApi
     /// <summary>CSV text of the gradebook.</summary>
     [Get(RouteConstants.TestsGradebookExport)]
     Task<string> ExportGradebook(GetTestRequest request);
+    [Post(RouteConstants.TestsDuplicate)]
+    Task<ApiResponseResult<TestDto>> Duplicate([Body] DuplicateTestRequest request);
+    [Get(RouteConstants.TestsPreview)]
+    Task<ApiResponseResult<ActiveTestDto>> Preview(GetTestRequest request);
+    [Post(RouteConstants.TestsPreviewCheck)]
+    Task<ApiResponseResult<PreviewCheckDto>> CheckPreview([Body] CheckPreviewAnswersRequest request);
+    [Get(RouteConstants.TestsReviewQueue)]
+    Task<ApiResponseResult<List<ReviewItemDto>>> GetReviewQueue(ReviewQueueRequest request);
+    [Post(RouteConstants.TestsReview)]
+    Task<ApiResponseResult<ReviewItemDto>> Review([Body] ReviewAnswerRequest request);
     [Post(RouteConstants.TestsSubmit)]
     Task<ApiResponseResult<TestAttemptDto>> Submit([Body] SubmitTestRequest request);
     [Post(RouteConstants.AnswersUpsert)]

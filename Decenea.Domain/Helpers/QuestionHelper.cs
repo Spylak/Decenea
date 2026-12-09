@@ -84,6 +84,17 @@ public static class QuestionHelper
                     choice.Selector = "0";
                 }
                 return JsonSerializer.Serialize(orderingDragAndDrop);
+            case QuestionType.ShortAnswer:
+                var shortAnswer = JsonSerializer.Deserialize<ShortAnswer>(serializedQuestionContent)!;
+                shortAnswer.Answer = string.Empty;
+                shortAnswer.AcceptedAnswers = [];
+                shortAnswer.Rubric = null;
+                return JsonSerializer.Serialize(shortAnswer);
+            case QuestionType.LongAnswer:
+                var longAnswer = JsonSerializer.Deserialize<LongAnswer>(serializedQuestionContent)!;
+                longAnswer.Answer = string.Empty;
+                longAnswer.Rubric = null;
+                return JsonSerializer.Serialize(longAnswer);
             default:
                 return serializedQuestionContent;
         }

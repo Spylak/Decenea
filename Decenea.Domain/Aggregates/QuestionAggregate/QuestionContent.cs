@@ -22,6 +22,8 @@ public static class QuestionContent
         [QuestionType.MultipleYesOrNo] = typeof(MultipleYesOrNo),
         [QuestionType.OrderingDragAndDrop] = typeof(OrderingDragAndDrop),
         [QuestionType.Ordering] = typeof(Ordering),
+        [QuestionType.ShortAnswer] = typeof(ShortAnswer),
+        [QuestionType.LongAnswer] = typeof(LongAnswer),
     };
 
     public static Type ModelType(QuestionType type) =>
@@ -63,6 +65,26 @@ public static class QuestionContent
         var type = new T().QuestionType;
         var parsed = Parse(type, json);
         return parsed.IsError ? parsed.Errors : (T)parsed.Value;
+    }
+
+    /// <summary>
+    /// Whether two contents are the same JSON, ignoring formatting and key order (jsonb normalizes both on save).
+    /// </summary>
+    public static bool SameJson(string? a, string? b)
+    {
+        if (a == b)
+            return true;
+        if (a is null || b is null)
+            return false;
+
+        try
+        {
+            return System.Text.Json.Nodes.JsonNode.DeepEquals(System.Text.Json.Nodes.JsonNode.Parse(a), System.Text.Json.Nodes.JsonNode.Parse(b));
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
     }
 
     public static string Serialize(QuestionBase content) =>

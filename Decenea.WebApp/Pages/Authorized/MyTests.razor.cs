@@ -38,6 +38,24 @@ public partial class MyTests
         await base.OnInitializedAsync();
     }
 
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+
+    private async Task Duplicate(string? testId)
+    {
+        if (testId is null)
+            return;
+
+        var copy = await TestApi.Duplicate(new DuplicateTestRequest { TestId = testId });
+        if (copy.IsError || copy.Data is null)
+        {
+            Snackbar.Add(string.Join(" ", copy.Messages.Values), Severity.Error);
+            return;
+        }
+
+        Tests.Add(copy.Data.ToTestModel());
+        Snackbar.Add($"Created \"{copy.Data.Title}\".", Severity.Success);
+    }
+
     private void TakeTest(string testId)
     {
         TestContainer.OngoingTest = Tests.FirstOrDefault(t => t.Id == testId);

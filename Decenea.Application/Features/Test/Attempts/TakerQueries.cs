@@ -12,10 +12,15 @@ public static class TakerQueries
     public static Task<Domain.Aggregates.TestAggregate.Test?> LoadForTakerAsync(this IDeceneaDbContext dbContext,
         string testId, string userId, CancellationToken cancellationToken) =>
         dbContext.Set<Domain.Aggregates.TestAggregate.Test>()
+            .Include(t => t.Pools)
             .Include(t => t.TestQuestions)
             .ThenInclude(tq => tq.Question)
+            .ThenInclude(q => q!.Versions.OrderByDescending(v => v.Number).Take(1))
             .Include(t => t.TestUsers.Where(u => u.UserId == userId))
             .ThenInclude(u => u.TestAnswers)
+            .Include(t => t.TestUsers.Where(u => u.UserId == userId))
+            .ThenInclude(u => u.Paper)
+            .ThenInclude(p => p.QuestionVersion)
             .AsSplitQuery()
             .FirstOrDefaultAsync(t => t.Id == testId, cancellationToken);
 

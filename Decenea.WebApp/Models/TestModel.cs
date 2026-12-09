@@ -16,6 +16,9 @@ public class TestModel
     public ResultsVisibility ResultsVisibility { get; set; }
     /// <summary>UTC; null releases results as soon as an attempt is graded.</summary>
     public DateTime? ResultsReleaseAt { get; set; }
+    public bool ShuffleQuestions { get; set; }
+    public bool ShuffleOptions { get; set; }
+    public List<QuestionPoolDto> Pools { get; set; } = [];
     public DateTime? StartingTime { get; set; }
     /// <summary>Server deadline (UTC) for the current user's attempt.</summary>
     public DateTime? EndTime { get; set; }

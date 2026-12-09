@@ -11,6 +11,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <PackageReference Include="Azure.Storage.Blobs" Version="12.30.2" />
       <PackageReference Include="Dapper" Version="2.1.100" />
       <PackageReference Include="MailKit" Version="5.0.0" />
       <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />

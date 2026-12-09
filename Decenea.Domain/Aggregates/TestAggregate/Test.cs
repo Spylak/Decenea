@@ -1,3 +1,4 @@
+using ErrorOr;
 using Decenea.Common.Enums;
 using Decenea.Domain.Aggregates.QuestionAggregate;
 using Decenea.Domain.Aggregates.UserAggregate;
@@ -18,6 +19,42 @@ public class Test : AuditableAggregateRoot
 
     private List<TestGroup> _testGroups = new();
     public IReadOnlyCollection<TestGroup> TestGroups => _testGroups.AsReadOnly();
+
+    private List<TestPool> _pools = [];
+    public IReadOnlyCollection<TestPool> Pools => _pools.AsReadOnly();
+
+    /// <summary>Each attempt gets the questions in a random order.</summary>
+    public bool ShuffleQuestions { get; set; }
+
+    /// <summary>Each attempt gets each question's choices in a random order.</summary>
+    public bool ShuffleOptions { get; set; }
+
+    /// <summary>Replaces the pools; each draws from the author's questions with its tag.</summary>
+    public ErrorOr<Success> SetPools(IEnumerable<(string Tag, int DrawCount, double? Weight)> pools)
+    {
+        var normalized = pools
+            .Select(p => (Tag: Question.NormalizeTags([p.Tag]).FirstOrDefault(), p.DrawCount, p.Weight))
+            .ToList();
+
+        var errors = new List<Error>();
+        if (normalized.Any(p => p.Tag is null))
+            errors.Add(Error.Validation("Pools.Tag", "Every pool needs a tag."));
+        if (normalized.Any(p => p.DrawCount is < 1 or > TestPool.MaxDrawCount))
+            errors.Add(Error.Validation("Pools.DrawCount", $"A pool draws between 1 and {TestPool.MaxDrawCount} questions."));
+        if (normalized.Any(p => p.Weight is <= 0))
+            errors.Add(Error.Validation("Pools.Weight", "A pool's weight must be greater than zero."));
+        if (normalized.Where(p => p.Tag is not null).GroupBy(p => p.Tag).Any(g => g.Count() > 1))
+            errors.Add(Error.Validation("Pools.Duplicate", "Each tag can have only one pool."));
+        if (errors.Count > 0)
+            return errors;
+
+        _pools = normalized.Select(p => new TestPool { TestId = Id, Tag = p.Tag!, DrawCount = p.DrawCount, Weight = p.Weight }).ToList();
+        return Result.Success;
+    }
+
+    /// <summary>The most an attempt can score: the fixed questions plus every pool's draw.</summary>
+    public double MaxScore() =>
+        _testQuestions.Sum(tq => tq.Weight ?? TestQuestion.DefaultWeight) + _pools.Sum(p => p.DrawCount * p.EffectiveWeight);
 
     public required string Title { get; set; }
     public required string Description { get; set; }
@@ -91,6 +128,49 @@ public class Test : AuditableAggregateRoot
         testQuestion.Order = order;
     }
 
+    /// <summary>
+    /// The questions a new attempt gets: each question's current version, in the test's order, with its weight.
+    /// Requires the test questions loaded with their questions and current versions.
+    /// </summary>
+    public IEnumerable<(QuestionVersion Version, double Weight, string Content)> PaperFor() =>
+        _testQuestions
+            .Where(tq => tq.Question is not null)
+            .OrderBy(tq => tq.Order ?? int.MaxValue)
+            .Select(tq =>
+            {
+                var version = tq.Question!.CurrentVersion ?? tq.Question.Snapshot();
+                return (version, tq.Weight ?? TestQuestion.DefaultWeight, version.SerializedUnAnsweredContent);
+            });
+
+    /// <summary>
+    /// A copy with the same settings and the same questions (shared, not cloned), weights and order.
+    /// Group assignments and attempts are not copied.
+    /// </summary>
+    public Test Duplicate()
+    {
+        var copy = new Test
+        {
+            UserId = UserId,
+            Title = $"{Title} (copy)",
+            Description = Description,
+            MinutesToComplete = MinutesToComplete,
+            ResultsVisibility = ResultsVisibility,
+            ResultsReleaseAt = ResultsReleaseAt,
+            ShuffleQuestions = ShuffleQuestions,
+            ShuffleOptions = ShuffleOptions
+        };
+        copy._pools = _pools.Select(p => new TestPool { TestId = copy.Id, Tag = p.Tag, DrawCount = p.DrawCount, Weight = p.Weight }).ToList();
+        copy._testQuestions = _testQuestions.Select(tq => new TestQuestion
+        {
+            TestId = copy.Id,
+            QuestionId = tq.QuestionId,
+            Weight = tq.Weight,
+            Order = tq.Order,
+            SecondsToAnswer = tq.SecondsToAnswer
+        }).ToList();
+        return copy;
+    }
+
     public void AddQuestion(string questionId)
     {
         _testQuestions.Add(new TestQuestion()
@@ -153,9 +233,11 @@ public class Test : AuditableAggregateRoot
 
     /// <summary>Starts an attempt for <paramref name="userId"/>; the clock runs from <paramref name="startTimeUtc"/>.</summary>
     public static TestUser AddTestUserToTest(Test test, string userId, DateTime startTimeUtc,
-        int attemptNumber = 1, DateTime? closesAtUtc = null)
+        int attemptNumber = 1, DateTime? closesAtUtc = null,
+        IEnumerable<(QuestionVersion Version, double Weight, string Content)>? paper = null)
     {
         var testUser = TestUser.Start(userId, test.Id, startTimeUtc, test.MinutesToComplete, attemptNumber, closesAtUtc);
+        testUser.SetPaper(paper ?? test.PaperFor());
         test._testUsers.Add(testUser);
         return testUser;
     }

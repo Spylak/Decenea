@@ -31,6 +31,26 @@
                               HelperText="Empty: as soon as an attempt is graded"
                               Label="Release results at"/>
             </MudItem>
+            <MudItem xs="6">
+                <MudSwitch T="bool" @bind-Value="Test.ShuffleQuestions" Color="Color.Primary" ReadOnly="@ReadOnly" Label="Shuffle question order for each taker"/>
+            </MudItem>
+            <MudItem xs="6">
+                <MudSwitch T="bool" @bind-Value="Test.ShuffleOptions" Color="Color.Primary" ReadOnly="@ReadOnly" Label="Shuffle answer options for each taker"/>
+            </MudItem>
+            <MudItem xs="12">
+                <MudText Typo="Typo.subtitle1">Question pools</MudText>
+                <MudText Typo="Typo.caption">Each attempt also draws random questions with a tag from your question bank.</MudText>
+                @foreach (var pool in Test.Pools)
+                {
+                    <MudStack Row="true" AlignItems="AlignItems.Center">
+                        <MudTextField @bind-Value="pool.Tag" Label="Tag" ReadOnly="@ReadOnly"/>
+                        <MudNumericField T="int" @bind-Value="pool.DrawCount" Label="Questions to draw" Min="1" Max="100" ReadOnly="@ReadOnly"/>
+                        <MudNumericField T="double?" @bind-Value="pool.Weight" Label="Points each" Min="0.1" ReadOnly="@ReadOnly"/>
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Disabled="@ReadOnly" OnClick="@(() => Test.Pools.Remove(pool))"/>
+                    </MudStack>
+                }
+                <MudButton Disabled="@ReadOnly" StartIcon="@Icons.Material.Filled.Add" OnClick="@(() => Test.Pools.Add(new() { Tag = string.Empty }))">Add pool</MudButton>
+            </MudItem>
             <MudItem xs="6" sm="12">
                 <MudTextField T="string" Lines="6"
                               @bind-Value="Test.Description"

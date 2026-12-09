@@ -1,5 +1,12 @@
 namespace Decenea.WebApp.Helpers;
 
+/// <summary>Where the API lives, for links to API-served resources such as uploaded images.</summary>
+public sealed record ApiEndpoint(Uri BaseUrl)
+{
+    /// <summary>The API's origin (scheme, host, port), e.g. http://localhost:5080.</summary>
+    public string Origin => BaseUrl.GetLeftPart(UriPartial.Authority);
+}
+
 public static class ApiConfiguration
 {
     public const string DefaultBaseUrl = "/api";

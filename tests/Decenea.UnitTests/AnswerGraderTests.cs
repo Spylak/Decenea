@@ -110,22 +110,18 @@ public sealed class AnswerGraderTests
     [Fact]
     public void Attempts_sum_weighted_scores_and_count_unanswered_questions()
     {
-        static (TestQuestion, Question) Question(double? weight)
-        {
-            var question = Decenea.Domain.Aggregates.QuestionAggregate.Question.Create("Q", "Q", "author",
-                QuestionType.MultipleChoiceSingle, QuestionContent.Serialize(Single("A")));
-            return (new TestQuestion { TestId = "t", QuestionId = question.Id, Question = question, Weight = weight }, question);
-        }
+        static Question NewQuestion() => Question.Create("Q", "Q", "author",
+            QuestionType.MultipleChoiceSingle, QuestionContent.Serialize(Single("A")));
 
-        var (heavy, heavyQuestion) = Question(3);
-        var (light, lightQuestion) = Question(null);
-        var (skipped, _) = Question(2);
+        var (heavy, light, skipped) = (NewQuestion(), NewQuestion(), NewQuestion());
         var attempt = TestUser.Start("u", "t", DateTime.UtcNow, 10);
-        attempt.TestAnswers.Add(new TestAnswer { TestUserId = attempt.Id, QuestionId = heavyQuestion.Id, SerializedQuestionContent = QuestionContent.Serialize(Single("A")) });
-        attempt.TestAnswers.Add(new TestAnswer { TestUserId = attempt.Id, QuestionId = lightQuestion.Id, SerializedQuestionContent = QuestionContent.Serialize(Single("B")) });
+        attempt.SetPaper(new[] { (heavy, 3.0), (light, 1.0), (skipped, 2.0) }
+            .Select(x => (x.Item1.CurrentVersion!, x.Item2, x.Item1.SerializedUnAnsweredContent)));
+        attempt.TestAnswers.Add(new TestAnswer { TestUserId = attempt.Id, QuestionId = heavy.Id, SerializedQuestionContent = QuestionContent.Serialize(Single("A")) });
+        attempt.TestAnswers.Add(new TestAnswer { TestUserId = attempt.Id, QuestionId = light.Id, SerializedQuestionContent = QuestionContent.Serialize(Single("B")) });
         attempt.Submit(DateTime.UtcNow);
 
-        attempt.Grade([heavy, light, skipped], DateTime.UtcNow);
+        attempt.Grade(DateTime.UtcNow);
 
         attempt.Score.ShouldBe(3);
         attempt.MaxScore.ShouldBe(6);
@@ -136,6 +132,6 @@ public sealed class AnswerGraderTests
     [Fact]
     public void Open_attempts_cannot_be_graded()
     {
-        Should.Throw<InvalidOperationException>(() => TestUser.Start("u", "t", DateTime.UtcNow, 10).Grade([], DateTime.UtcNow));
+        Should.Throw<InvalidOperationException>(() => TestUser.Start("u", "t", DateTime.UtcNow, 10).Grade(DateTime.UtcNow));
     }
 }

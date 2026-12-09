@@ -13,6 +13,9 @@ public class CreateTestCommand : ICommand<ErrorOr<TestDto>>
     public required int MinutesToComplete { get; set; }
     public ResultsVisibility ResultsVisibility { get; set; }
     public DateTime? ResultsReleaseAt { get; set; }
+    public bool ShuffleQuestions { get; set; }
+    public bool ShuffleOptions { get; set; }
+    public List<Decenea.Common.DataTransferObjects.Test.QuestionPoolDto> Pools { get; set; } = [];
     public required string UserId { get; set; }
     public List<QuestionDto>? Questions { get; set; }
 }

@@ -10,8 +10,32 @@ namespace Decenea.Domain.Aggregates.TestAggregate.Grading;
 /// </summary>
 public static class AnswerGrader
 {
+    /// <summary>The fraction of credit, or null when a person has to review the answer.</summary>
+    public static double? Evaluate(QuestionType type, string answerKey, string? submission)
+    {
+        switch (type)
+        {
+            case QuestionType.LongAnswer:
+                return QuestionContent.Parse<LongAnswer>(submission) is { IsError: false } essay && !string.IsNullOrWhiteSpace(essay.Value.Answer)
+                    ? null
+                    : 0;
+            case QuestionType.ShortAnswer:
+                var key = QuestionContent.Parse<ShortAnswer>(answerKey);
+                var given = QuestionContent.Parse<ShortAnswer>(submission);
+                if (key.IsError || given.IsError || string.IsNullOrWhiteSpace(given.Value.Answer))
+                    return 0;
+                return key.Value.AcceptedAnswers.Any(a => Norm(a) == Norm(given.Value.Answer)) ? 1 : null;
+            default:
+                return Grade(type, answerKey, submission);
+        }
+    }
+
+    /// <summary>The fraction of credit for auto-graded types; written answers that need review count as 0 here.</summary>
     public static double Grade(QuestionType type, string answerKey, string? submission)
     {
+        if (type is QuestionType.ShortAnswer or QuestionType.LongAnswer)
+            return Evaluate(type, answerKey, submission) ?? 0;
+
         var key = QuestionContent.Parse(type, answerKey);
         var submitted = QuestionContent.Parse(type, submission);
         if (key.IsError || submitted.IsError)

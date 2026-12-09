@@ -20,6 +20,12 @@ public sealed class ApiSession
 {
     public const string Password = "Passw0rd!Strong";
 
+    public static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = true
+    };
+
     public static readonly RefitSettings RefitSettings = new()
     {
         ContentSerializer = new SystemTextJsonContentSerializer(new JsonSerializerOptions
@@ -41,6 +47,7 @@ public sealed class ApiSession
         Users = RestService.ForGenerated<IUserApi>(http, RefitSettings);
         Tests = RestService.ForGenerated<ITestApi>(http, RefitSettings);
         Groups = RestService.ForGenerated<IGroupApi>(http, RefitSettings);
+        Questions = RestService.ForGenerated<IQuestionApi>(http, RefitSettings);
     }
 
     public HttpClient Http { get; }
@@ -51,6 +58,7 @@ public sealed class ApiSession
     public IUserApi Users { get; }
     public ITestApi Tests { get; }
     public IGroupApi Groups { get; }
+    public IQuestionApi Questions { get; }
 
     public static HttpClient CreateClient(DeceneaApiFactory factory)
     {

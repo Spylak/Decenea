@@ -8,6 +8,11 @@ public static class RouteConstants
     public const string TestsGet = "/tests/get";
     public const string TestsGetActive = "/tests/get-active";
     public const string TestsSubmit = "/tests/submit";
+    public const string TestsReviewQueue = "/tests/review-queue";
+    public const string TestsReview = "/tests/review";
+    public const string TestsDuplicate = "/tests/duplicate";
+    public const string TestsPreview = "/tests/preview";
+    public const string TestsPreviewCheck = "/tests/preview/check";
     public const string TestsStartAttempt = "/tests/start-attempt";
     public const string TestsAssigned = "/tests/assigned";
     public const string TestsResults = "/tests/results";
@@ -50,4 +55,10 @@ public static class RouteConstants
     public const string QuestionsDelete = "/questions/delete";
     public const string QuestionsGet = "/questions/get";
     public const string QuestionsGetMany = "/questions/get-many";
+    public const string QuestionsBank = "/questions/bank";
+    public const string Media = "/media";
+    public const string QuestionsImport = "/questions/import";
+    public const string QuestionsExport = "/questions/export";
+    public const string QuestionsTags = "/questions/tags";
+    public const string QuestionsVersions = "/questions/versions";
 }

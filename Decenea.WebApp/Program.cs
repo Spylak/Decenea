@@ -53,6 +53,7 @@ builder.Services.AddMudServices(config =>
 
 // wwwroot/appsettings.{Environment}.json; a relative value resolves against the app's own origin.
 var apiBaseUrl = ApiConfiguration.ResolveBaseUrl(builder.Configuration["Api:BaseUrl"], builder.HostEnvironment.BaseAddress);
+builder.Services.AddSingleton(new ApiEndpoint(apiBaseUrl));
 
 builder.Services.AddRefitGeneratedClient<IAuthApi>(RefitHelper.GetSettings())
     .ConfigureHttpClient(client => client.BaseAddress = apiBaseUrl);

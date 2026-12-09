@@ -11,13 +11,26 @@ public class DeleteQuestionCommandHandler : ICommandHandler<DeleteQuestionsComma
     {
         _dbContext = dbContext;
     }
+    /// <summary>
+    /// Archives the author's questions: they leave the bank and can't be added to tests, but tests and past
+    /// attempts that use them keep working.
+    /// </summary>
     public async Task<ErrorOr<bool>> ExecuteAsync(DeleteQuestionsCommand command, CancellationToken ct)
     {
-        var result = await _dbContext
+        var questions = await _dbContext
             .Set<Domain.Aggregates.QuestionAggregate.Question>()
             .Where(i => i.UserId == command.UserId && command.QuestionIds.Contains(i.Id))
-            .ExecuteDeleteAsync(ct);
+            .ToListAsync(ct);
 
-        return result == 1;
+        if (questions.Count == 0)
+            return Error.NotFound("Question.NotFound", "Question not found.");
+
+        var now = DateTime.UtcNow;
+        foreach (var question in questions)
+            question.Archive(now);
+
+        _dbContext.ModifiedBy = command.UserId;
+        var saved = await _dbContext.SaveChangesAsync(ct);
+        return saved.IsError ? saved.Errors : true;
     }
 }

@@ -17,6 +17,7 @@ public class GetQuestionQueryHandler : ICommandHandler<GetQuestionQuery, ErrorOr
     {
         var questionDto = await _dbContext
             .Set<Domain.Aggregates.QuestionAggregate.Question>()
+            .Include(i => i.Versions.OrderByDescending(v => v.Number).Take(1))
             .FirstOrDefaultAsync(i => i.UserId == query.UserId && i.Id == query.QuestionId, ct);
 
         if (questionDto == null)

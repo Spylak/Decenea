@@ -12,7 +12,7 @@ Requires the .NET 10 SDK and Docker.
 dotnet run --project Decenea.AppHost
 ```
 
-This starts PostgreSQL, the Web API (http://localhost:5080, Swagger at `/swagger`) and the web app (http://localhost:5120), and opens the Aspire dashboard with their logs, traces and metrics. The JWT signing key and password pepper are generated on first run and kept in the AppHost's user-secrets, and the database runs in a persistent container with a data volume.
+This starts PostgreSQL, Azurite (blob storage for images), Mailpit, the Web API (http://localhost:5080, Swagger at `/swagger`) and the web app (http://localhost:5120), and opens the Aspire dashboard with their logs, traces and metrics. The JWT signing key and password pepper are generated on first run and kept in the AppHost's user-secrets, and the database runs in a persistent container with a data volume.
 
 New accounts are Guests until they confirm their email address; confirming makes them Members, who can create tests and groups. The AppHost runs [Mailpit](https://mailpit.axllent.org) at http://localhost:8025, which catches every outgoing email, so you can open verification and password reset links there. To get an administrator, put your address in `Accounts:SuperAdminEmails` (user-secrets of the Web API) before verifying it.
 
@@ -42,6 +42,7 @@ Secrets are never committed. In development they come from user-secrets; in othe
 | `Email:Host`, `Port`, `UseTls`, `Username`, `Password`, `FromAddress` | API | Any SMTP provider. Without a host, emails are only logged (`Email:LogBodies` includes their links, for development). |
 | `Accounts:WebAppBaseUrl` | API | Base of the links in verification and password reset emails. |
 | `Accounts:SuperAdminEmails` | API | Addresses that become super admins when they verify, to bootstrap administration. |
+| `ConnectionStrings:media` | API | Azure Blob Storage connection string for images in question text. Without it, image uploads are refused. |
 | `Api:BaseUrl` | Web app | In `wwwroot/appsettings.{Environment}.json`. A relative value resolves against the web app's origin. |
 
 See [Docker.md](Docker.md) for running the API image.

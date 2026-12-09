@@ -25,21 +25,21 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
         // Answers always go to the latest attempt.
         var testUser = await _dbContext.Set<TestUser>()
             .Include(i => i.TestAnswers)
-            .Include(i => i.Test)
-            .ThenInclude(i => i!.TestQuestions)
-            .ThenInclude(i => i.Question)
+            .Include(i => i.Paper)
+            .ThenInclude(p => p.QuestionVersion)
             .AsSplitQuery()
             .Where(i => i.UserId == command.UserId && i.TestId == command.TestId)
             .OrderByDescending(i => i.AttemptNumber)
             .FirstOrDefaultAsync(ct);
-        var isNewTestUser = false;
 
         if (testUser == null)
         {
             // Answering before opening the test starts the first attempt, under the same rules as opening it.
             var test = await _dbContext.Set<Domain.Aggregates.TestAggregate.Test>()
+                .Include(t => t.Pools)
                 .Include(t => t.TestQuestions)
                 .ThenInclude(tq => tq.Question)
+                .ThenInclude(q => q!.Versions.OrderByDescending(v => v.Number).Take(1))
                 .FirstOrDefaultAsync(t => t.Id == command.TestId, ct);
             if (test is null)
                 return AttemptRules.NotAssigned;
@@ -49,9 +49,8 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
             if (allowed.IsError)
                 return allowed.Errors;
 
-            testUser = TestUser.Start(command.UserId, command.TestId, now, test.MinutesToComplete, 1, allowed.Value?.ClosesAt);
-            testUser.Test = test;
-            isNewTestUser = true;
+            var paper = await _dbContext.ComposePaperAsync(test, ct);
+            testUser = Domain.Aggregates.TestAggregate.Test.AddTestUserToTest(test, command.UserId, now, 1, allowed.Value?.ClosesAt, paper);
         }
 
         if (testUser.ExpireIfOverdue(now))
@@ -63,14 +62,10 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
         if (!testUser.IsOpen)
             return TestUser.AttemptClosed;
 
-        var questionTypes = testUser
-            .Test?
-            .TestQuestions
-            .Where(i => i.Question is not null)
-            .ToDictionary(i => i.QuestionId, i => i.Question!.QuestionType);
-
-        if (questionTypes == null)
-            return Error.NotFound(description: "Test questions not found");
+        // Only questions on this attempt's paper can be answered, in the shape of the version given.
+        var questionTypes = testUser.Paper
+            .Where(p => p.QuestionVersion is not null)
+            .ToDictionary(p => p.QuestionId, p => p.QuestionVersion!.QuestionType);
 
         var testQuestionIds = questionTypes.Keys.ToHashSet();
 
@@ -123,10 +118,6 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
             savedAnswers.Add(existing);
         }
 
-        if (isNewTestUser)
-        {
-            await _dbContext.Set<TestUser>().AddAsync(testUser, ct);
-        }
 
         var saveResult = await _dbContext.SaveChangesAsync(ct);
         if (saveResult.IsError)

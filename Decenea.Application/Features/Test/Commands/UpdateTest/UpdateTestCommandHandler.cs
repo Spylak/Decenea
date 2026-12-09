@@ -26,8 +26,14 @@ public class UpdateTestCommandHandler : ICommandHandler<UpdateTestCommand, Error
 
         var existingTest = await _dbContext
             .Set<Domain.Aggregates.TestAggregate.Test>()
+            .Include(i => i.Pools)
             .Include(i => i.TestQuestions)
             .ThenInclude(i => i.Question)
+            .ThenInclude(q => q!.Answer)
+            .Include(i => i.TestQuestions)
+            .ThenInclude(i => i.Question)
+            .ThenInclude(q => q!.Versions.OrderByDescending(v => v.Number).Take(1))
+            .AsSplitQuery()
             .FirstOrDefaultAsync(i => i.Id == command.Id &&
                                       i.UserId == command.UserId, cancellationToken);
 
@@ -43,6 +49,12 @@ public class UpdateTestCommandHandler : ICommandHandler<UpdateTestCommand, Error
             command.Description, command.Questions?
                 .Select(q => q.QuestionDtoToQuestion())
                 .ToList(), command.MinutesToComplete);
+        existingTest.ShuffleQuestions = command.ShuffleQuestions;
+        existingTest.ShuffleOptions = command.ShuffleOptions;
+        var pools = existingTest.SetPools(command.Pools.Select(p => (p.Tag, p.DrawCount, p.Weight)));
+        if (pools.IsError)
+            return pools.Errors;
+
         existingTest.ResultsVisibility = command.ResultsVisibility;
         existingTest.ResultsReleaseAt = command.ResultsReleaseAt?.ToUniversalTime();
 

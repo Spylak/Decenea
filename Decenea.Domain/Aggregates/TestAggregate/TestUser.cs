@@ -17,6 +17,24 @@ public class TestUser : AuditableEntity, IHasDomainEvents
     public Test? Test { get; set; }
     public List<TestAnswer> TestAnswers { get; set; } = new();
 
+    /// <summary>The questions this attempt was given, in order. Fixed when the attempt starts.</summary>
+    public List<AttemptQuestion> Paper { get; set; } = [];
+
+    /// <summary>Fixes the attempt's questions: each version with its weight, in the given order.</summary>
+    public void SetPaper(IEnumerable<(QuestionAggregate.QuestionVersion Version, double Weight, string Content)> questions)
+    {
+        Paper = questions.Select((q, position) => new AttemptQuestion
+        {
+            TestUserId = Id,
+            QuestionId = q.Version.QuestionId,
+            QuestionVersionId = q.Version.Id,
+            QuestionVersion = q.Version,
+            Position = position,
+            Weight = q.Weight,
+            SerializedContent = q.Content
+        }).ToList();
+    }
+
     /// <summary>1 for the first attempt at a test, then 2, 3, ... up to the assignment's limit.</summary>
     public int AttemptNumber { get; set; } = 1;
 
@@ -31,38 +49,76 @@ public class TestUser : AuditableEntity, IHasDomainEvents
 
     public double? Score { get; set; }
     public double? MaxScore { get; set; }
+    /// <summary>When every answer had a score; results are only released after this.</summary>
     public DateTime? GradedAt { get; set; }
     public bool IsGraded => GradedAt is not null;
 
+    /// <summary>When automatic grading ran; answers needing review may still be pending.</summary>
+    public DateTime? AutoGradedAt { get; set; }
+
+    public int PendingReviews => TestAnswers.Count(a => a.NeedsReview);
+
     /// <summary>
-    /// Scores every question of the test (each worth its weight, 1 by default); unanswered questions earn 0.
-    /// <paramref name="questions"/> must include each question and its answer key.
+    /// Scores every question on the attempt's paper against the version it was given; unanswered questions
+    /// earn 0. The paper must be loaded with its question versions.
     /// </summary>
-    public void Grade(IEnumerable<TestQuestion> questions, DateTime nowUtc)
+    public void Grade(DateTime nowUtc)
     {
         if (IsOpen)
             throw new InvalidOperationException("An attempt is graded only after it finishes.");
 
         double score = 0, maxScore = 0;
-        foreach (var testQuestion in questions)
+        foreach (var paperQuestion in Paper)
         {
-            var weight = testQuestion.Weight ?? TestQuestion.DefaultWeight;
+            var weight = paperQuestion.Weight;
             maxScore += weight;
 
-            var answer = TestAnswers.FirstOrDefault(a => a.QuestionId == testQuestion.QuestionId);
-            var question = testQuestion.Question;
-            if (answer is null || question?.Answer is null)
+            var answer = TestAnswers.FirstOrDefault(a => a.QuestionId == paperQuestion.QuestionId);
+            var version = paperQuestion.QuestionVersion;
+            if (answer is null || version is null)
                 continue;
 
-            var fraction = Grading.AnswerGrader.Grade(question.QuestionType, question.Answer.SerializedAnsweredContent,
+            var fraction = Grading.AnswerGrader.Evaluate(version.QuestionType, version.SerializedAnsweredContent,
                 answer.SerializedQuestionContent);
-            answer.Score = Math.Round(fraction * weight, 4);
-            score += answer.Score.Value;
+            answer.NeedsReview = fraction is null;
+            answer.Score = fraction is { } f ? Math.Round(f * weight, 4) : null;
+            score += answer.Score ?? 0;
         }
 
         Score = Math.Round(score, 4);
         MaxScore = maxScore;
-        GradedAt = nowUtc;
+        AutoGradedAt = nowUtc;
+        GradedAt = PendingReviews == 0 ? nowUtc : null;
+    }
+
+    /// <summary>
+    /// Scores a reviewed answer (0 to the question's weight) with an optional comment. When the last review is in,
+    /// the attempt's total is final. Reviewed answers can be re-scored.
+    /// </summary>
+    public ErrorOr<Success> Review(string answerId, double points, string? comment, string reviewerId, DateTime nowUtc)
+    {
+        if (AutoGradedAt is null)
+            return Error.Conflict("Review.NotGraded", "The attempt hasn't been graded yet.");
+
+        var answer = TestAnswers.FirstOrDefault(a => a.Id == answerId);
+        var paperQuestion = answer is null ? null : Paper.FirstOrDefault(p => p.QuestionId == answer.QuestionId);
+        if (answer is null || paperQuestion?.QuestionVersion is null)
+            return Error.NotFound("Review.NotFound", "Answer not found.");
+        if (paperQuestion.QuestionVersion.QuestionType is not (QuestionType.ShortAnswer or QuestionType.LongAnswer))
+            return Error.Validation("Review.AutoGraded", "Only written answers are reviewed.");
+        if (points < 0 || points > paperQuestion.Weight)
+            return Error.Validation("Review.Score", $"The score must be between 0 and {paperQuestion.Weight}.");
+
+        answer.Score = Math.Round(points, 4);
+        answer.NeedsReview = false;
+        answer.ReviewerComment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim();
+        answer.ReviewedBy = reviewerId;
+        answer.ReviewedAt = nowUtc;
+
+        Score = Math.Round(TestAnswers.Sum(a => a.Score ?? 0), 4);
+        if (PendingReviews == 0)
+            GradedAt ??= nowUtc;
+        return Result.Success;
     }
 
     private readonly List<IDomainEvent> _domainEvents = [];

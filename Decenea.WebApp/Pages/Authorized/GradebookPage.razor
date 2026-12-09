@@ -32,7 +32,7 @@
                 {
                     <tr>
                         <td>@(row.Name is { Length: > 0 } ? $"{row.Name} ({row.Email})" : row.Email)</td>
-                        <td>@row.Status</td>
+                        <td>@row.Status@(row.PendingReviews > 0 ? $" ({row.PendingReviews} to review)" : "")</td>
                         <td>@row.AttemptsUsed</td>
                         <td>@Points(row.Score) / @Points(_gradebook.MaxScore)</td>
                         <td>@Points(row.Percentage)</td>

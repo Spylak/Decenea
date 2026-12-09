@@ -1,0 +1,23 @@
+@attribute [Route($"/{Routes.QuestionBank}")]
+@attribute [Authorize]
+@using Decenea.WebApp.Components.QuestionBank
+
+<PageTitle>Question bank</PageTitle>
+
+<MudGrid Style="margin: auto; max-width: 90%">
+    <MudItem xs="12">
+        <MudText Typo="Typo.h4">Question bank</MudText>
+        <MudText Typo="Typo.body2">Every question you've written. Edits create a new version; past attempts keep the version they were given.</MudText>
+    </MudItem>
+    <MudItem xs="12">
+        <QuestionImportExport Imported="@(() => _browserKey++)"/>
+    </MudItem>
+    <MudItem xs="12">
+        <QuestionBankBrowser @key="_browserKey"/>
+    </MudItem>
+</MudGrid>
+
+@code {
+    // Changing the key re-creates the list so it reloads after an import.
+    private int _browserKey;
+}

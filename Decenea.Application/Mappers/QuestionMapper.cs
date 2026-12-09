@@ -20,7 +20,9 @@ public static class QuestionMapper
                 Title = question.Title,
                 Order = null,
                 Weight = null,
-                Id = question.Id
+                Id = question.Id,
+                Tags = question.Tags,
+                VersionNumber = question.CurrentVersionNumber > 0 ? question.CurrentVersionNumber : null
             };
         }
         else
