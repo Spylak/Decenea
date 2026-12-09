@@ -105,6 +105,32 @@ public class Test : AuditableAggregateRoot
                 return (version, tq.Weight ?? TestQuestion.DefaultWeight, version.SerializedUnAnsweredContent);
             });
 
+    /// <summary>
+    /// A copy with the same settings and the same questions (shared, not cloned), weights and order.
+    /// Group assignments and attempts are not copied.
+    /// </summary>
+    public Test Duplicate()
+    {
+        var copy = new Test
+        {
+            UserId = UserId,
+            Title = $"{Title} (copy)",
+            Description = Description,
+            MinutesToComplete = MinutesToComplete,
+            ResultsVisibility = ResultsVisibility,
+            ResultsReleaseAt = ResultsReleaseAt
+        };
+        copy._testQuestions = _testQuestions.Select(tq => new TestQuestion
+        {
+            TestId = copy.Id,
+            QuestionId = tq.QuestionId,
+            Weight = tq.Weight,
+            Order = tq.Order,
+            SecondsToAnswer = tq.SecondsToAnswer
+        }).ToList();
+        return copy;
+    }
+
     public void AddQuestion(string questionId)
     {
         _testQuestions.Add(new TestQuestion()

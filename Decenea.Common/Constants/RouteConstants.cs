@@ -8,6 +8,9 @@ public static class RouteConstants
     public const string TestsGet = "/tests/get";
     public const string TestsGetActive = "/tests/get-active";
     public const string TestsSubmit = "/tests/submit";
+    public const string TestsDuplicate = "/tests/duplicate";
+    public const string TestsPreview = "/tests/preview";
+    public const string TestsPreviewCheck = "/tests/preview/check";
     public const string TestsStartAttempt = "/tests/start-attempt";
     public const string TestsAssigned = "/tests/assigned";
     public const string TestsResults = "/tests/results";
