@@ -18,6 +18,8 @@ public sealed class QuestionTypeComponentTests : BunitContext
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddMudServices();
         Services.AddSingleton<IGlobalFunctionService, NoopGlobalFunctionService>();
+        Services.AddSingleton(new ApiEndpoint(new Uri("http://api.test/api")));
+        Services.AddSingleton<Decenea.Common.Apis.IQuestionApi>(Refit.RestService.ForGenerated<Decenea.Common.Apis.IQuestionApi>(new HttpClient { BaseAddress = new Uri("http://api.test/api") }, RefitHelper.GetSettings()));
         Render<MudPopoverProvider>();
     }
 

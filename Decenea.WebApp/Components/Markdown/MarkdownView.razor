@@ -1,0 +1,21 @@
+@using System.Text.RegularExpressions
+@using Markdig
+@inject ApiEndpoint Api
+
+@* Renders question text as Markdown. Raw HTML is disabled, so text can't inject markup or script. *@
+<div class="decenea-markdown">@((MarkupString)Html)</div>
+
+@code {
+    private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
+        .UseAdvancedExtensions()
+        .DisableHtml()
+        .Build();
+
+    [Parameter] public string? Text { get; set; }
+
+    private string Html => ToHtml(Text, Api.Origin);
+
+    /// <summary>Images uploaded to the API are stored as /api/media/... and served from the API's origin.</summary>
+    public static string ToHtml(string? text, string apiOrigin) =>
+        Regex.Replace(Markdown.ToHtml(text ?? string.Empty, Pipeline), "src=\"/api/", $"src=\"{apiOrigin}/api/");
+}

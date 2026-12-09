@@ -17,6 +17,9 @@ public interface IQuestionApi
     Task<ApiResponseResult<object>> Delete([Body] DeleteQuestionsRequest request);
     [Get(RouteConstants.QuestionsGet)]
     Task<ApiResponseResult<QuestionDto>> Get(GetQuestionRequest request);
+    [Multipart]
+    [Post(RouteConstants.Media)]
+    Task<ApiResponseResult<UploadedMediaDto>> UploadImage([AliasAs("file")] StreamPart file);
     [Post(RouteConstants.QuestionsImport)]
     Task<ApiResponseResult<ImportReportDto>> Import([Body] ImportQuestionsRequest request);
     /// <summary>The exported file's text.</summary>

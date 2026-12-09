@@ -1,0 +1,68 @@
+@using Decenea.Common.Apis
+@using Microsoft.AspNetCore.Components.Forms
+@using Refit
+@inject IQuestionApi QuestionApi
+@inject ISnackbar Snackbar
+
+@* A Markdown text field with image upload and a live preview. *@
+<MudStack Spacing="1">
+    <MudTextField T="string" Lines="@Lines" Style="width: 100%" Value="@Value" ValueChanged="OnChanged"
+                  Variant="Variant.Outlined" Label="@Label" HelperText="Markdown: **bold**, *italic*, lists, tables, ![image](url)"/>
+    <MudStack Row="true" AlignItems="AlignItems.Center">
+        <label class="mud-button-root mud-button mud-button-text mud-button-text-default mud-button-text-size-small" style="cursor: pointer">
+            <MudIcon Icon="@Icons.Material.Filled.Image" Size="Size.Small"/> Insert image
+            <InputFile OnChange="Upload" accept="image/png,image/jpeg,image/gif,image/webp" style="display: none"/>
+        </label>
+        <MudSwitch T="bool" @bind-Value="_preview" Label="Preview" Size="Size.Small"/>
+        @if (_uploading)
+        {
+            <MudProgressCircular Size="Size.Small" Indeterminate="true"/>
+        }
+    </MudStack>
+    @if (_preview)
+    {
+        <MudPaper Outlined="true" Class="pa-3"><MarkdownView Text="@Value"/></MudPaper>
+    }
+</MudStack>
+
+@code {
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public string Label { get; set; } = "Question";
+    [Parameter] public int Lines { get; set; } = 6;
+
+    private bool _preview;
+    private bool _uploading;
+
+    private Task OnChanged(string value)
+    {
+        Value = value;
+        return ValueChanged.InvokeAsync(value);
+    }
+
+    private async Task Upload(InputFileChangeEventArgs e)
+    {
+        _uploading = true;
+        try
+        {
+            await using var stream = e.File.OpenReadStream(maxAllowedSize: 5 * 1024 * 1024);
+            var result = await QuestionApi.UploadImage(new StreamPart(stream, e.File.Name, e.File.ContentType));
+            if (result.IsError || result.Data is null)
+            {
+                Snackbar.Add(string.Join(" ", result.Messages.Values), Severity.Error);
+                return;
+            }
+
+            var alt = Path.GetFileNameWithoutExtension(e.File.Name).Replace("]", "");
+            await OnChanged($"{Value?.TrimEnd()}\n\n![{alt}]({result.Data.Url})\n".TrimStart());
+        }
+        catch (IOException)
+        {
+            Snackbar.Add("Images must be 5 MB or smaller.", Severity.Error);
+        }
+        finally
+        {
+            _uploading = false;
+        }
+    }
+}

@@ -28,6 +28,8 @@ public static class DependencyInjection
 
         AddEmail(services, configuration);
 
+        AddMedia(services, configuration);
+
         AddPersistence(services, configuration);
 
         AddAuthentication(services, configuration);
@@ -45,6 +47,20 @@ public static class DependencyInjection
                 "Auth secrets are missing or invalid. Set Auth:JWTSigningKey and Auth:Pepper " +
                 "via user-secrets (development) or environment variables (Auth__JWTSigningKey, Auth__Pepper).")
             .ValidateOnStart();
+    }
+
+    /// <summary>Blob storage from ConnectionStrings:media (Aspire sets it for the Azurite emulator).</summary>
+    private static void AddMedia(IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("media");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            services.AddSingleton<Application.Abstractions.Media.IMediaStorage, Media.UnconfiguredMediaStorage>();
+            return;
+        }
+
+        services.AddSingleton(new Azure.Storage.Blobs.BlobServiceClient(connectionString));
+        services.AddSingleton<Application.Abstractions.Media.IMediaStorage, Media.BlobMediaStorage>();
     }
 
     private static void AddEmail(IServiceCollection services, IConfiguration configuration)

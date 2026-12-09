@@ -5,8 +5,7 @@
     @if (EditMode)
     {
         <MudItem xs="12">
-            <MudTextField T="string" Lines="4" Label="Question" Value="@Model.Description"
-                          ValueChanged="@(v => { Model.Description = v; Notify(); })" Variant="Variant.Outlined"/>
+            <Decenea.WebApp.Components.Markdown.MarkdownEditor Value="@Model.Description" ValueChanged="@(v => { Model.Description = v; Notify(); })" Lines="4" Label="Question"/>
         </MudItem>
             <MudItem xs="12" sm="4">
                 <MudNumericField T="int?" Label="Word limit" Value="@Model.QuestionContent.MaxWords" Min="1"
@@ -24,7 +23,7 @@
     else
     {
         <MudItem xs="12">
-            <MudField Variant="Variant.Outlined" Label="Question">@Model.Description</MudField>
+            <MudField Variant="Variant.Outlined" Label="Question"><Decenea.WebApp.Components.Markdown.MarkdownView Text="@Model.Description"/></MudField>
         </MudItem>
         <MudItem xs="12">
             <MudTextField T="string" Lines="8" Label="Your answer" Value="@Model.QuestionContent.Answer"

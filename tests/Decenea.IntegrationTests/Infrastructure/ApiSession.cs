@@ -20,6 +20,12 @@ public sealed class ApiSession
 {
     public const string Password = "Passw0rd!Strong";
 
+    public static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = true
+    };
+
     public static readonly RefitSettings RefitSettings = new()
     {
         ContentSerializer = new SystemTextJsonContentSerializer(new JsonSerializerOptions

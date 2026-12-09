@@ -56,6 +56,7 @@ public static class RouteConstants
     public const string QuestionsGet = "/questions/get";
     public const string QuestionsGetMany = "/questions/get-many";
     public const string QuestionsBank = "/questions/bank";
+    public const string Media = "/media";
     public const string QuestionsImport = "/questions/import";
     public const string QuestionsExport = "/questions/export";
     public const string QuestionsTags = "/questions/tags";
