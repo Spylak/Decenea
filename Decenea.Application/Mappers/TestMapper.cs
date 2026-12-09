@@ -33,6 +33,9 @@ public static class TestMapper
         testDto.Id = test.Id;
         testDto.ResultsVisibility = test.ResultsVisibility;
         testDto.ResultsReleaseAt = test.ResultsReleaseAt;
+        testDto.ShuffleQuestions = test.ShuffleQuestions;
+        testDto.ShuffleOptions = test.ShuffleOptions;
+        testDto.Pools = test.Pools.Select(p => new QuestionPoolDto { Tag = p.Tag, DrawCount = p.DrawCount, Weight = p.Weight }).ToList();
         testDto.Questions = includeQuestions ? test.TestQuestions
             .Where(i => i.Question != null)
             .Select(i => i.Question!.QuestionToQuestionDto().WithPlacement(i))

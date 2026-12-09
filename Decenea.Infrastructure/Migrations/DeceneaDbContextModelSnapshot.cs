@@ -368,6 +368,12 @@ namespace Decenea.Infrastructure.Migrations
                     b.Property<int>("ResultsVisibility")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("ShuffleOptions")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ShuffleQuestions")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -483,6 +489,42 @@ namespace Decenea.Infrastructure.Migrations
                     b.HasIndex("GroupId");
 
                     b.ToTable("TestGroups", (string)null);
+                });
+
+            modelBuilder.Entity("Decenea.Domain.Aggregates.TestAggregate.TestPool", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(26)
+                        .HasColumnType("character varying(26)");
+
+                    b.Property<int>("DrawCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Tag")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("TestId")
+                        .IsRequired()
+                        .HasMaxLength(26)
+                        .HasColumnType("character varying(26)");
+
+                    b.Property<string>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<double?>("Weight")
+                        .HasColumnType("double precision");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TestId", "Tag")
+                        .IsUnique();
+
+                    b.ToTable("TestPools", (string)null);
                 });
 
             modelBuilder.Entity("Decenea.Domain.Aggregates.TestAggregate.TestQuestion", b =>
@@ -1102,6 +1144,15 @@ namespace Decenea.Infrastructure.Migrations
                     b.Navigation("Test");
                 });
 
+            modelBuilder.Entity("Decenea.Domain.Aggregates.TestAggregate.TestPool", b =>
+                {
+                    b.HasOne("Decenea.Domain.Aggregates.TestAggregate.Test", null)
+                        .WithMany("Pools")
+                        .HasForeignKey("TestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Decenea.Domain.Aggregates.TestAggregate.TestQuestion", b =>
                 {
                     b.HasOne("Decenea.Domain.Aggregates.QuestionAggregate.Question", "Question")
@@ -1180,6 +1231,8 @@ namespace Decenea.Infrastructure.Migrations
 
             modelBuilder.Entity("Decenea.Domain.Aggregates.TestAggregate.Test", b =>
                 {
+                    b.Navigation("Pools");
+
                     b.Navigation("TestGroups");
 
                     b.Navigation("TestQuestions");

@@ -12,6 +12,7 @@ public static class TakerQueries
     public static Task<Domain.Aggregates.TestAggregate.Test?> LoadForTakerAsync(this IDeceneaDbContext dbContext,
         string testId, string userId, CancellationToken cancellationToken) =>
         dbContext.Set<Domain.Aggregates.TestAggregate.Test>()
+            .Include(t => t.Pools)
             .Include(t => t.TestQuestions)
             .ThenInclude(tq => tq.Question)
             .ThenInclude(q => q!.Versions.OrderByDescending(v => v.Number).Take(1))

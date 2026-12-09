@@ -40,6 +40,12 @@ public class CreateTestCommandHandler : ICommandHandler<CreateTestCommand, Error
                 command.MinutesToComplete,
                 questions?.Select(q => q.Question).ToList());
 
+        createResult.ShuffleQuestions = command.ShuffleQuestions;
+        createResult.ShuffleOptions = command.ShuffleOptions;
+        var pools = createResult.SetPools(command.Pools.Select(p => (p.Tag, p.DrawCount, p.Weight)));
+        if (pools.IsError)
+            return pools.Errors;
+
         createResult.ResultsVisibility = command.ResultsVisibility;
         createResult.ResultsReleaseAt = command.ResultsReleaseAt?.ToUniversalTime();
 

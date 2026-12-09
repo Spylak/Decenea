@@ -1,4 +1,5 @@
 using Decenea.Application.Abstractions.Persistance;
+using Decenea.Application.Features.Test.Attempts;
 using Decenea.Application.Mappers;
 using Decenea.Common.DataTransferObjects.Answer;
 using Decenea.Common.DataTransferObjects.Test;
@@ -17,6 +18,7 @@ public class DuplicateTestCommandHandler(IDeceneaDbContext dbContext) : ICommand
     {
         var test = await dbContext.Set<Domain.Aggregates.TestAggregate.Test>()
             .Include(t => t.TestQuestions)
+            .Include(t => t.Pools)
             .FirstOrDefaultAsync(t => t.Id == command.TestId && t.UserId == command.UserId, ct);
         if (test is null)
             return Error.NotFound("Test.NotFound", "Test not found.");
@@ -36,6 +38,7 @@ internal static class PreviewLoading
         string testId, string userId, CancellationToken ct) =>
         dbContext.Set<Domain.Aggregates.TestAggregate.Test>()
             .AsNoTracking()
+            .Include(t => t.Pools)
             .Include(t => t.TestQuestions)
             .ThenInclude(tq => tq.Question)
             .ThenInclude(q => q!.Versions.OrderByDescending(v => v.Number).Take(1))
@@ -54,9 +57,9 @@ public class PreviewTestQueryHandler(IDeceneaDbContext dbContext) : ICommandHand
         if (test is null)
             return Error.NotFound("Test.NotFound", "Test not found.");
 
-        // A throwaway attempt, never saved, gives the same paper a real attempt would.
+        // A throwaway attempt, never saved, gets a paper composed like a real attempt's.
         var preview = TestUser.Start(query.UserId, test.Id, DateTime.UtcNow, test.MinutesToComplete);
-        preview.SetPaper(test.PaperFor());
+        preview.SetPaper(await dbContext.ComposePaperAsync(test, ct));
 
         return new ActiveTestDto
         {
@@ -80,18 +83,28 @@ public class CheckPreviewAnswersCommandHandler(IDeceneaDbContext dbContext) : IC
         if (test is null)
             return Error.NotFound("Test.NotFound", "Test not found.");
 
-        var result = new PreviewCheckDto();
-        foreach (var (version, weight, _) in test.PaperFor())
+        // Gradable: the test's own questions and anything its pools could have drawn.
+        var gradable = test.PaperFor().Select(p => (p.Version, p.Weight)).ToList();
+        foreach (var (tag, candidates) in await dbContext.LoadPoolCandidatesAsync(test, ct))
         {
-            var answer = command.Answers.FirstOrDefault(a => a.QuestionId == version.QuestionId);
-            var score = answer is null
-                ? 0
-                : Math.Round(AnswerGrader.Grade(version.QuestionType, version.SerializedAnsweredContent, answer.SerializedQuestionContent) * weight, 4);
-            result.Questions.Add(new PreviewQuestionScoreDto { QuestionId = version.QuestionId, Score = score, Weight = weight });
+            var weight = test.Pools.First(p => p.Tag == tag).EffectiveWeight;
+            gradable.AddRange(candidates
+                .Where(q => q.CurrentVersion is not null && gradable.All(g => g.Version.QuestionId != q.Id))
+                .Select(q => (q.CurrentVersion!, weight)));
+        }
+
+        var result = new PreviewCheckDto { MaxScore = test.MaxScore() };
+        foreach (var answer in command.Answers)
+        {
+            var match = gradable.FirstOrDefault(g => g.Version.QuestionId == answer.QuestionId);
+            if (match.Version is null)
+                continue;
+
+            var score = Math.Round(AnswerGrader.Grade(match.Version.QuestionType, match.Version.SerializedAnsweredContent, answer.SerializedQuestionContent) * match.Weight, 4);
+            result.Questions.Add(new PreviewQuestionScoreDto { QuestionId = answer.QuestionId, Score = score, Weight = match.Weight });
         }
 
         result.Score = result.Questions.Sum(q => q.Score);
-        result.MaxScore = result.Questions.Sum(q => q.Weight);
         return result;
     }
 }

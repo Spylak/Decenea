@@ -36,6 +36,7 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
         {
             // Answering before opening the test starts the first attempt, under the same rules as opening it.
             var test = await _dbContext.Set<Domain.Aggregates.TestAggregate.Test>()
+                .Include(t => t.Pools)
                 .Include(t => t.TestQuestions)
                 .ThenInclude(tq => tq.Question)
                 .ThenInclude(q => q!.Versions.OrderByDescending(v => v.Number).Take(1))
@@ -48,7 +49,8 @@ public class UpsertAnswersCommandHandler : ICommandHandler<UpsertAnswersCommand,
             if (allowed.IsError)
                 return allowed.Errors;
 
-            testUser = Domain.Aggregates.TestAggregate.Test.AddTestUserToTest(test, command.UserId, now, 1, allowed.Value?.ClosesAt);
+            var paper = await _dbContext.ComposePaperAsync(test, ct);
+            testUser = Domain.Aggregates.TestAggregate.Test.AddTestUserToTest(test, command.UserId, now, 1, allowed.Value?.ClosesAt, paper);
         }
 
         if (testUser.ExpireIfOverdue(now))

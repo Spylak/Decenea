@@ -34,6 +34,9 @@ public class CreateTestEndpoint : Endpoint<CreateTestRequest, ApiResponseResult<
             MinutesToComplete = req.MinutesToComplete,
             ResultsVisibility = req.ResultsVisibility,
             ResultsReleaseAt = req.ResultsReleaseAt,
+            ShuffleQuestions = req.ShuffleQuestions,
+            ShuffleOptions = req.ShuffleOptions,
+            Pools = req.Pools,
             Description = req.Description,
             Questions = req.Questions
         }.ExecuteAsync(ct);

@@ -146,6 +146,9 @@ public partial class UpsertTestPage
                 MinutesToComplete = TestContainer.UpsertTestModel.MinutesToComplete,
                 ResultsVisibility = TestContainer.UpsertTestModel.ResultsVisibility,
                 ResultsReleaseAt = TestContainer.UpsertTestModel.ResultsReleaseAt,
+                ShuffleQuestions = TestContainer.UpsertTestModel.ShuffleQuestions,
+                ShuffleOptions = TestContainer.UpsertTestModel.ShuffleOptions,
+                Pools = TestContainer.UpsertTestModel.Pools,
                 Questions = TestContainer
                     .UpsertTestModel
                     .GenericQuestionModels
@@ -163,6 +166,9 @@ public partial class UpsertTestPage
             MinutesToComplete = TestContainer.UpsertTestModel.MinutesToComplete,
             ResultsVisibility = TestContainer.UpsertTestModel.ResultsVisibility,
             ResultsReleaseAt = TestContainer.UpsertTestModel.ResultsReleaseAt,
+            ShuffleQuestions = TestContainer.UpsertTestModel.ShuffleQuestions,
+            ShuffleOptions = TestContainer.UpsertTestModel.ShuffleOptions,
+            Pools = TestContainer.UpsertTestModel.Pools,
             Questions = TestContainer
                 .UpsertTestModel
                 .GenericQuestionModels

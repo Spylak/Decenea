@@ -18,6 +18,7 @@ public class GetGradebookQueryHandler(IDeceneaDbContext dbContext) : ICommandHan
     {
         var test = await dbContext.Set<Domain.Aggregates.TestAggregate.Test>()
             .AsNoTracking()
+            .Include(t => t.Pools)
             .Include(t => t.TestQuestions).ThenInclude(tq => tq.Question)
             .Include(t => t.TestUsers).ThenInclude(u => u.TestAnswers)
             .Include(t => t.TestUsers).ThenInclude(u => u.Paper).ThenInclude(p => p.QuestionVersion)
@@ -63,7 +64,7 @@ public class GetGradebookQueryHandler(IDeceneaDbContext dbContext) : ICommandHan
         {
             TestId = test.Id,
             Title = test.Title,
-            MaxScore = test.TestQuestions.Sum(tq => tq.Weight ?? TestQuestion.DefaultWeight),
+            MaxScore = test.MaxScore(),
             Questions = questions.Select(tq => new GradebookQuestionDto
             {
                 QuestionId = tq.QuestionId,

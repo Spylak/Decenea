@@ -36,7 +36,8 @@ public class GetActiveTestQueryHandler(IDeceneaDbContext dbContext) : ICommandHa
             if (allowed.IsError)
                 return allowed.Errors;
 
-            Domain.Aggregates.TestAggregate.Test.AddTestUserToTest(test, query.UserId, now, 1, allowed.Value?.ClosesAt);
+            var paper = await dbContext.ComposePaperAsync(test, cancellationToken);
+            Domain.Aggregates.TestAggregate.Test.AddTestUserToTest(test, query.UserId, now, 1, allowed.Value?.ClosesAt, paper);
             var saved = await dbContext.SaveChangesAsync(cancellationToken);
             if (saved.IsError)
                 return saved.Errors;

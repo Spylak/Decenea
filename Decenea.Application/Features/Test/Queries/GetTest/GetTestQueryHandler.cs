@@ -18,6 +18,7 @@ public class GetTestQueryHandler : ICommandHandler<GetTestQuery, ErrorOr<TestDto
     public async Task<ErrorOr<TestDto>> ExecuteAsync(GetTestQuery query, CancellationToken cancellationToken)
     {
         var testQuery = _dbContext.Set<Domain.Aggregates.TestAggregate.Test>()
+            .Include(t => t.Pools)
             .AsQueryable();
 
         if (query.IncludeQuestions)
