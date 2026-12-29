@@ -16,7 +16,7 @@
 
     <ItemGroup>
       <PackageReference Include="FastEndpoints.Security" Version="9.0.0" />
-      <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.15" />
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
       <PackageReference Include="Serilog" Version="4.4.2" />
     </ItemGroup>
 
